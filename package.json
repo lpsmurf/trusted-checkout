@@ -11,7 +11,9 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "register-agent": "tsx scripts/register-agent.ts",
-    "demo": "tsx scripts/demo.ts"
+    "demo": "tsx scripts/demo.ts",
+    "mock-demo": "tsx scripts/mock-demo.ts",
+    "mock-store": "tsx scripts/mock-demo.ts --serve"
   },
   "devDependencies": {
     "@types/node": "^22",

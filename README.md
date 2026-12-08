@@ -4,7 +4,7 @@
 
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
-> Status: scaffold. Spec, plan and tasks are in [`specs/001-trusted-checkout`](specs/001-trusted-checkout). Implementation follows [`tasks.md`](specs/001-trusted-checkout/tasks.md).
+> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (22 tests). Testnet registration and payment links are added below once the run is done. Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
 
 ## What it does
 
@@ -13,22 +13,22 @@ An agent wants to buy a gift card, a mobile top-up or an eSIM. Before the store 
 1. **Who is the agent?** It must carry a *Verified by Concordium* badge that resolves to an Active agent in the Concordium **Agent Registry** (CIS-8004), with an ERC-8004-format Agent Card whose hash matches the one pinned on chain.
 2. **Is its owner allowed to buy?** The owner has proven once, with a **Concordium ID zero-knowledge proof**, that they are 18+ and not a national of a sanctioned country. The store keeps only a proof hash and an expiry, never the attributes.
 3. **Pay without gas.** The store answers HTTP 402; the agent pays in a Protocol-Level Token over **x402 on Concordium**, and the transaction fee is **sponsored**.
-4. **Leave a record.** Every attempt, allowed or refused, lands in a per-agent **spend log** (EU AI Act Art. 12 style record keeping), and the PLT transfer memo links the chain to the log.
+4. **Leave a record.** Every attempt, allowed or refused, lands in a per-agent **spend log** (EU AI Act Art. 12 style record keeping), and each allowed row carries the on-chain transaction hash with a CCDExplorer link.
 
 ## Concordium components used
 
 | Component | Where |
 |---|---|
-| Concordium ID / ZK proofs (Verify & Access pattern) | `packages/identity`, `apps/buyer-web`, `POST /grants` |
+| Concordium ID / ZK proofs (Verify & Access pattern) | `packages/identity`, `apps/store-api/public/index.html`, `POST /grants` |
 | Agent Registry (CIS-8004) + Verified by Concordium badge | `packages/registry`, `scripts/register-agent.ts`, badge gate |
 | Agent Registry MCP server | `apps/agent` (Mastra MCP client) |
-| x402 payments (`@x402/concordium`) | `packages/payments`, `POST /orders`, agent `placeOrder` tool |
+| x402 payments (`@x402/concordium`) | `packages/payments`, `POST /orders/:productId`, agent `buy_product` tool |
 | Protocol-Level Tokens + sponsored transactions | payment asset; facilitator/sponsor pays the CCD fee |
 
 ## Architecture
 
 ```
-Owner wallet --ZK proof--> Buyer web --grant--> Store API <--POST /orders-- Shopping agent (Mastra)
+Owner wallet --ZK proof--> Buyer page --grant--> Store API <--POST /orders-- Shopping agent (Mastra)
                                                    |   \--badge check--> Agent Registry (CIS-8004, testnet)
                                                    |
                                              x402 payment
@@ -41,16 +41,25 @@ Details: [`specs/001-trusted-checkout/plan.md`](specs/001-trusted-checkout/plan.
 ## Repo layout
 
 ```
-apps/store-api     Express: catalogue, gates, x402 paywall, spend log
+apps/store-api     Express: catalogue, gates, x402 paywall, spend log, buyer page (public/)
 apps/agent         Mastra shopping agent + Agent Registry MCP
-apps/buyer-web     Next.js: prove eligibility, view spend log
+scripts/           register-agent, demo (testnet), mock-demo (offline)
 packages/*         identity, registry, payments, spend-log, shared
 specs/             GitHub Spec Kit: constitution, spec, plan, tasks
 ```
 
 ## Run it
 
-See [`quickstart.md`](specs/001-trusted-checkout/quickstart.md).
+**Offline, in 30 seconds** (registry, proof and payment simulated; same gates and spend log):
+
+```bash
+pnpm install
+pnpm mock-demo          # walks through refusals, proof, 402 → payment → code, cap, spend log
+pnpm mock-store         # same store on :3001, open http://localhost:3001/?badge=demo-agent
+pnpm test               # 22 tests
+```
+
+**On Concordium testnet:** follow [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (accounts, deploy, register the agent, prove, buy).
 
 ## Submission links
 

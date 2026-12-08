@@ -54,6 +54,10 @@
   const params = new URLSearchParams(location.search);
   $("badge").value = params.get("badge") || localStorage.getItem("tc-badge") || "";
   const badge = () => $("badge").value.trim();
+  const health = await fetch("/healthz").then((r) => r.json()).catch(() => ({}));
+  const MOCK = health.mode === "mock";
+  if (MOCK) document.querySelector("main").insertAdjacentHTML("afterbegin",
+    `<p class="bad" style="border:1px solid;padding:.5em">MOCK MODE: registry, proof and payment are simulated. Nothing here touches Concordium testnet.</p>`);
 
   async function checkAgent() {
     const b = badge(); if (!b) return;
@@ -78,6 +82,16 @@
     if (!b) { out.innerHTML = `<span class="bad">Enter the agent badge first.</span>`; return; }
     $("prove").disabled = true;
     try {
+      if (MOCK) {
+        const req = await fetch(`/grants/challenge`, { headers: { "x-agent-badge": b } }).then((r) => r.json());
+        const presentation = JSON.stringify({ mock: true, challenge: req.challenge, adult: true, sanctioned: false });
+        const res = await fetch(`/grants`, { method: "POST", headers: { "content-type": "application/json", "x-agent-badge": b }, body: JSON.stringify({ challenge: req.challenge, presentation }) });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.reason);
+        out.innerHTML = `<span class="ok">Eligible (simulated proof). Grant valid until ${new Date(body.expiresAt).toLocaleString()}. Statement: ${body.statement}</span>`;
+        checkAgent();
+        return;
+      }
       const wallet = await waitForWallet();
       if (!wallet) throw new Error("Concordium Wallet for Web not found. Install it and switch it to Testnet.");
       out.textContent = "Requesting proof request from the store…";
@@ -107,7 +121,7 @@
       <td class="${e.decision === "allowed" ? "ok" : "bad"}">${e.decision}${e.reason ? " · " + e.reason : ""}</td>
       <td>${e.productId ?? ""}</td>
       <td>${e.amount ? (Number(e.amount) / 1e6).toFixed(2) + " " + (e.asset ?? "") : ""}</td>
-      <td class="mono">${e.txHash ? `<a target="_blank" href="https://ccdexplorer.io/testnet/transaction/${e.txHash}">${e.txHash.slice(0, 12)}…</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No entries yet.</td></tr>`;
+      <td class="mono">${e.txHash?.startsWith("mock") ? e.txHash.slice(0, 12) + "… (simulated)" : e.txHash ? `<a target="_blank" href="https://ccdexplorer.io/testnet/transaction/${e.txHash}">${e.txHash.slice(0, 12)}…</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No entries yet.</td></tr>`;
   }
   $("refresh").addEventListener("click", loadLog);
   checkAgent();

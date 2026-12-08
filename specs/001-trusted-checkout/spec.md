@@ -31,7 +31,7 @@ eligibility grant; it ends with a 200 response, a code, and a transaction visibl
    **Then** the facilitator settles, the store returns 200 with a fulfilment code, and the agent's
    CCD balance is unchanged.
 3. **Given** a settled order, **When** anyone opens the transaction hash on CCDExplorer, **Then** the
-   PLT transfer is visible with a memo containing the order id hash.
+   PLT transfer is visible, and its transaction hash is the one in the spend log.
 
 ---
 
