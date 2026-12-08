@@ -4,5 +4,28 @@
   "private": true,
   "type": "module",
   "main": "src/index.ts",
-  "scripts": { "build": "tsc -p .", "test": "echo \"no tests yet\"" }
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "vitest run",
+    "build": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@concordium/web-sdk": "^12.1.0",
+    "@libsql/client": "^0.15.0",
+    "@trusted-checkout/identity": "workspace:*",
+    "@trusted-checkout/payments": "workspace:*",
+    "@trusted-checkout/registry": "workspace:*",
+    "@trusted-checkout/shared": "workspace:*",
+    "@trusted-checkout/spend-log": "workspace:*",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
 }

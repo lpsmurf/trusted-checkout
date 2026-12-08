@@ -131,7 +131,7 @@ the agent's badge.
 - **FR-005**: The store MUST refuse orders (403 with reason) unless FR-002 and a valid grant both hold, before returning any price or payment requirement.
 - **FR-006**: The store MUST protect `POST /orders` with x402 on Concordium testnet (scheme `exact`, PLT asset) and only fulfil after facilitator settlement.
 - **FR-007**: Payment MUST be fee-sponsored so the paying agent needs no CCD.
-- **FR-008**: The PLT transfer memo MUST carry a hash of the order id, linking chain to spend log.
+- **FR-008**: Each spend-log entry MUST carry the settlement transaction hash, linking the chain to the log. (Memo on the transfer dropped: the x402 Concordium client builds the transfer and exposes no memo field.)
 - **FR-009**: The store MUST append a spend-log entry for every order attempt and expose `GET /agents/{badge}/spend`.
 - **FR-010**: The store MUST enforce a configurable per-agent daily spend cap.
 - **FR-011**: The shopping agent MUST be able to take a natural-language request, call the catalogue and order tools, and complete the x402 flow without human input.
