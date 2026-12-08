@@ -1,0 +1,19 @@
+{
+  "name": "trusted-checkout",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI shopping agents buy digital goods only after proving a verified, eligible human stands behind them. Concordium testnet, Agent Registry, x402, sponsored fees.",
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "register-agent": "tsx scripts/register-agent.ts",
+    "demo": "tsx scripts/demo.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "license": "MIT"
+}

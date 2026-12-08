@@ -1,0 +1,8 @@
+{
+  "name": "@trusted-checkout/identity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "build": "tsc -p .", "test": "echo \"no tests yet\"" }
+}

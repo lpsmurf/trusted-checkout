@@ -1,0 +1,117 @@
+openapi: 3.1.0
+info:
+  title: Trusted Checkout Store API
+  version: 0.1.0
+  description: Digital goods for verified AI agents. Concordium testnet, x402 payments.
+servers:
+  - url: http://localhost:3001
+components:
+  parameters:
+    AgentBadge:
+      name: X-Agent-Badge
+      in: header
+      required: true
+      description: Verified by Concordium badge (CIS-8004 token address, short form)
+      schema: { type: string }
+  schemas:
+    Product:
+      type: object
+      required: [id, category, name, price, asset]
+      properties:
+        id: { type: string }
+        category: { type: string, enum: [gift_card, topup, esim] }
+        name: { type: string }
+        price: { type: string }
+        asset: { type: string }
+    Refusal:
+      type: object
+      required: [error, reason]
+      properties:
+        error: { type: string, const: forbidden }
+        reason: { type: string }
+    Grant:
+      type: object
+      properties:
+        id: { type: string }
+        badge: { type: string }
+        statement: { type: string }
+        expiresAt: { type: string, format: date-time }
+    SpendLogEntry:
+      type: object
+      properties:
+        orderId: { type: string }
+        decision: { type: string, enum: [allowed, refused] }
+        reason: { type: string }
+        amount: { type: string }
+        asset: { type: string }
+        txHash: { type: string }
+        proofHash: { type: string }
+        ts: { type: string, format: date-time }
+paths:
+  /catalog:
+    get:
+      summary: List products (no price gate; prices are public)
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Product' } }
+  /grants/challenge:
+    get:
+      summary: Get a fresh proof request (statement + challenge) for an agent badge
+      parameters: [{ $ref: '#/components/parameters/AgentBadge' }]
+      responses:
+        '200': { description: Proof request to pass to the wallet }
+  /grants:
+    post:
+      summary: Submit a verifiable presentation; creates an eligibility grant
+      parameters: [{ $ref: '#/components/parameters/AgentBadge' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge, presentation]
+              properties:
+                challenge: { type: string }
+                presentation: { type: object }
+      responses:
+        '201': { description: Grant created, content: { application/json: { schema: { $ref: '#/components/schemas/Grant' } } } }
+        '403': { description: Proof invalid, content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } } }
+  /orders:
+    post:
+      summary: Place an order. Gate (badge + grant + cap) runs first, then x402.
+      parameters:
+        - { $ref: '#/components/parameters/AgentBadge' }
+        - name: X-PAYMENT
+          in: header
+          required: false
+          description: x402 payment payload (Concordium exact scheme)
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: string }
+      responses:
+        '200': { description: Paid and fulfilled; body has orderId, txHash, fulfilmentCode }
+        '402': { description: x402 payment requirements (Concordium testnet, PLT, exact) }
+        '403': { description: Refused by gate, content: { application/json: { schema: { $ref: '#/components/schemas/Refusal' } } } }
+        '502': { description: payment_unavailable }
+  /agents/{badge}/spend:
+    get:
+      summary: Spend log for one agent
+      parameters:
+        - { name: badge, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Entries, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SpendLogEntry' } }
