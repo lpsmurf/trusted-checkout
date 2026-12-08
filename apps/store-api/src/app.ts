@@ -12,6 +12,8 @@ export interface AppDeps {
   agentCard?: string;
   /** Static buyer page (prove eligibility, spend log). */
   publicDir?: string;
+  /** "testnet" (real rails) or "mock" (simulated registry, proofs and payments). */
+  mode?: "testnet" | "mock";
   cfg: StoreConfig;
   db: StoreDb;
   badges: BadgeChecker;
@@ -22,7 +24,7 @@ export interface AppDeps {
 
 type Locals = { badge: string; proofHash: string | null };
 
-export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publicDir }: AppDeps): Express {
+export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publicDir, mode = "testnet" }: AppDeps): Express {
   const app = express();
   app.use(cors({ exposedHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE", "X-PAYMENT-RESPONSE"] }));
   app.use(express.json({ limit: "512kb" }));
@@ -50,7 +52,7 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
     try {
       const ref = await badges.check(badge);
       if (!ref.valid) {
-        const reason: ReasonCode = ref.status && ref.status !== "Active" ? "agent_inactive" : !ref.cardHashMatches ? "card_hash_mismatch" : ref.issues.some((i) => i.includes("trusted")) ? "untrusted_registry" : "badge_invalid";
+        const reason: ReasonCode = !ref.status ? "badge_invalid" : ref.status !== "Active" ? "agent_inactive" : !ref.cardHashMatches ? "card_hash_mismatch" : ref.issues.some((i) => i.includes("trusted")) ? "untrusted_registry" : "badge_invalid";
         return refuse(res, ref.badge, reason, 403, { issues: ref.issues });
       }
       (res.locals as Locals).badge = ref.badge;
@@ -92,7 +94,7 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
   };
 
   // --- routes -------------------------------------------------------------
-  app.get("/healthz", (_req, res) => { res.json({ ok: true }); });
+  app.get("/healthz", (_req, res) => { res.json({ ok: true, mode, network: mode === "mock" ? "mock" : cfg.network, asset: cfg.asset }); });
   if (publicDir) app.use(express.static(publicDir));
 
   /** Agent Card for the registered shopper, served byte-for-byte so its SHA-256 matches the on-chain hash. */

@@ -43,7 +43,7 @@ All tables live in the store API database. No personal identity attributes are s
 | amount, asset | text | |
 | status | text | `refused` \| `awaiting_payment` \| `paid` \| `fulfilled` |
 | tx_hash | text unique null | replay protection |
-| memo_hash | text | SHA-256(order id), carried in PLT memo |
+| tx_hash | text | settlement transaction hash (links the order to CCDExplorer) |
 | fulfilment_code | text | mock, prefixed `TESTNET-` |
 
 ## spend_log (append-only)

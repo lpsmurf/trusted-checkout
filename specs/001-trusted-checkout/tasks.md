@@ -33,7 +33,7 @@ Phases map to the sprint milestones (all times UTC, 8–9 Dec 2026). Each phase 
 
 - [x] T015 [US1] x402 Concordium server config (scheme `exact`, PLT asset, facilitator URL) in `packages/payments/src/server.ts`
 - [x] T016 [US1] Fallback sponsor/facilitator service from `@x402/concordium` + sponsor key in `packages/payments/src/facilitator.ts` (only if no public facilitator)
-- [x] T017 [US1] `POST /orders` handler: stock check → 402 → verify/settle → fulfil `TESTNET-` code → memo hash in `apps/store-api/src/routes/orders.ts`
+- [x] T017 [US1] `POST /orders` handler: stock check → 402 → verify/settle → fulfil `TESTNET-` code → tx hash linked on settle, in `apps/store-api/src/app.ts`
 - [x] T018 [US1] Mastra agent with tools `listCatalog`, `placeOrder` (x402 client fetch) + MCP client to Agent Registry in `apps/agent/src`
 - [x] T019 [US1] `scripts/demo.ts` written (testnet run pending keys); confirm tx on CCDExplorer and agent CCD balance unchanged
 

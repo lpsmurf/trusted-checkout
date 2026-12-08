@@ -66,7 +66,7 @@ describe("gate before price", () => {
     ["Inactive1", "agent_inactive"],
     ["Tampered1", "card_hash_mismatch"],
     ["Foreign1", "untrusted_registry"],
-    ["Unknown1", "card_hash_mismatch"]
+    ["Unknown1", "badge_invalid"]
   ])("refuses badge %s with %s", async (badge, reason) => {
     const r = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", badge);
     expect(r.status).toBe(403);
