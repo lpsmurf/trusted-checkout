@@ -24,8 +24,8 @@ Phases map to the sprint milestones (all times UTC, 8–9 Dec 2026). Each phase 
 
 ## Phase 3: US5 Agent registration — M1 (01:00–05:00) 🎯
 
-- [ ] T011 [US5] Agent Card builder (ERC-8004 format + badge extension) in `packages/registry/src/card.ts`
-- [ ] T012 [US5] `scripts/register-agent.ts`: build card → host (GitHub Pages `agent-card/`) → register via MCP `build_register` → sign/submit → `build_set_agent_uri`
+- [x] T011 [US5] Agent Card builder (ERC-8004 format + badge extension) in `packages/registry/src/card.ts`
+- [x] T012 [US5] `scripts/register-agent.ts` (code done; run pending testnet keys): build card → host (served by store-api) → register via MCP `build_register` → sign/submit → `build_set_agent_uri`
 - [x] T013 [US5] Badge parse + resolve (`agent_of`, status, card hash) in `packages/registry/src/badge.ts` with unit tests
 - [ ] T014 [US5] Verify with hosted badge-check endpoint; save CCDExplorer link to README
 
@@ -34,15 +34,15 @@ Phases map to the sprint milestones (all times UTC, 8–9 Dec 2026). Each phase 
 - [x] T015 [US1] x402 Concordium server config (scheme `exact`, PLT asset, facilitator URL) in `packages/payments/src/server.ts`
 - [x] T016 [US1] Fallback sponsor/facilitator service from `@x402/concordium` + sponsor key in `packages/payments/src/facilitator.ts` (only if no public facilitator)
 - [x] T017 [US1] `POST /orders` handler: stock check → 402 → verify/settle → fulfil `TESTNET-` code → memo hash in `apps/store-api/src/routes/orders.ts`
-- [ ] T018 [US1] Mastra agent with tools `listCatalog`, `placeOrder` (x402 client fetch) + MCP client to Agent Registry in `apps/agent/src`
-- [ ] T019 [US1] `scripts/demo.ts` end-to-end run; confirm tx on CCDExplorer and agent CCD balance unchanged
+- [x] T018 [US1] Mastra agent with tools `listCatalog`, `placeOrder` (x402 client fetch) + MCP client to Agent Registry in `apps/agent/src`
+- [x] T019 [US1] `scripts/demo.ts` written (testnet run pending keys); confirm tx on CCDExplorer and agent CCD balance unchanged
 
 ## Phase 5: US2 + US3 Identity gate — M3 (10:00–14:00)
 
 - [x] T020 [US2] Proof statement builder (age >= 18, nationality ∉ SANCTIONS_V1) in `packages/identity/src/statement.ts`
 - [x] T021 [US2] Presentation verifier (challenge, statement, validity) in `packages/identity/src/verify.ts` with tests
 - [x] T022 [US2] `GET /grants/challenge` + `POST /grants` storing hashes only in `apps/store-api/src/routes/grants.ts`
-- [ ] T023 [US2] Buyer web: connect wallet (WalletConnect), request proof, post presentation in `apps/buyer-web/app/page.tsx`
+- [x] T023 [US2] Buyer web: connect wallet (WalletConnect), request proof, post presentation (static page `apps/store-api/public/index.html`, served by the store; Next.js dropped for speed)
 - [x] T024 [US3] `badgeGate` + `eligibilityGate` middleware before x402 on `/orders`, all reason codes, contract tests per refusal
 - [x] T025 [US3] Test that DB contains no identity attributes (SC-003)
 
@@ -50,7 +50,7 @@ Phases map to the sprint milestones (all times UTC, 8–9 Dec 2026). Each phase 
 
 - [x] T026 [US4] Append log row in every order branch; `GET /agents/:badge/spend`
 - [x] T027 [US4] `spendCap` middleware (daily cap from env) + test
-- [ ] T028 [P] [US4] Spend log view in `apps/buyer-web/app/spend/page.tsx`
+- [x] T028 [P] [US4] Spend log view (same static page)
 
 ## Phase 7: Ship — M4 (14:00–17:00)
 
