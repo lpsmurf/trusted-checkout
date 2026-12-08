@@ -10,14 +10,16 @@
     "start": "tsx src/index.ts"
   },
   "dependencies": {
-    "@trusted-checkout/shared": "workspace:*",
+    "@concordium/web-sdk": "^12.1.0",
     "@mastra/core": "^1.87.0",
     "@mastra/mcp": "^2.12.0",
-    "@ai-sdk/anthropic": "^2.0.0",
+    "@trusted-checkout/shared": "workspace:*",
+    "@x402/concordium": "~2.33.0",
     "@x402/core": "~2.33.0",
     "@x402/fetch": "~2.33.0",
-    "@x402/concordium": "~2.33.0",
-    "@concordium/web-sdk": "^12.1.0",
     "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22"
   }
 }

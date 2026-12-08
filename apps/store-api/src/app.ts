@@ -8,6 +8,10 @@ import { decodePaymentHeader, payerAndNonce, type SettlementEvent } from "@trust
 import type { StoreDb } from "@trusted-checkout/spend-log";
 
 export interface AppDeps {
+  /** Exact bytes of agent-card/agent-card.json, if present. */
+  agentCard?: string;
+  /** Static buyer page (prove eligibility, spend log). */
+  publicDir?: string;
   cfg: StoreConfig;
   db: StoreDb;
   badges: BadgeChecker;
@@ -18,7 +22,7 @@ export interface AppDeps {
 
 type Locals = { badge: string; proofHash: string | null };
 
-export function createApp({ cfg, db, badges, verifier, paywall }: AppDeps): Express {
+export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publicDir }: AppDeps): Express {
   const app = express();
   app.use(cors({ exposedHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE", "X-PAYMENT-RESPONSE"] }));
   app.use(express.json({ limit: "512kb" }));
@@ -89,6 +93,13 @@ export function createApp({ cfg, db, badges, verifier, paywall }: AppDeps): Expr
 
   // --- routes -------------------------------------------------------------
   app.get("/healthz", (_req, res) => { res.json({ ok: true }); });
+  if (publicDir) app.use(express.static(publicDir));
+
+  /** Agent Card for the registered shopper, served byte-for-byte so its SHA-256 matches the on-chain hash. */
+  app.get(["/agent-card.json", "/.well-known/agent-card.json"], (_req, res) => {
+    if (!agentCard) { res.status(404).json({ error: "no_card" }); return; }
+    res.type("application/json").send(agentCard);
+  });
 
   app.get("/catalog", (_req, res) => {
     res.json(CATALOG.map((p) => ({ ...p, asset: cfg.asset, network: cfg.network, priceAtomic: toAtomic(p.price, cfg.assetDecimals) })));

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trusted Checkout · Prove eligibility</title>
+<style>
+  :root { color-scheme: light dark; --fg:#111; --muted:#666; --bg:#fafafa; --card:#fff; --line:#e3e3e3; --accent:#0b6bcb; --ok:#127a3a; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#eee; --muted:#9a9a9a; --bg:#121212; --card:#1c1c1c; --line:#333; --accent:#5aa7ff; --ok:#4cc27a; --bad:#ff7a6e; } }
+  body { font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--fg); margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+  button { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  ul.req { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+  .status { margin-top: 12px; font-weight: 600; } .ok { color: var(--ok); } .bad { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trusted Checkout</h1>
+  <p class="lead">Prove once, privately, that a verified adult from a non-sanctioned country stands behind your shopping agent. The store keeps a proof hash and an expiry, never your data.</p>
+
+  <section>
+    <h2>1. Your agent</h2>
+    <label for="badge">Verified by Concordium badge (CIS-8004 token address)</label>
+    <input id="badge" class="mono" placeholder="e.g. JyP9TtQC3HCNrTYR3sc2T" />
+    <div id="agentStatus" class="status"></div>
+  </section>
+
+  <section>
+    <h2>2. Prove eligibility with Concordium ID</h2>
+    <div>Your wallet will be asked to prove, in zero knowledge:</div>
+    <ul class="req" id="reqs"><li>Date of birth is at least 18 years ago</li><li>Nationality is not in the store's sanctions list</li></ul>
+    <button id="prove">Connect Concordium wallet and prove</button>
+    <div id="proveStatus" class="status"></div>
+  </section>
+
+  <section>
+    <h2>3. Spend log for this agent</h2>
+    <button id="refresh">Refresh</button>
+    <div style="overflow-x:auto; margin-top: 12px;"><table id="log"><thead><tr><th>Time</th><th>Decision</th><th>Product</th><th>Amount</th><th>Transaction</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  $("badge").value = params.get("badge") || localStorage.getItem("tc-badge") || "";
+  const badge = () => $("badge").value.trim();
+
+  async function checkAgent() {
+    const b = badge(); if (!b) return;
+    localStorage.setItem("tc-badge", b);
+    const g = await fetch(`/grants/${encodeURIComponent(b)}`).then((r) => r.json());
+    $("agentStatus").innerHTML = g.valid
+      ? `<span class="ok">Eligibility grant valid until ${new Date(g.expiresAt).toLocaleString()}</span>`
+      : `<span class="muted">No valid eligibility grant yet.</span>`;
+    loadLog();
+  }
+  $("badge").addEventListener("change", checkAgent);
+
+  async function waitForWallet(ms = 3000) {
+    const t0 = Date.now();
+    while (!window.concordium && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100));
+    return window.concordium;
+  }
+
+  $("prove").addEventListener("click", async () => {
+    const b = badge();
+    const out = $("proveStatus");
+    if (!b) { out.innerHTML = `<span class="bad">Enter the agent badge first.</span>`; return; }
+    $("prove").disabled = true;
+    try {
+      const wallet = await waitForWallet();
+      if (!wallet) throw new Error("Concordium Wallet for Web not found. Install it and switch it to Testnet.");
+      out.textContent = "Requesting proof request from the store…";
+      const req = await fetch(`/grants/challenge`, { headers: { "x-agent-badge": b } }).then((r) => r.json());
+      out.textContent = "Approve the proof in your wallet…";
+      await wallet.requestAccounts?.();
+      const vp = await wallet.requestVerifiablePresentation(req.challenge, req.statement);
+      const presentation = typeof vp?.toString === "function" && vp.toString() !== "[object Object]" ? vp.toString() : JSON.stringify(vp);
+      out.textContent = "Verifying on Concordium testnet…";
+      const res = await fetch(`/grants`, { method: "POST", headers: { "content-type": "application/json", "x-agent-badge": b }, body: JSON.stringify({ challenge: req.challenge, presentation }) });
+      const body = await res.json();
+      if (!res.ok) throw new Error(`${body.reason}${body.detail ? ": " + body.detail : ""}`);
+      out.innerHTML = `<span class="ok">Eligible. Grant ${body.id.slice(0, 8)} valid until ${new Date(body.expiresAt).toLocaleString()}. Statement: ${body.statement}</span>`;
+      checkAgent();
+    } catch (e) {
+      out.innerHTML = `<span class="bad">${e.message || e}</span>`;
+    } finally {
+      $("prove").disabled = false;
+    }
+  });
+
+  async function loadLog() {
+    const b = badge(); if (!b) return;
+    const rows = await fetch(`/agents/${encodeURIComponent(b)}/spend`).then((r) => r.json());
+    $("log").querySelector("tbody").innerHTML = rows.map((e) => `<tr>
+      <td>${new Date(e.ts).toLocaleTimeString()}</td>
+      <td class="${e.decision === "allowed" ? "ok" : "bad"}">${e.decision}${e.reason ? " · " + e.reason : ""}</td>
+      <td>${e.productId ?? ""}</td>
+      <td>${e.amount ? (Number(e.amount) / 1e6).toFixed(2) + " " + (e.asset ?? "") : ""}</td>
+      <td class="mono">${e.txHash ? `<a target="_blank" href="https://ccdexplorer.io/testnet/transaction/${e.txHash}">${e.txHash.slice(0, 12)}…</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No entries yet.</td></tr>`;
+  }
+  $("refresh").addEventListener("click", loadLog);
+  checkAgent();
+</script>
+</body>
+</html>

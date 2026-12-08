@@ -1,5 +1,7 @@
 import type { AgentRef } from "@trusted-checkout/shared";
 export * from "./card.js";
+export * from "./mcp.js";
+export * from "./submit.js";
 
 export interface BadgeChecker {
   check(badge: string): Promise<AgentRef>;
