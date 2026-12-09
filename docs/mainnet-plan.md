@@ -21,7 +21,7 @@ Concordium mainnet. Mainnet Agent Registry: CIS-8004 `<10082,0>`, CIS-8 `<10081,
 - Reject sponsorship for agents whose registry status is not Active or whose card hash changed.
 - Sponsor account holds only a few days of fees; top-ups are manual and logged.
 
-- Fee economics, measured on testnet: the v2 sponsored transfer (tx c453a7c4…) cost the sponsor 6.27 CCD of fees for an 8 CCD sale, and the RegisterData anchor cost 5.24 CCD. On mainnet, price fees into the order, batch anchors (one anchor per N passports or per hour instead of per purchase), and set a per-agent daily sponsorship budget.
+- Fee economics: on testnet the v2 sponsored transfer (tx c453a7c4…, 635 NRG) cost the sponsor 6.27 test CCD and the RegisterData anchor (531 NRG) 5.24 test CCD. Concordium fees are set in energy and pegged to euro amounts, so on mainnet these are cents per transaction; we still price sponsorship into the order, batch anchors (one per N passports or per hour) and cap sponsorship per agent per day so a misbehaving agent cannot drain the sponsor.
 
 ## 3. Smart-contract audit requirements
 
@@ -42,6 +42,9 @@ Concordium mainnet. Mainnet Agent Registry: CIS-8004 `<10082,0>`, CIS-8 `<10081,
   off-chain data that is not under a legal hold.
 
 ## 5. Provider onboarding
+
+- Seller agents register in the CIS-8004 Agent Registry, bind their signing keys with Verified by Concordium Keys (CIS-8), and prove the business behind their domain with Verified by Concordium Domain Control. The router's `SellerVerifier` checks all three before a quote is considered.
+- Conditional settlement for larger orders moves to Protocol-Level Locks rather than a custom escrow contract.
 
 - Seller agents register on the mainnet Agent Registry with a card carrying `x-trusted-checkout`
   (role, categories, payTo); we check badge, card hash and payTo before listing.

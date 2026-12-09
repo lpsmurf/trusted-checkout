@@ -4,7 +4,24 @@
 
 *Verified. Blocked. Rerouted. Paid. Proven.*
 
+> **Judges: 3 minutes, nothing to install**
+> 1. **Dashboard of the real testnet run** (verified buyer, CheapSIM refused, DriftMobile rerouted, Atlas paid, chain anchored): https://trusted-checkout-store.vercel.app/dashboard/
+> 2. **Buyer agent badge check** (hosted Concordium Agent Registry, testnet Agent #2051, all checks pass): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH
+> 3. **x402 payment to Atlas**, fee sponsored by the store: [c453a7c4…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54)
+> 4. **Audit-chain anchor** (`TC1:<head>` RegisterData, matches the run's chain head): [bf7d1e10…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace)
+> 5. **Refusals, not just the happy path**: the same run's [events](data/runs/full/events.jsonl) and [Accountability Passport](data/runs/full/passport.json) record the refusal (`SELLER_NOT_VERIFIED`) and the reroute (quote drift 7 → 11 CCD); a mandate block (over budget) is in [data/runs/over-budget](data/runs/over-budget/passport.json).
+>    **Refusals anchored on testnet** (each anchor reads back as `TC1:<that run's chain head>`):
+>    - Unverified seller (CheapSIM only): blocked with `SELLER_NOT_VERIFIED`, no payment. Anchor [48d74ce5…](https://ccdexplorer.io/testnet/transaction/48d74ce51ddf3e3b9b2f075fd46acf39f5c53a9be64558d979919be90619307c)
+>    - Quote drift: DriftMobile 7 to 11 CCD rejected (`QUOTE_INCREASED`), rerouted to Atlas eSIM and paid 8 CCD over x402. Payment [a4fd5fbe…](https://ccdexplorer.io/testnet/transaction/a4fd5fbe72deb9e97cdd35fe602cd9f365005b2ce2bbe3d9ba83a557f2ae6d33), anchor [bcf4edd8…](https://ccdexplorer.io/testnet/transaction/bcf4edd8f5d99d7c7dc89aea7fe4af99f646521d7896a780f7afd9fbaaac3e64)
+>    - Over budget: every seller blocked by the mandate (`OVER_TOTAL_BUDGET`), no payment. Anchor [7453c565…](https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3)
+>
+> **How it differs from "a shopping agent with a mandate and an ID proof":** that is our first step, not the product. Trusted Checkout adds a trust router that verifies and reroutes sellers, a hash-chained audit log, an Accountability Passport per purchase, an on-chain anchor and an EU AI Act Article 12 record, all on a live x402 store. The ID grant is narrow: one badge, bound to that badge's current on-chain owner and to the exact eligibility policy (by SHA-256 digest), proved against a single-use challenge, valid 24 hours; only the proof hash, the statement and the expiry are stored, never identity attributes.
+
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
+
+## Where it fits
+
+Concordium's agent stack answers *who is this agent* (Agent Registry, CIS-8004), *who owns it* (Verified by Concordium Keys, CIS-8) and *what business is behind it* (Verified by Concordium Domain Control). Trusted Checkout answers what a merchant needs next: *what may this agent spend*, *is the seller trustworthy and did it keep its quote*, and *can we prove what happened*.
 
 ## The problem
 
@@ -30,7 +47,7 @@ Checkout bounds what an agent may buy. **Mandated payouts** bound what an employ
 
 | Integration | Status | Evidence |
 |---|---|---|
-| Agent Registry: buyer agent registered (CIS-8004 `12802.0`), badge `JyP9Twictrjsu9cE8DdaH` | **REAL** | [register tx](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), [card hash pin tx](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) |
+| Agent Registry: buyer agent registered (CIS-8004 `12802.0`), badge `JyP9Twictrjsu9cE8DdaH` | **REAL** | [register tx](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), [card URI + hash update tx](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) |
 | Live badge check of the buyer during a run (`REGISTRY_MODE=real`) | **REAL** when run with network; offline runs label it SIMULATED | hosted Agent Registry `check-badge` |
 | Concordium ID ZK proof (18+, nationality not in sanctions set) enforced by the store | **REAL** (store gate) | proof verified against testnet; store keeps hash + expiry only |
 | x402 payment to Atlas eSIM (live store), fee sponsored | **REAL** with `SETTLEMENT_MODE=real` | [v1 payment tx](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD, agent paid 0 fee), [v2 payment tx](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) |
@@ -99,7 +116,7 @@ Node 22, pnpm 9 (`corepack enable`). The workspace uses pnpm; every script below
 pnpm install
 npm run build              # typecheck the whole workspace
 npm run lint               # tsc + guard against float money and key logging
-npm test                   # all packages (406 tests)
+npm test                   # all packages (493 tests)
 npm run demo               # full scenario: Verified. Blocked. Rerouted. Paid. Proven.
 npm run demo:happy         # Atlas only, paid
 npm run demo:unverified    # CheapSIM only, refused, nothing paid
@@ -135,7 +152,7 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 
 ## Test results
 
-`pnpm -r test` on a fresh clone, 9 Dec 2026: **406 passed, 0 failed** (fulfillment 132, settlement 60, audit-passport 42, payroll 33, mandates 29, registry 21, store-api 17, policy-engine 16, demo 14, trust-router 13, agent 9, reputation 8, identity 7, spend-log 5). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
+`pnpm -r test` on a fresh clone, 9 Dec 2026: **493 passed, 0 failed** (fulfillment 132, settlement 69, demo 44, audit-passport 42, registry 34, payroll 33, mandates 29, store-api 27, agent 21, trust-router 18, policy-engine 18, spend-log 11, reputation 8, identity 7). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
 
 ## Limitations
 
@@ -143,6 +160,10 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 - Settlement is a conditional workflow, not escrow; refunds after a delivery failure are manual.
 - The eSIM codes are testnet mock codes, not redeemable.
 - Payment uses CCD on testnet; a PLT stablecoin is the production asset.
+
+## Record keeping (EU AI Act Article 12)
+
+Automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner (badge → on-chain owner account → Concordium ID, disclosed only through Concordium's Identity Disclosure Process on court order). No personal data in logs. Details: [`docs/eu-ai-act-article-12.md`](docs/eu-ai-act-article-12.md).
 
 ## Mainnet plan
 
@@ -153,7 +174,8 @@ Key custody, sponsored-transaction abuse controls, audits, privacy and retention
 - Demo video: _TBD_
 - Live store (Atlas eSIM, testnet): https://trusted-checkout-store.vercel.app
 - Dashboard (latest real run): https://trusted-checkout-store.vercel.app/dashboard/
-- CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), Agent Card hash pin: [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94)
+- Agent Registry (testnet), our agent: **Agent #2051**, badge `JyP9Twictrjsu9cE8DdaH`, active, native, Verified by Concordium, listed at https://testnet-agent-registry.concordium.com/dashboard (switch the network to Testnet). Hosted badge check, every check passing (card fetched, on-chain hash matches, owner and contracts match): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH ([screenshot](docs/img/agent-registry-2051.png))
+- CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), Agent Card URI + hash update: [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94)
 - CCDExplorer, sponsored x402 payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75)
 - CCDExplorer, v2 payment to Atlas: [c453a7c4f87e…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) (8 CCD x402 payment to the store account, verified on chain)
 - CCDExplorer, audit anchor: [bf7d1e10cc7a…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) (RegisterData of the v2 run's audit-chain head, read back and matched)
