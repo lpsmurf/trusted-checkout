@@ -5,6 +5,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 import { CATALOG, findProduct, toAtomic, Refusal, type ReasonCode, type StoreConfig } from "@trusted-checkout/shared";
 import { normaliseBadge, type BadgeChecker } from "@trusted-checkout/registry";
 import { buildStatement, newChallenge, statementLabel, type PresentationVerifier, type EligibilityPolicy } from "@trusted-checkout/identity";
+import { createPayrollPayoutPlan, PayrollValidationError } from "@trusted-checkout/payroll";
 import { decodePaymentHeader, payerAndNonce, type SettlementEvent } from "@trusted-checkout/payments";
 import type { StoreDb } from "@trusted-checkout/spend-log";
 
@@ -110,6 +111,36 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
 
   app.get("/catalog", (_req, res) => {
     res.json(CATALOG.map((p) => ({ ...p, asset: cfg.asset, network: cfg.network, priceAtomic: toAtomic(p.price, cfg.assetDecimals) })));
+  });
+
+  /**
+   * Builds a deterministic payroll preview only. This route does not persist the
+   * request, broadcast a transaction, invoke x402, or move funds.
+   */
+  app.post("/payroll/preview", async (req, res, next) => {
+    try {
+      const { employer, recipients, policy: payrollPolicy } = req.body ?? {};
+      const employerAgentRef = typeof employer?.agentRef === "string" ? employer.agentRef.trim() : "";
+      // Registration is resolved server-side; callers cannot self-assert it in the request body.
+      const registration = employerAgentRef ? await badges.check(employerAgentRef).catch(() => null) : null;
+      const plan = createPayrollPayoutPlan(
+        { agentRef: employerAgentRef, registered: registration?.valid === true },
+        recipients,
+        payrollPolicy
+      );
+      res.json({ previewOnly: true, plan });
+    } catch (error) {
+      if (error instanceof PayrollValidationError) {
+        res.status(400).json({
+          previewOnly: true,
+          error: "payroll_validation_failed",
+          code: error.code,
+          ...(error.employeeRef ? { employeeRef: error.employeeRef } : {})
+        });
+        return;
+      }
+      next(error);
+    }
   });
 
   /** Proof request for the owner's wallet, bound to one agent badge. */

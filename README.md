@@ -4,7 +4,7 @@
 
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
-> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (43 tests), deployed at https://trusted-checkout-store.vercel.app, and run end to end on Concordium testnet (links below). Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
+> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (68 tests), deployed at https://trusted-checkout-store.vercel.app, and run end to end on Concordium testnet (links below). The payroll extension is preview-only and is not deployed as a payout executor. Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
 
 ## What it does
 
@@ -38,13 +38,17 @@ Owner wallet --ZK proof--> Buyer page --grant--> Store API <--POST /orders-- Sho
 
 Details: [`specs/001-trusted-checkout/plan.md`](specs/001-trusted-checkout/plan.md) and [`docs/architecture.md`](docs/architecture.md).
 
+## Verified Payroll extension
+
+The repository also includes a planning-only Verified Payroll extension. A registered employer agent can preview a deterministic PLT payout plan from short-lived, privacy-preserving recipient grants; the planner validates Concordium payout accounts, proof hashes, statements, validity windows, optional issuer-backed employment credential references, and amount caps. `POST /payroll/preview` returns `previewOnly: true` and does not persist requests, broadcast transactions, or move funds. Base Concordium identity verifies accounts/attributes but does not by itself prove employment. Payroll is a push-disbursement flow, not x402. See [`docs/payroll.md`](docs/payroll.md).
+
 ## Repo layout
 
 ```
 apps/store-api     Express: catalogue, gates, x402 paywall, spend log, buyer page (public/)
 apps/agent         Mastra shopping agent + Agent Registry MCP
 scripts/           register-agent, demo (testnet), mock-demo (offline)
-packages/*         identity, registry, payments, spend-log, shared
+packages/*         identity, payroll, registry, payments, spend-log, shared
 specs/             GitHub Spec Kit: constitution, spec, plan, tasks
 ```
 
@@ -56,7 +60,7 @@ specs/             GitHub Spec Kit: constitution, spec, plan, tasks
 pnpm install
 pnpm mock-demo          # walks through refusals, proof, 402 → payment → code, cap, spend log
 pnpm mock-store         # same store on :3001, open http://localhost:3001/?badge=demo-agent
-pnpm test               # 22 tests
+pnpm test               # 68 tests
 ```
 
 **On Concordium testnet:** follow [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (accounts, deploy, register the agent, prove, buy).
