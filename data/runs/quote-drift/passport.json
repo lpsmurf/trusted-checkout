@@ -1,6 +1,6 @@
 {
   "passportVersion": 1,
-  "purchaseId": "pur-quote-drift-20261209155420",
+  "purchaseId": "pur-quote-drift-20261209195647",
   "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
   "sellerAgentId": "seller:atlas-esim",
   "principalVerification": {
@@ -9,7 +9,7 @@
     "proofHash": null,
     "mode": "SIMULATED"
   },
-  "mandateHash": "f9b1cb9a76c45357dd2b57fa04614f1d1a0623ffb0cc4f659d8e62944dffb571",
+  "mandateHash": "a388d94291e95139da8faaf7df8e107385591b9895495bd7d6d151e7e6346830",
   "policyVersion": "tc-policy/1.0.0",
   "providersConsidered": [
     {
@@ -33,7 +33,7 @@
   ],
   "selectedProvider": "seller:atlas-esim",
   "originalQuote": {
-    "quoteId": "atlas-esim-q-1796831660810",
+    "quoteId": "atlas-esim-q-1796846208395",
     "sellerAgentId": "seller:atlas-esim",
     "productId": "esim-eu-5gb",
     "category": "esim",
@@ -44,10 +44,10 @@
       "decimals": 6
     },
     "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-    "expiresAt": "2026-12-09T16:04:20.810Z"
+    "expiresAt": "2026-12-09T20:06:48.395Z"
   },
   "finalQuote": {
-    "quoteId": "atlas-esim-q-1796831660810",
+    "quoteId": "atlas-esim-q-1796846208395",
     "sellerAgentId": "seller:atlas-esim",
     "productId": "esim-eu-5gb",
     "category": "esim",
@@ -58,27 +58,34 @@
       "decimals": 6
     },
     "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-    "expiresAt": "2026-12-09T16:04:20.810Z"
+    "expiresAt": "2026-12-09T20:06:48.395Z"
   },
   "payment": {
     "ok": true,
-    "mode": "SIMULATED",
-    "purchaseId": "pur-quote-drift-20261209155420",
+    "mode": "REAL",
+    "purchaseId": "pur-quote-drift-20261209195647",
     "amount": {
       "amount": 8000000,
       "asset": "CCD",
       "decimals": 6
     },
     "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-    "txHash": null,
-    "explorerUrl": null,
-    "verifiedOnChain": false,
-    "reference": "sim-pay-497cb8193d1ce205"
+    "txHash": "a4fd5fbe72deb9e97cdd35fe602cd9f365005b2ce2bbe3d9ba83a557f2ae6d33",
+    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/a4fd5fbe72deb9e97cdd35fe602cd9f365005b2ce2bbe3d9ba83a557f2ae6d33",
+    "verifiedOnChain": true,
+    "providerReceiptHash": "995169dd12628b3e7fc901c55249210ab7eb315cca48c8bf9f4ed22cefb7bd09"
   },
-  "deliveryEvidenceHash": "510ea1589ad1a42f92a193b17a4da35fcf803f608b9a5f5c00e6cfa05678bb35",
+  "deliveryEvidenceHash": "85fc5f6d78f0538b984fe91a6efd3d4ad0e9e8cebf1c496e185d6bb4ef949645",
   "finalState": "completed",
-  "eventChainHead": "5561f8bea88a2d1a41eb2d3b339ff828ad7c3eb578dc99287beb7adda13f0bf0",
+  "eventChainHead": "f8583d4d8da57475345eb9b96f72e092a16daa6bac82aa9ca3260633847bc453",
   "eventCount": 20,
-  "anchor": null,
-  "generatedAt": "2026-12-09T15:54:20.814Z"
+  "anchor": {
+    "mode": "REAL",
+    "chainHead": "f8583d4d8da57475345eb9b96f72e092a16daa6bac82aa9ca3260633847bc453",
+    "txHash": "bcf4edd8f5d99d7c7dc89aea7fe4af99f646521d7896a780f7afd9fbaaac3e64",
+    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/bcf4edd8f5d99d7c7dc89aea7fe4af99f646521d7896a780f7afd9fbaaac3e64",
+    "verifiedOnChain": true,
+    "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27"
+  },
+  "generatedAt": "2026-12-09T19:57:36.909Z"
 }
