@@ -83,3 +83,13 @@ store's sponsor key lives in Vercel env. No key is in the repo.
 - Store `MOCK_MODE=1` (v1) simulates registry, proof and payment for the store itself; `/healthz`
   and the buyer page report it.
 - Every result object carries `mode: "REAL" | "SIMULATED"`; the dashboard renders it per row.
+
+## Relation to the official Concordium dApp examples
+
+We compared our identity, sponsorship and payout code with [Concordium/concordium-dapp-examples](https://github.com/Concordium/concordium-dapp-examples). The examples show the patterns; we use the same SDK calls and add the production checks their comments call for.
+
+| Official example | Same pattern here | What we add |
+|---|---|---|
+| `simpleAgeVerification`: `Web3StatementBuilder().addForIdentityCredentials([0..5], …)` and `requestVerifiablePresentation`, with a hard-coded challenge and a `TODO: Verify the proof` | `packages/identity` builds the same statement (18+ via `addMinimumAge`, plus `addNonMembership` on nationality) and the buyer page requests it from the Concordium Wallet | a fresh, single-use challenge per badge (10 min); server-side `verifyPresentation` against testnet; every credential must be `Active`; the proving account must be the badge's on-chain owner; only the proof hash and expiry are stored |
+| `DevnetSponsoredTx`: a backend sponsor service builds the transaction and signs it with `Transaction.sponsor(...)` so the user pays no fee | `@x402/concordium` (used by `packages/payments`) builds the same sponsored transaction during x402 settlement; the store's account is the sponsor ([payment tx](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) shows "Sponsored Account Transaction") | the payment is bound to recipient, amount, asset, purchase id and quote expiry, idempotent, and only sponsored for a badge that passed the identity gate and the mandate; integer amounts only (the example parses decimals with `parseFloat`) |
+| `compliant-reward-distribution`: the server checks a ZK proof before an account may receive a reward | mandated payouts (`packages/payroll`): every recipient is checked against the mandate's statement before any transfer | per-recipient policy codes, batch caps, pay-once transfers read back from the chain, and a Payout Passport in the audit chain |
