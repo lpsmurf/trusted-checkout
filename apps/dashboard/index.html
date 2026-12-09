@@ -160,6 +160,7 @@
 <div class="wrap" id="app"><p class="muted">Loading run…</p></div>
 
 <script type="module">
+import { verifyRun } from "./verify-chain.js";
 // ---------- tiny safe DOM builder (never innerHTML with data) ----------
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -243,28 +244,14 @@ async function load() {
 }
 
 // ---------- derived facts ----------
-function derive(run) {
+function derive(run, chainCheck) {
   const considered = run.route?.considered ?? [];
   const selectedId = run.route?.selected?.sellerAgentId ?? null;
   const refused = considered.filter((p) => p.rejected || p.decision?.allowed === false);
   const drifted = considered.filter((p) => p.verification?.verified && p.rejected && p.decision?.code === "QUOTE_INCREASED");
-  const chainCheck = verifyChain(run.events ?? [], run.chain);
   const anchored = !!run.anchor?.verifiedOnChain;
   return { considered, selectedId, refused, drifted, chainCheck, anchored };
 }
-/** client-side linkage check: each event's prevHash must equal the previous event's hash */
-function verifyChain(events, chain) {
-  let brokenAt = -1;
-  for (let i = 1; i < events.length; i++) if (events[i].prevHash !== events[i - 1].hash) { brokenAt = i; break; }
-  const last = events[events.length - 1];
-  const headOk = !chain?.head || !last || last.hash === chain.head;
-  const countOk = chain?.count == null || chain.count === events.length;
-  if (brokenAt < 0 && !headOk) brokenAt = events.length - 1;
-  if (brokenAt < 0 && chain && chain.ok === false) brokenAt = Math.max(0, events.length - 1);
-  const ok = brokenAt < 0 && countOk && chain?.ok !== false;
-  return { ok, brokenAt, headOk, countOk, reportedOk: chain?.ok };
-}
-
 // ---------- sections ----------
 function header(run, d, meta) {
   const sel = d.considered.find((p) => p.sellerAgentId === d.selectedId);
@@ -278,9 +265,9 @@ function header(run, d, meta) {
     { name: "Rerouted", on: d.drifted.length > 0,
       sub: dr ? `${dr.sellerName} ${fmtMinor(dr.originalQuote?.price?.amount, dr.originalQuote?.price?.decimals)} → ${fmtMoney(dr.finalQuote?.price)}${sel ? " → " + sel.sellerName : ""}` : "No quote drift" },
     { name: "Paid", on: !!run.settlement?.ok, fail: run.settlement && !run.settlement.ok,
-      sub: run.settlement?.ok ? `${fmtMoney(run.settlement.amount)} · ${run.settlement.mode}` : run.settlement ? `Payment failed` : "Not paid" },
+      sub: run.settlement?.ok ? `${fmtMoney(run.settlement.amount)} · ${run.settlement.mode}${run.settlement.mode === "REAL" && run.settlement.verifiedOnChain !== true ? " (unconfirmed)" : ""}` : run.settlement ? `Payment failed` : "Not paid" },
     { name: "Proven", on: d.chainCheck.ok, fail: !d.chainCheck.ok && (run.events ?? []).length > 0,
-      sub: d.chainCheck.ok ? (d.anchored ? "Anchored on Concordium" : "Chain verified locally") : "Audit chain broken" },
+      sub: d.chainCheck.ok ? (d.anchored ? "Anchored on Concordium" : "Chain verified locally") : "Audit chain not verified" },
   ];
   return h("header", { class: "top" },
     h("div", {},
@@ -311,7 +298,7 @@ function integrations(run) {
 
 function buyerCard(run) {
   const b = run.buyer ?? {}; const v = b.verification ?? {};
-  return card("c4", "Buyer agent", v.mode ? modeTag(v.mode) : null,
+  return card("c4", "Buyer agent", v.mode ? modeTag(v.mode, false, v.mode === "REAL" ? v.verified === true : undefined) : null,
     kv([
       ["Agent", h("span", { class: "mono" }, b.agentId ?? "—")],
       ["Name", b.card?.name ?? "—"],
@@ -323,9 +310,16 @@ function buyerCard(run) {
     ]));
 }
 
+// REAL principal proof counts only when the run's own integration entry confirms it (live grant + REAL payment).
+function principalVerified(run, mode) {
+  if (mode !== "REAL") return undefined;
+  const it = (run.integrations ?? []).find((x) => /^Principal/.test(x.name));
+  return it ? it.verified === true : false;
+}
+
 function principalCard(run) {
   const p = run.principal ?? run.mandate?.principalVerification ?? {};
-  return card("c4", "Principal (human behind the agent)", p.mode ? modeTag(p.mode) : null,
+  return card("c4", "Principal (human behind the agent)", p.mode ? modeTag(p.mode, false, principalVerified(run, p.mode)) : null,
     h("p", { class: "explain" }, "Only the proven statement and a proof hash are kept. No identity attributes are stored or shown."),
     kv([
       ["Method", p.method === "concordium-id-zk" ? "Concordium ID zero-knowledge proof" : (p.method ?? "—")],
@@ -365,6 +359,14 @@ function mandateCard(run) {
         h("span", {}, h("i", { style: "background:#eef0f3;border:1px solid var(--line-2)" }), "remaining ", h("b", {}, fm(run.remainingAfter ?? 0))))));
 }
 
+// "paid" only from explicit success evidence: payment ok, and for REAL also read back from the chain.
+function selectedBadge(s) {
+  if (!s) return badge("neutral", "✓ selected · not paid");
+  if (!s.ok) return badge("bad", "✓ selected · payment failed");
+  if (s.mode === "REAL" && s.verifiedOnChain !== true) return badge("warn", "✓ selected · paid (unconfirmed)");
+  return badge("good", s.mode === "REAL" ? "✓ selected & paid" : "✓ selected & paid (simulated)");
+}
+
 function providersCard(run, d) {
   const rows = d.considered.map((p) => {
     const isSel = p.sellerAgentId === d.selectedId;
@@ -372,10 +374,10 @@ function providersCard(run, d) {
     const cls = isSel ? "selected" : isDrift ? "rerouted" : (p.rejected || p.decision?.allowed === false) ? "refused" : "";
     const oq = p.originalQuote?.price, fq = p.finalQuote?.price;
     const changed = oq && fq && (oq.amount !== fq.amount || oq.asset !== fq.asset);
-    const outcome = isSel ? badge("good", "✓ selected & paid") : isDrift ? badge("warn", "↻ rejected, rerouted") : cls === "refused" ? badge("bad", "✕ refused") : badge("neutral", "not selected");
+    const outcome = isSel ? selectedBadge(run.settlement) : isDrift ? badge("warn", "↻ rejected, rerouted") : cls === "refused" ? badge("bad", "✕ refused") : badge("neutral", "not selected");
     return h("tr", { class: cls },
       h("td", {}, h("div", { class: "pname" }, p.sellerName), h("div", { class: "mono small muted" }, p.sellerAgentId)),
-      h("td", {}, yes(p.verification?.verified, "verified", "unverified"), " ", modeTag(p.verification?.mode),
+      h("td", {}, yes(p.verification?.verified, "verified", "unverified"), " ", modeTag(p.verification?.mode, false, p.verification?.mode === "REAL" ? p.verification.verified === true : undefined),
         h("div", { class: "small muted", style: "margin-top:4px" }, p.verification?.source ?? ""),
         p.verification?.badge ? h("div", { class: "small" }, "badge ", h("span", { class: "code" }, p.verification.badge)) : null),
       h("td", {}, h("span", { class: changed ? "strike" : "" }, oq ? fmtMoney(oq) : "—")),
@@ -440,7 +442,7 @@ function settlementCard(run) {
       ["Tx hash", s.txHash ? txLink(s.txHash) : h("span", { class: "muted" }, s.mode === "SIMULATED" ? "none (simulated settlement)" : "none")],
       s.reference ? ["Reference", h("span", { class: "mono small" }, s.reference)] : null,
       ["On-chain check", s.verifiedOnChain ? badge("good", "✓ finalized & read back from chain") : badge("neutral", "not verified on chain")],
-      dl ? ["Delivery", h("span", {}, dl.ok ? badge("good", "✓ delivered") : badge("bad", "✕ failed"), " ", modeTag(dl.mode))] : null,
+      dl ? ["Delivery", h("span", {}, dl.ok ? badge("good", "✓ delivered") : badge("bad", "✕ failed"), " ", modeTag(dl.mode, false, dl.mode === "REAL" ? dl.ok === true : undefined))] : null,
       dl ? ["Evidence hash", hashEl(dl.evidenceHash)] : null,
     ]));
 }
@@ -448,12 +450,14 @@ function settlementCard(run) {
 function auditCard(run, d) {
   const evs = run.events ?? [];
   const c = d.chainCheck;
-  const status = c.ok ? badge("good", `✓ chain verified (${evs.length} events)`) : badge("bad", `✕ TAMPERED at #${c.brokenAt + 1}`);
+  const status = c.ok ? badge("good", `✓ chain verified (${evs.length} events)`)
+    : badge("bad", `✕ NOT VERIFIED: ${c.reasons[0] ?? "unknown"}`);
   const typeCls = (t) => { const last = String(t).split(".").pop(); return "t-" + last; };
   const summary = (p) => { try { const s = JSON.stringify(p ?? {}); return s === "{}" ? "" : s; } catch { return ""; } };
   return card("c8", "Audit chain", null,
     h("div", { class: "chainhead" }, status,
-      h("span", { class: "small muted" }, "head ", hashEl(run.chain?.head, 10)),
+      h("span", { class: "small muted" }, "head ", hashEl(run.chain?.head, 10), c.ok ? " (hashes recomputed in this browser)" : ""),
+      c.ok ? null : h("span", { class: "small", style: "color:var(--bad-ink)" }, c.reasons.join("; ")),
       h("span", { class: "small muted" }, "Each event commits to the previous event's hash; editing any event breaks every link after it.")),
     h("div", { class: "events", role: "table" },
       h("div", { class: "ev head", role: "row" }, h("span", {}, "#"), h("span", {}, "Type"), h("span", {}, "Payload"), h("span", {}, "Hash"), h("span", {}, "Prev hash")),
@@ -534,12 +538,12 @@ function passportCard(run) {
       f("Final state", p.finalState === "completed" ? badge("good", "✓ completed") : badge("bad", p.finalState)),
       f("Buyer agent", h("span", { class: "mono small" }, p.buyerAgentId)),
       f("Selected provider", h("span", { class: "mono small" }, p.selectedProvider ?? "none")),
-      f("Principal proof", h("span", {}, p.principalVerification?.statement ?? "—", " ", p.principalVerification?.mode ? modeTag(p.principalVerification.mode) : null)),
+      f("Principal proof", h("span", {}, p.principalVerification?.statement ?? "—", " ", p.principalVerification?.mode ? modeTag(p.principalVerification.mode, false, principalVerified(run, p.principalVerification.mode)) : null)),
       f("Mandate hash", hashEl(p.mandateHash)),
       f("Policy", h("span", { class: "code" }, p.policyVersion)),
       f("Refused providers", rejected.length ? rejected.map((x) => `${x.sellerName} (${x.code})`).join(", ") : "none"),
       f("Quote", p.originalQuote && p.finalQuote ? `${fmtMoney(p.originalQuote.price)} → ${fmtMoney(p.finalQuote.price)}` : "—"),
-      f("Payment", p.payment ? h("span", {}, fmtMoney(p.payment.amount), " ", modeTag(p.payment.mode)) : "none"),
+      f("Payment", p.payment ? h("span", {}, fmtMoney(p.payment.amount), " ", p.payment.ok ? null : badge("bad", "✕ failed"), " ", modeTag(p.payment.mode, false, p.payment.mode === "REAL" ? p.payment.ok === true && p.payment.verifiedOnChain === true : undefined)) : "none"),
       f("Delivery evidence", p.deliveryEvidenceHash ? hashEl(p.deliveryEvidenceHash) : "—"),
       f("Event chain", h("span", {}, `${p.eventCount} events · head `, hashEl(p.eventChainHead, 6), " ", p.eventChainHead === run.chain?.head ? badge("good", "✓ matches") : badge("bad", "✕ mismatch"))),
       f("Anchor", p.anchor?.txHash ? txLink(p.anchor.txHash) : "not anchored"),
@@ -548,9 +552,9 @@ function passportCard(run) {
 }
 
 // ---------- render ----------
-function render(run, meta) {
+function render(run, meta, chainCheck) {
   const app = document.getElementById("app");
-  const d = derive(run);
+  const d = derive(run, chainCheck);
   const parts = [];
   if (meta.sample) parts.push(h("div", { class: "banner" }, h("b", {}, "SAMPLE DATA"),
     "Showing the bundled fixture (sample-run.json). No live run found at data/runs/latest/run.json; settlement and anchor are simulated, no transaction hashes are shown."));
@@ -568,7 +572,7 @@ function render(run, meta) {
   for (const el of app.querySelectorAll(".grid .grid > .card")) el.style.gridColumn = "auto";
 }
 
-load().then(({ run, ...meta }) => render(run, meta)).catch((e) => {
+load().then(async ({ run, ...meta }) => render(run, meta, await verifyRun(run))).catch((e) => {
   document.getElementById("app").replaceChildren(
     h("div", { class: "banner error" }, "Could not load a run: ", String(e.message ?? e)));
 });

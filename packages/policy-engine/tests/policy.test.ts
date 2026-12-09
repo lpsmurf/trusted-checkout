@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { AuditEvent, AuditSink, Quote, SellerVerification } from "@trusted-checkout/shared";
 import { demoMandate, revokeMandate } from "../../mandates/src/index.js";
-import { evaluate, formatMoney, PolicyFirewall, POLICY_VERSION, type PolicyInput } from "../src/index.js";
+import { evaluate, formatMoney, humanApprovalRequired, PolicyFirewall, POLICY_VERSION, type PolicyInput } from "../src/index.js";
 
 const NOW = new Date("2026-12-09T12:00:00.000Z");
 const CCD = 1_000_000;
@@ -131,9 +131,24 @@ describe("PolicyFirewall", () => {
     fw.check("p1", input({ quote: quote(16 * CCD) }));
     expect(audit.events.map((e) => e.type)).toEqual(["policy.allowed", "policy.refused", "policy.escalated"]);
     for (const e of audit.events) {
-      expect(Object.keys(e.payload).sort()).toEqual(["amount", "asset", "code", "policyVersion", "quoteId", "reason", "sellerAgentId"]);
+      expect(Object.keys(e.payload).sort()).toEqual(["amount", "asset", "code", "humanApproved", "humanApprovalRequired", "policyVersion", "quoteId", "reason", "sellerAgentId"].sort());
       expect(JSON.stringify(e.payload)).not.toContain("ccd-account:");
     }
     expect(audit.events[1].payload.code).toBe("OVER_TOTAL_BUDGET");
+  });
+
+  it("records that human approval was required and given, independent of the ALLOWED decision", () => {
+    const audit = new FakeAudit();
+    const fw = new PolicyFirewall({ audit });
+    expect(fw.check("p1", input({ quote: quote(16 * CCD), humanApproved: true })).code).toBe("ALLOWED");
+    fw.check("p1", input());
+    expect(audit.events[0].payload).toMatchObject({ code: "ALLOWED", humanApprovalRequired: true, humanApproved: true });
+    expect(audit.events[1].payload).toMatchObject({ humanApprovalRequired: false, humanApproved: false });
+  });
+
+  it("humanApprovalRequired compares amount to the threshold only", () => {
+    const m = demoMandate(NOW);
+    expect(humanApprovalRequired(m, m.humanApprovalAbove)).toBe(false);
+    expect(humanApprovalRequired(m, m.humanApprovalAbove + 1)).toBe(true);
   });
 });

@@ -14,6 +14,7 @@ import { HostedBadgeChecker, HostedRegistryVerifier } from "@trusted-checkout/re
 import { makeSettlementFromEnv, makeAnchorFromEnv, ledgerSpent, ledgerKeys } from "@trusted-checkout/settlement";
 import { AuditChain, writeJsonl } from "@trusted-checkout/audit-passport";
 import { runCheckout, summarySteps } from "./checkout.js";
+import { mandateForRun, realMandateProblem } from "./mandate-window.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -25,12 +26,19 @@ const env = process.env;
 const clock = () => new Date();
 const cfg = loadConfig(env);
 
-// Mandate: data/mandate.json (validated), dates refreshed so the demo works any day.
+const { adapter: settlement, why: settlementWhy } = makeSettlementFromEnv(env);
+
+// Mandate: data/mandate.json (validated). SIMULATED runs refresh its dates so the demo works any
+// day; REAL runs use it as stored, so an expired mandate cannot pay again.
 const raw = JSON.parse(readFileSync(join(ROOT, "data/mandate.json"), "utf8"));
 const start = new Date();
-const mandate = { ...raw, issuedAt: new Date(start.getTime() - 60_000).toISOString(), expiresAt: new Date(start.getTime() + 24 * 3600_000).toISOString() };
+const { mandate } = mandateForRun(raw, settlement.mode, start);
 const mv = validateMandate(mandate);
 if (!mv.ok) { console.error("data/mandate.json invalid:", mv.errors); process.exit(1); }
+if (settlement.mode === "REAL") {
+  const problem = realMandateProblem(mv.mandate, start);
+  if (problem) { console.error(problem); process.exit(1); }
+}
 
 // Buyer: the agent registered on the testnet Agent Registry in v1.
 const buyerCard = JSON.parse(readFileSync(join(ROOT, "data/buyer-agent-card.json"), "utf8")) as AgentCard;
@@ -60,7 +68,6 @@ const pick = {
 const local = new LocalRegistryVerifier(demoRegistryEntries());
 const sellerVerifier = registryReal ? new CompositeVerifier(hosted, local) : local;
 
-const { adapter: settlement, why: settlementWhy } = makeSettlementFromEnv(env);
 const { anchor, why: anchorWhy } = makeAnchorFromEnv(env);
 const doAnchor = (env.ANCHOR_MODE ?? "").toLowerCase() === "real";
 

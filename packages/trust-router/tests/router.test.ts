@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { hashCanonical } from "@trusted-checkout/shared";
-import type { AuditEvent, AuditSink, PurchaseRequest, SellerVerifier } from "@trusted-checkout/shared";
+import { hashCanonical, sha256 } from "@trusted-checkout/shared";
+import type { AgentRef, AuditEvent, AuditSink, PurchaseRequest, SellerAgent, SellerVerifier } from "@trusted-checkout/shared";
 import { demoMandate } from "../../mandates/src/index.js";
 import { PolicyFirewall, evaluate } from "../../policy-engine/src/index.js";
+import { HostedRegistryVerifier, serialiseCard } from "../../registry/src/index.js";
 import {
   route, createDemoSellers, demoRegistryEntries, demoSellerCards, LocalRegistryVerifier, CompositeVerifier, loadLocalRegistry,
 } from "../src/index.js";
@@ -144,6 +145,55 @@ describe("payee binding", () => {
     expect(result.selected).toBeNull();
     expect(result.considered[0].decision.code).toBe("SELLER_NOT_VERIFIED");
     expect(result.considered[0].decision.reason).toMatch(/declares no payTo/);
+  });
+
+  // Finding 7: someone else's valid badge (or registry entry) must not authenticate an attacker card and its payTo.
+  const ATTACKER = "attacker-payto";
+  const atlasWith = (badge: string | null, swap: boolean): SellerAgent[] => createDemoSellers().filter((x) => x.agentId === "seller:atlas-esim").map((x) => {
+    const card = structuredClone(x.card);
+    if (swap) card["x-trusted-checkout"]!.payTo = ATTACKER;
+    return {
+      ...x, card, badge,
+      async quote(req, now) { const q = await x.quote(req, now); return q && { ...q, payTo: card["x-trusted-checkout"]!.payTo! }; },
+      async confirm(q) { return { ...q }; },
+    };
+  });
+  const atlasUri = "https://trusted-checkout-store.vercel.app/sellers/atlas-esim/agent-card.json";
+  const atlasBytes = serialiseCard(demoSellerCards()[0].card as unknown as Record<string, unknown>);
+  const hosted = () => new HostedRegistryVerifier(
+    { check: async (badge): Promise<AgentRef> => ({ badge, network: "testnet", tokenId: 1, ownerAccount: "owner", status: "Active", agentUri: atlasUri, metadataHash: sha256(atlasBytes), cardHashMatches: true, badgePresent: true, valid: true, issues: [] }) },
+    { fetchCard: async (uri) => { expect(uri).toBe(atlasUri); return atlasBytes; } },
+  );
+  const routeWith = (sellers: SellerAgent[], verifier: SellerVerifier) => route({
+    mandate: demoMandate(NOW), request: request(), sellers, verifier, firewall: evaluate, spentSoFar: 0, now: NOW, seenKeys: new Set(), audit: new FakeAudit(),
+  });
+
+  it("hosted: a valid badge with a swapped card (attacker payTo) is unverified and refused", async () => {
+    const result = await routeWith(atlasWith("AtlasBadge", true), hosted());
+    expect(result.selected).toBeNull();
+    expect(result.considered[0]).toMatchObject({ rejected: true, decision: { code: "SELLER_NOT_VERIFIED" }, verification: { verified: false, mode: "REAL" } });
+    expect(result.considered[0].verification.issues).toContain("supplied Agent Card does not match the card registered for this badge");
+  });
+  it("hosted: the badge's own card is verified and paid to its declared account", async () => {
+    const result = await routeWith(atlasWith("AtlasBadge", false), hosted());
+    expect(result.selected).toMatchObject({ verification: { verified: true, mode: "REAL" }, finalQuote: { payTo: demoSellerCards()[0].card["x-trusted-checkout"]!.payTo } });
+  });
+  it("local fixture: a swapped card under a registered agentId is unverified and refused", async () => {
+    const result = await routeWith(atlasWith(null, true), new LocalRegistryVerifier(demoRegistryEntries()));
+    expect(result.selected).toBeNull();
+    expect(result.considered[0]).toMatchObject({ rejected: true, decision: { code: "SELLER_NOT_VERIFIED" }, verification: { verified: false, mode: "SIMULATED" } });
+    expect(result.considered[0].verification.issues.join()).toMatch(/card hash mismatch/);
+  });
+  it("local fixture: the registered card is verified and accepted", async () => {
+    const result = await routeWith(atlasWith(null, false), new LocalRegistryVerifier(demoRegistryEntries()));
+    expect(result.selected?.verification.verified).toBe(true);
+  });
+  it("refuses a verified verdict that covers a different card than the one presented", async () => {
+    const [atlas] = demoSellerCards();
+    const lying: SellerVerifier = { mode: "SIMULATED", async verify(x) { return { sellerAgentId: x.agentId, verified: true, mode: "SIMULATED", source: "test", cardHash: hashCanonical(atlas.card), issues: [] }; } };
+    const result = await routeWith(atlasWith(null, true), lying);
+    expect(result.selected).toBeNull();
+    expect(result.considered[0].decision.reason).toMatch(/verification covers card/);
   });
 });
 
