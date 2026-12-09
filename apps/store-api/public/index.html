@@ -32,6 +32,9 @@
     <h2>1. Your agent</h2>
     <label for="badge">Verified by Concordium badge (CIS-8004 token address)</label>
     <input id="badge" class="mono" placeholder="e.g. JyP9TtQC3HCNrTYR3sc2T" />
+    <label for="agentWallet" style="margin-top:12px">Agent wallet: the Concordium account your agent pays from</label>
+    <input id="agentWallet" class="mono" placeholder="e.g. 4ZpUhSzjEft4zwLU9hTrH2vnJsMvDHGHV2etvv9o951kzcXh8y" />
+    <div class="muted">Only this account will be allowed to pay for your agent. Leave it empty if the agent pays from your own account.</div>
     <div id="agentStatus" class="status"></div>
   </section>
 
@@ -54,6 +57,14 @@
   const params = new URLSearchParams(location.search);
   $("badge").value = params.get("badge") || localStorage.getItem("tc-badge") || "";
   const badge = () => $("badge").value.trim();
+  $("agentWallet").value = params.get("wallet") || localStorage.getItem("tc-agent-wallet") || "";
+  const agentWallet = () => $("agentWallet").value.trim();
+  /** Body for POST /grants: the owner explicitly names the wallet the agent pays from. */
+  function grantBody(challenge, presentation) {
+    const w = agentWallet();
+    if (w) localStorage.setItem("tc-agent-wallet", w);
+    return JSON.stringify({ challenge, presentation, ...(w ? { agentWallet: w } : {}) });
+  }
   const health = await fetch("/healthz").then((r) => r.json()).catch(() => ({}));
   const MOCK = health.mode === "mock";
   if (MOCK) document.querySelector("main").insertAdjacentHTML("afterbegin",
@@ -63,9 +74,13 @@
     const b = badge(); if (!b) return;
     localStorage.setItem("tc-badge", b);
     const g = await fetch(`/grants/${encodeURIComponent(b)}`).then((r) => r.json());
-    $("agentStatus").innerHTML = g.valid
-      ? `<span class="ok">Eligibility grant valid until ${new Date(g.expiresAt).toLocaleString()}</span>`
-      : `<span class="muted">No valid eligibility grant yet.</span>`;
+    if (g.valid && g.agentWallet && !agentWallet()) $("agentWallet").value = g.agentWallet;
+    const st = document.createElement("span");
+    st.className = g.valid ? "ok" : "muted";
+    st.textContent = g.valid
+      ? `Eligibility grant valid until ${new Date(g.expiresAt).toLocaleString()}. Paying account: ${g.agentWallet || "your own (owner) account"}.`
+      : "No valid eligibility grant yet.";
+    $("agentStatus").replaceChildren(st);
     loadLog();
   }
   $("badge").addEventListener("change", checkAgent);
@@ -80,12 +95,13 @@
     const b = badge();
     const out = $("proveStatus");
     if (!b) { out.innerHTML = `<span class="bad">Enter the agent badge first.</span>`; return; }
+    if (!agentWallet() && !confirm("No agent wallet entered: only your own account will be able to pay for this agent. Continue?")) return;
     $("prove").disabled = true;
     try {
       if (MOCK) {
         const req = await fetch(`/grants/challenge`, { headers: { "x-agent-badge": b } }).then((r) => r.json());
         const presentation = JSON.stringify({ mock: true, challenge: req.challenge, adult: true, sanctioned: false });
-        const res = await fetch(`/grants`, { method: "POST", headers: { "content-type": "application/json", "x-agent-badge": b }, body: JSON.stringify({ challenge: req.challenge, presentation }) });
+        const res = await fetch(`/grants`, { method: "POST", headers: { "content-type": "application/json", "x-agent-badge": b }, body: grantBody(req.challenge, presentation) });
         const body = await res.json();
         if (!res.ok) throw new Error(body.reason);
         out.innerHTML = `<span class="ok">Eligible (simulated proof). Grant valid until ${new Date(body.expiresAt).toLocaleString()}. Statement: ${body.statement}</span>`;
@@ -101,7 +117,7 @@
       const vp = await wallet.requestVerifiablePresentation(req.challenge, req.statement);
       const presentation = typeof vp?.toString === "function" && vp.toString() !== "[object Object]" ? vp.toString() : JSON.stringify(vp);
       out.textContent = "Verifying on Concordium testnet…";
-      const res = await fetch(`/grants`, { method: "POST", headers: { "content-type": "application/json", "x-agent-badge": b }, body: JSON.stringify({ challenge: req.challenge, presentation }) });
+      const res = await fetch(`/grants`, { method: "POST", headers: { "content-type": "application/json", "x-agent-badge": b }, body: grantBody(req.challenge, presentation) });
       const body = await res.json();
       if (!res.ok) throw new Error(`${body.reason}${body.detail ? ": " + body.detail : ""}`);
       out.innerHTML = `<span class="ok">Eligible. Grant ${body.id.slice(0, 8)} valid until ${new Date(body.expiresAt).toLocaleString()}. Statement: ${body.statement}</span>`;
