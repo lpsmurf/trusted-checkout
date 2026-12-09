@@ -18,8 +18,8 @@
 **Trusted Checkout lets an AI agent spend money only inside a mandate its owner signed, only with sellers the Concordium Agent Registry verifies, and proves every purchase on chain.**
 
 Built for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026) ·
-[site](https://trusted-checkout-site.vercel.app) · [live dashboard](https://trusted-checkout-store.vercel.app/dashboard/) ·
-[deck](https://trusted-checkout-site.vercel.app/slides) · [3-minute tutorial](https://trusted-checkout-site.vercel.app/tutorial)
+[site](https://trusted-checkout.hfsp.cloud) · [live dashboard](https://trusted-checkout-store.vercel.app/dashboard/) ·
+[deck](https://trusted-checkout.hfsp.cloud/slides) · [3-minute tutorial](https://trusted-checkout.hfsp.cloud/tutorial) · [demo video](https://youtu.be/lwkvTVJeomE)
 
 </div>
 
@@ -309,10 +309,10 @@ plan (key custody, abuse controls, audits, retention, onboarding, business model
 
 ## Links
 
-- Site: https://trusted-checkout-site.vercel.app · Deck: https://trusted-checkout-site.vercel.app/slides
+- Site: https://trusted-checkout.hfsp.cloud · Deck: https://trusted-checkout.hfsp.cloud/slides
 - Live store (testnet): https://trusted-checkout-store.vercel.app · Dashboard: https://trusted-checkout-store.vercel.app/dashboard/
 - Agent Registry (testnet): https://testnet-agent-registry.concordium.com/dashboard, our agent is **#2051** ([screenshot](docs/img/agent-registry-2051.png))
-- Demo video: coming soon
+- Demo video: https://youtu.be/lwkvTVJeomE
 - License: [MIT](LICENSE). Uses `@concordium/web-sdk`, `@x402/*`, Mastra and the hosted Concordium Agent Registry API and MCP server.
 - Contact: info@hfsp.xyz
 

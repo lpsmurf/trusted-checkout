@@ -50,9 +50,9 @@ Concordium positions itself as accountability infrastructure for the agent econo
 **Links**
 
 - Repo: https://github.com/lpsmurf/trusted-checkout
-- Site: https://trusted-checkout-site.vercel.app (tutorial https://trusted-checkout-site.vercel.app/tutorial, pitch deck https://trusted-checkout-site.vercel.app/deck with PDF https://trusted-checkout-site.vercel.app/trusted-checkout-deck.pdf, FAQ https://trusted-checkout-site.vercel.app/faq)
+- Site: https://trusted-checkout.hfsp.cloud (tutorial https://trusted-checkout.hfsp.cloud/tutorial, pitch deck https://trusted-checkout.hfsp.cloud/slides with PDF https://trusted-checkout.hfsp.cloud/trusted-checkout-deck.pdf, FAQ https://trusted-checkout.hfsp.cloud/faq)
 - Live store (testnet): https://trusted-checkout-store.vercel.app (badge `JyP9Twictrjsu9cE8DdaH`: open https://trusted-checkout-store.vercel.app/?badge=JyP9Twictrjsu9cE8DdaH for the eligibility page and spend log)
-- Demo video: _fill after upload_
+- Demo video: https://youtu.be/lwkvTVJeomE
 - Agent Registry (testnet), our agent: **Agent #2051**, badge `JyP9Twictrjsu9cE8DdaH`, active, native, Verified by Concordium, listed at https://testnet-agent-registry.concordium.com/dashboard; checked with the Agent Registry MCP server, see `docs/registry-verification.md` (switch the network to Testnet). Hosted badge check, every check passing (card fetched, on-chain hash matches, owner and contracts match): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH
 - CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a) (register) and [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) (Agent Card URI and SHA-256 hash updated on chain, `URIUpdated`)
 - CCDExplorer, payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD for `esim-eu-5gb`, sponsored: the agent paid 0 fee, the store's sponsor account paid it)

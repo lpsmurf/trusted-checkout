@@ -13,7 +13,7 @@ export const REPO_PUBLIC = false
 export const REPO = 'https://github.com/lpsmurf/trusted-checkout'
 export const repoDoc = (path: string) => `${REPO}/blob/main/${path}`
 
-export const DEMO_VIDEO: string | null = null
+export const DEMO_VIDEO: string | null = 'https://youtu.be/lwkvTVJeomE'
 
 export const explorer = (tx: string) => `https://ccdexplorer.io/testnet/transaction/${tx}`
 
