@@ -152,7 +152,14 @@ export function validatePassport(p: unknown): { ok: true } | { ok: false; errors
       if (!isStrOrNull(a.explorerUrl)) errs.push("anchor.explorerUrl: must be string or null");
       if (typeof a.verifiedOnChain !== "boolean") errs.push("anchor.verifiedOnChain: must be boolean");
       if (!isStr(a.network)) errs.push("anchor.network: must be a string");
+      // Consistency: the anchor must commit to this passport's chain, and a chain claim needs a REAL tx.
+      if (isStr(a.chainHead) && isStr(p.eventChainHead) && a.chainHead !== p.eventChainHead) errs.push("anchor.chainHead: must equal eventChainHead");
+      if (a.verifiedOnChain === true && (a.mode !== "REAL" || !isStr(a.txHash) || !HEX64.test(a.txHash))) errs.push("anchor: verifiedOnChain requires mode REAL and a 64-hex txHash");
     }
   }
+  if (isObj(pay) && pay.verifiedOnChain === true && (pay.mode !== "REAL" || !isStr(pay.txHash) || !HEX64.test(pay.txHash))) {
+    errs.push("payment: verifiedOnChain requires mode REAL and a 64-hex txHash");
+  }
+  if (isObj(pay) && pay.mode === "SIMULATED" && pay.txHash !== null && pay.txHash !== undefined) errs.push("payment: a SIMULATED payment must not carry a txHash");
   return errs.length ? { ok: false, errors: errs } : { ok: true };
 }

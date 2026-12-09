@@ -13,7 +13,7 @@ const quote = (amount: number, over: Partial<Quote> = {}): Quote => ({
   category: "esim",
   description: "Europe eSIM 5 GB / 30 days",
   price: { amount, asset: "CCD", decimals: 6 },
-  payTo: "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+  payTo: "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
   expiresAt: "2026-12-09T12:10:00.000Z",
   ...over,
 });
@@ -43,6 +43,12 @@ describe("formatMoney", () => {
 });
 
 describe("evaluate", () => {
+  it("refuses a zero price and an invalid amount already spent", () => {
+    expect(evaluate(input({ quote: quote(0) }))).toMatchObject({ allowed: false, code: "ASSET_MISMATCH" });
+    expect(evaluate(input({ spentSoFar: Number.NaN }))).toMatchObject({ allowed: false, code: "OVER_TOTAL_BUDGET" });
+    expect(evaluate(input({ spentSoFar: -1 }))).toMatchObject({ allowed: false, code: "OVER_TOTAL_BUDGET" });
+  });
+
   it("allows a compliant purchase", () => {
     const d = evaluate(input());
     expect(d).toMatchObject({ allowed: true, escalate: false, code: "ALLOWED", policyVersion: POLICY_VERSION });
