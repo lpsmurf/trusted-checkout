@@ -1,6 +1,6 @@
 {
   "passportVersion": 1,
-  "purchaseId": "pur-full-20261209153302",
+  "purchaseId": "pur-full-20261209153502",
   "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
   "sellerAgentId": "seller:atlas-esim",
   "principalVerification": {
@@ -9,7 +9,7 @@
     "proofHash": null,
     "mode": "SIMULATED"
   },
-  "mandateHash": "e6748a236f48262b6cb257d182077bcf9df5e8569608592600eb499db9ab565c",
+  "mandateHash": "feb1e42c06b11e19a1546d84a73fc366ac0bca5283217cf17bdbd4c802c1fa8d",
   "policyVersion": "tc-policy/1.0.0",
   "providersConsidered": [
     {
@@ -42,7 +42,7 @@
   ],
   "selectedProvider": "seller:atlas-esim",
   "originalQuote": {
-    "quoteId": "atlas-esim-q-1796830382248",
+    "quoteId": "atlas-esim-q-1796830502365",
     "sellerAgentId": "seller:atlas-esim",
     "productId": "esim-eu-5gb",
     "category": "esim",
@@ -53,10 +53,10 @@
       "decimals": 6
     },
     "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
-    "expiresAt": "2026-12-09T15:43:02.248Z"
+    "expiresAt": "2026-12-09T15:45:02.365Z"
   },
   "finalQuote": {
-    "quoteId": "atlas-esim-q-1796830382248",
+    "quoteId": "atlas-esim-q-1796830502365",
     "sellerAgentId": "seller:atlas-esim",
     "productId": "esim-eu-5gb",
     "category": "esim",
@@ -67,12 +67,12 @@
       "decimals": 6
     },
     "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
-    "expiresAt": "2026-12-09T15:43:02.248Z"
+    "expiresAt": "2026-12-09T15:45:02.365Z"
   },
   "payment": {
     "ok": true,
     "mode": "SIMULATED",
-    "purchaseId": "pur-full-20261209153302",
+    "purchaseId": "pur-full-20261209153502",
     "amount": {
       "amount": 8000000,
       "asset": "CCD",
@@ -82,12 +82,12 @@
     "txHash": null,
     "explorerUrl": null,
     "verifiedOnChain": false,
-    "reference": "sim-pay-0532da1460c2e918"
+    "reference": "sim-pay-8955bcc5364f0d8e"
   },
-  "deliveryEvidenceHash": "c85a89d05e48951fd15aedc88bb1e1a87abef180571e32077229ed3f130e23aa",
+  "deliveryEvidenceHash": "be0ec8e125f3dcdd79d5317a31e0f19788ba5e935dd4307e18a11bd3989bf225",
   "finalState": "completed",
-  "eventChainHead": "5bda0dd171687a154ddefd3e58673d2fd354bbe08bc2951bbe2b799b52cbce70",
+  "eventChainHead": "5744f3a3906bc1e5e7cc423d265e4b314f7a70f417ff01b22eac964185ff6828",
   "eventCount": 24,
   "anchor": null,
-  "generatedAt": "2026-12-09T15:33:02.256Z"
+  "generatedAt": "2026-12-09T15:35:02.372Z"
 }
