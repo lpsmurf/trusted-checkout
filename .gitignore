@@ -11,3 +11,7 @@ wallet.export
 .vercel
 .env*
 !.env.example
+# v2 local run artefacts that must never be shared
+data/runs/**/delivery-secret.local.txt
+data/settlement-ledger.json
+data/events.jsonl

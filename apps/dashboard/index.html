@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trusted Checkout · run dashboard</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --ink: #14171c; --ink-2: #4a5260; --ink-3: #7b8494;
+    --line: #e4e7ec; --line-2: #d0d5dd;
+    --good: #0a8f20; --good-bg: #e8f7ea; --good-ink: #006c10;
+    --warn: #c98a00; --warn-bg: #fff6e0; --warn-ink: #7a5200;
+    --bad: #dc3c3d; --bad-bg: #fdecec; --bad-ink: #a3191a;
+    --accent: #2f5bea; --accent-bg: #ecf1ff;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  .wrap { max-width: 1520px; margin: 0 auto; padding: 20px 28px 48px; }
+
+  .banner { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f3d98a; border-radius: var(--radius);
+    padding: 10px 16px; margin-bottom: 16px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  .banner b { background: var(--warn); color: #fff; padding: 2px 8px; border-radius: 6px; letter-spacing: .04em; }
+  .banner.error { background: var(--bad-bg); color: var(--bad-ink); border-color: #f4b9b9; }
+
+  header.top { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+  .tagline { color: var(--ink-2); font-size: 16px; margin-top: 2px; }
+  .runmeta { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+  .runmeta span + span::before { content: "·"; margin: 0 8px; }
+
+  .steps { display: flex; gap: 0; align-items: stretch; }
+  .step { position: relative; flex: 1; min-width: 150px; padding: 10px 14px 10px 44px; background: var(--surface); border: 1px solid var(--line);
+    margin-left: -1px; }
+  .step:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+  .step:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .step .dot { position: absolute; left: 14px; top: 13px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-2);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .step .name { font-weight: 700; font-size: 18px; color: var(--ink-3); }
+  .step .sub { font-size: 13px; color: var(--ink-3); }
+  .step.on { background: var(--good-bg); border-color: #bfe5c5; z-index: 1; }
+  .step.on .dot { background: var(--good); border-color: var(--good); }
+  .step.on .name { color: var(--good-ink); }
+  .step.on .sub { color: var(--ink-2); }
+  .step.fail { background: var(--bad-bg); border-color: #f4b9b9; z-index: 1; }
+  .step.fail .dot { background: var(--bad); border-color: var(--bad); }
+  .step.fail .name { color: var(--bad-ink); }
+
+  .integrations { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .pill { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; min-width: 0; }
+  .pill .mode { grid-column: 1; grid-row: 1 / span 2; justify-self: start; }
+  .pill .name { grid-column: 2; grid-row: 1; }
+  .pill a { grid-column: 3; grid-row: 1 / span 2; }
+  .pill .name { font-weight: 650; white-space: nowrap; }
+  .pill .evd { color: var(--ink-2); font-size: 13px; grid-column: 2; grid-row: 2; min-width: 0; }
+  .mode { display: inline-block; font-weight: 800; font-size: 12px; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; color: #fff; white-space: nowrap; }
+  .mode.REAL { background: var(--good); }
+  .mode.SIMULATED { background: var(--warn); color: #1b1300; }
+  .mode.big { font-size: 13px; padding: 4px 11px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .right { margin-left: auto; text-transform: none; letter-spacing: 0; }
+  .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+  @media (max-width: 1100px) { .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; } header.top { grid-template-columns: 1fr; } .steps { flex-wrap: wrap; } }
+
+  dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  dl.kv dt { color: var(--ink-3); font-size: 13px; }
+  dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .muted { color: var(--ink-3); }
+  .small { font-size: 13px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.good { background: var(--good-bg); color: var(--good-ink); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .badge.neutral { background: #eef0f3; color: var(--ink-2); }
+  .code { font-family: var(--mono); font-size: 12px; background: #f1f3f6; padding: 1px 6px; border-radius: 5px; }
+
+  .budget { margin-top: 14px; }
+  .bar { position: relative; height: 14px; background: #eef0f3; border-radius: 7px; overflow: hidden; display: flex; gap: 2px; }
+  .bar > div { height: 100%; }
+  .bar .spent { background: #9aa3b2; }
+  .bar .this { background: var(--accent); }
+  .bar .left { background: transparent; flex: 1; }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  table.providers { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  table.providers th { text-align: left; font-size: 12px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 0 12px; }
+  table.providers td { padding: 10px 12px; vertical-align: top; background: #fafbfc; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  table.providers td:first-child { border-left: 4px solid var(--line-2); border-radius: 8px 0 0 8px; }
+  table.providers td:last-child { border-right: 1px solid var(--line); border-radius: 0 8px 8px 0; }
+  tr.refused td { background: var(--bad-bg); } tr.refused td:first-child { border-left-color: var(--bad); }
+  tr.rerouted td { background: var(--warn-bg); } tr.rerouted td:first-child { border-left-color: var(--warn); }
+  tr.selected td { background: var(--good-bg); } tr.selected td:first-child { border-left-color: var(--good); }
+  .pname { font-weight: 700; font-size: 16px; }
+  .strike { text-decoration: line-through; color: var(--ink-3); }
+  .up { color: var(--bad-ink); font-weight: 700; }
+  .selreason { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: var(--good-bg); color: var(--good-ink); font-weight: 550; }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; position: relative; padding-bottom: 14px; }
+  .tl:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 24px; bottom: 0; width: 2px; background: var(--line); }
+  .tl.done:not(:last-child)::after { background: var(--good); }
+  .tl .n { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--ink-3); background: #fff; z-index: 1; }
+  .tl.done .n { background: var(--good); border-color: var(--good); color: #fff; }
+  .tl.fail .n { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .tl .t { font-weight: 650; padding-top: 3px; }
+  .tl .d { font-size: 13px; color: var(--ink-2); }
+  .tl .ts { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding-top: 5px; }
+  .tl.pending .t { color: var(--ink-3); }
+
+  .big-amount { font-size: 28px; font-weight: 750; letter-spacing: -0.01em; }
+  .big-amount small { font-size: 15px; color: var(--ink-2); font-weight: 600; margin-left: 4px; }
+
+  .chainhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .events { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .ev { display: grid; grid-template-columns: 34px 170px 1fr 150px 150px; gap: 10px; padding: 7px 10px; border-bottom: 1px solid var(--line); align-items: baseline; font-size: 13px; }
+  .ev:last-child { border-bottom: 0; }
+  .ev.head { position: sticky; top: 0; background: #f1f3f6; font-weight: 600; color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; z-index: 1; }
+  .ev .i { color: var(--ink-3); font-family: var(--mono); }
+  .ev .type { font-family: var(--mono); font-weight: 650; }
+  .ev .pl { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev .h { font-family: var(--mono); font-size: 12px; }
+  .ev.broken { background: var(--bad-bg); }
+  .ev:target { background: var(--accent-bg); }
+  .t-refused, .t-rejected, .t-unverified { color: var(--bad-ink); }
+  .t-rerouted { color: var(--warn-ink); }
+  .t-allowed, .t-selected, .t-verified, .t-paid, .t-completed, .t-delivered { color: var(--good-ink); }
+
+  .rep { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .repitem { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; }
+  .gauge { position: relative; width: 74px; height: 44px; }
+  .gauge svg { display: block; }
+  .gauge .v { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-weight: 750; font-size: 17px; }
+  .counts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--ink-2); margin: 2px 0; }
+  .counts b { color: var(--ink); }
+
+  .passport-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 18px; margin-bottom: 12px; }
+  @media (max-width: 1100px) { .passport-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .passport-sum div > .k { font-size: 12px; color: var(--ink-3); }
+  .passport-sum div > .v { overflow-wrap: anywhere; }
+  details.json summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.json pre { background: #0f1420; color: #d7deea; padding: 14px; border-radius: 8px; overflow: auto; max-height: 520px; font: 12px/1.5 var(--mono); }
+  button { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--line-2); background: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  button:hover { background: #f1f3f6; }
+  .explain { font-size: 13px; color: var(--ink-2); margin: -4px 0 12px; }
+  footer { margin-top: 24px; color: var(--ink-3); font-size: 12.5px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">Loading run…</p></div>
+
+<script type="module">
+// ---------- tiny safe DOM builder (never innerHTML with data) ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "href") { const safe = safeUrl(v); if (safe) el.setAttribute("href", safe); }
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function svg(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+  return el;
+}
+function safeUrl(u) {
+  if (typeof u !== "string") return null;
+  if (u.startsWith("#")) return u;
+  try { const p = new URL(u, location.href); return p.protocol === "https:" || p.protocol === "http:" ? p.href : null; } catch { return null; }
+}
+
+// ---------- formatting ----------
+const isHex64 = (s) => typeof s === "string" && /^[0-9a-fA-F]{64}$/.test(s);
+const explorerTx = (hash) => isHex64(hash) ? `https://ccdexplorer.io/testnet/transaction/${hash}` : null;
+const short = (s, n = 8) => typeof s === "string" && s.length > n * 2 + 1 ? `${s.slice(0, n)}…${s.slice(-6)}` : (s ?? "—");
+/** integer minor units -> decimal string, using string math only (no floats) */
+function fmtMinor(amount, decimals) {
+  if (!Number.isSafeInteger(amount)) return "?";
+  const d = Number.isInteger(decimals) && decimals >= 0 ? decimals : 0;
+  const neg = amount < 0;
+  const digits = String(Math.abs(amount)).padStart(d + 1, "0");
+  let whole = d ? digits.slice(0, -d) : digits;
+  let frac = d ? digits.slice(-d).replace(/0+$/, "") : "";
+  whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "-" : "") + whole + (frac ? "." + frac : "");
+}
+const fmtMoney = (m) => m && typeof m === "object" ? `${fmtMinor(m.amount, m.decimals)} ${m.asset}` : "—";
+const fmtTime = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toISOString().slice(11, 19) + "Z"; };
+const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toISOString().replace("T", " ").slice(0, 19) + " UTC"; };
+const modeTag = (m, big) => h("span", { class: `mode ${m === "REAL" ? "REAL" : "SIMULATED"}${big ? " big" : ""}`, title: m === "REAL" ? "Touched Concordium testnet" : "Simulated locally" }, m === "REAL" ? "REAL" : "SIMULATED");
+const badge = (kind, text) => h("span", { class: `badge ${kind}` }, text);
+const yes = (ok, tYes, tNo) => ok ? badge("good", "✓ " + tYes) : badge("bad", "✕ " + tNo);
+const hashEl = (s, n = 10) => h("span", { class: "mono", title: s ?? "" }, short(s, n));
+const txLink = (hash) => {
+  const url = explorerTx(hash);
+  return url ? h("a", { href: url, target: "_blank", rel: "noopener" }, short(hash, 10), " ↗") : h("span", { class: "muted" }, hash ? short(hash) : "none");
+};
+const card = (cls, title, right, ...body) => h("section", { class: `card ${cls}` }, h("h2", {}, title, right ? h("span", { class: "right" }, right) : null), ...body);
+const kv = (pairs) => h("dl", { class: "kv" }, pairs.filter(Boolean).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]));
+
+// ---------- loading ----------
+async function fetchJson(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { status: r.status });
+  return r.json();
+}
+async function load() {
+  const param = new URLSearchParams(location.search).get("run");
+  if (param) {
+    const url = safeUrl(param);
+    if (!url) throw new Error("?run must be an http(s) or relative URL");
+    return { run: await fetchJson(url), source: url, sample: /sample-run\.json$/.test(url) };
+  }
+  try { return { run: await fetchJson("./run.json"), source: "run.json (data/runs/latest)", sample: false }; }
+  catch (e) {
+    return { run: await fetchJson("./sample-run.json"), source: "sample-run.json", sample: true, why: String(e.message) };
+  }
+}
+
+// ---------- derived facts ----------
+function derive(run) {
+  const considered = run.route?.considered ?? [];
+  const selectedId = run.route?.selected?.sellerAgentId ?? null;
+  const refused = considered.filter((p) => p.rejected || p.decision?.allowed === false);
+  const drifted = considered.filter((p) => p.verification?.verified && p.rejected && p.decision?.code === "QUOTE_INCREASED");
+  const chainCheck = verifyChain(run.events ?? [], run.chain);
+  const anchored = !!run.anchor?.verifiedOnChain;
+  return { considered, selectedId, refused, drifted, chainCheck, anchored };
+}
+/** client-side linkage check: each event's prevHash must equal the previous event's hash */
+function verifyChain(events, chain) {
+  let brokenAt = -1;
+  for (let i = 1; i < events.length; i++) if (events[i].prevHash !== events[i - 1].hash) { brokenAt = i; break; }
+  const last = events[events.length - 1];
+  const headOk = !chain?.head || !last || last.hash === chain.head;
+  const countOk = chain?.count == null || chain.count === events.length;
+  if (brokenAt < 0 && !headOk) brokenAt = events.length - 1;
+  if (brokenAt < 0 && chain && chain.ok === false) brokenAt = Math.max(0, events.length - 1);
+  const ok = brokenAt < 0 && countOk && chain?.ok !== false;
+  return { ok, brokenAt, headOk, countOk, reportedOk: chain?.ok };
+}
+
+// ---------- sections ----------
+function header(run, d, meta) {
+  const sel = d.considered.find((p) => p.sellerAgentId === d.selectedId);
+  const firstRefused = d.refused.find((p) => p.decision?.code !== "QUOTE_INCREASED") ?? d.refused[0];
+  const dr = d.drifted[0];
+  const steps = [
+    { name: "Verified", on: !!run.buyer?.verification?.verified, fail: run.buyer?.verification?.verified === false,
+      sub: run.buyer?.verification?.verified ? `Buyer agent ${run.buyer?.badge ? "badge " + short(run.buyer.badge, 6) : ""} verified` : "Buyer agent not verified" },
+    { name: "Blocked", on: d.refused.length > 0,
+      sub: firstRefused ? `${firstRefused.sellerName}: ${firstRefused.decision?.code}` : "No provider refused" },
+    { name: "Rerouted", on: d.drifted.length > 0,
+      sub: dr ? `${dr.sellerName} ${fmtMinor(dr.originalQuote?.price?.amount, dr.originalQuote?.price?.decimals)} → ${fmtMoney(dr.finalQuote?.price)}${sel ? " → " + sel.sellerName : ""}` : "No quote drift" },
+    { name: "Paid", on: !!run.settlement?.ok, fail: run.settlement && !run.settlement.ok,
+      sub: run.settlement?.ok ? `${fmtMoney(run.settlement.amount)} · ${run.settlement.mode}` : run.settlement ? `Payment failed` : "Not paid" },
+    { name: "Proven", on: d.chainCheck.ok, fail: !d.chainCheck.ok && (run.events ?? []).length > 0,
+      sub: d.chainCheck.ok ? (d.anchored ? "Anchored on Concordium" : "Chain verified locally") : "Audit chain broken" },
+  ];
+  return h("header", { class: "top" },
+    h("div", {},
+      h("h1", {}, "Trusted Checkout"),
+      h("div", { class: "tagline" }, "The trust and authorization layer for autonomous commerce"),
+      h("div", { class: "runmeta" },
+        h("span", {}, "run ", h("span", { class: "mono" }, run.runId ?? "—")),
+        h("span", {}, "scenario ", h("b", {}, run.scenario ?? "—")),
+        h("span", {}, fmtDate(run.generatedAt)),
+        h("span", {}, "source: ", meta.source))),
+    h("div", { class: "steps", role: "list", "aria-label": "Narrative" },
+      steps.map((s, i) => h("div", { class: `step ${s.on ? "on" : s.fail ? "fail" : ""}`, role: "listitem" },
+        h("span", { class: "dot" }, s.on ? "✓" : s.fail ? "✕" : String(i + 1)),
+        h("div", { class: "name" }, s.name),
+        h("div", { class: "sub" }, s.sub)))));
+}
+
+function integrations(run) {
+  const list = run.integrations ?? [];
+  if (!list.length) return null;
+  return h("div", { class: "integrations", "aria-label": "Integrations" },
+    list.map((it) => h("div", { class: "pill" },
+      modeTag(it.mode, true),
+      h("span", { class: "name" }, it.name),
+      h("span", { class: "evd" }, it.evidence ?? ""),
+      it.link && safeUrl(it.link) ? h("a", { href: it.link, target: "_blank", rel: "noopener", class: "small" }, "evidence ↗") : null)));
+}
+
+function buyerCard(run) {
+  const b = run.buyer ?? {}; const v = b.verification ?? {};
+  return card("c4", "Buyer agent", v.mode ? modeTag(v.mode) : null,
+    kv([
+      ["Agent", h("span", { class: "mono" }, b.agentId ?? "—")],
+      ["Name", b.card?.name ?? "—"],
+      ["Badge", b.badge ? h("span", { class: "code" }, b.badge) : h("span", { class: "muted" }, "none")],
+      ["Card hash", hashEl(b.cardHash)],
+      ["Status", yes(v.verified, "verified", "not verified")],
+      ["Checked via", h("span", { class: "small" }, v.source ?? "—")],
+      (v.issues ?? []).length ? ["Issues", h("span", { class: "small" }, v.issues.join("; "))] : null,
+    ]));
+}
+
+function principalCard(run) {
+  const p = run.principal ?? run.mandate?.principalVerification ?? {};
+  return card("c4", "Principal (human behind the agent)", p.mode ? modeTag(p.mode) : null,
+    h("p", { class: "explain" }, "Only the proven statement and a proof hash are kept. No identity attributes are stored or shown."),
+    kv([
+      ["Method", p.method === "concordium-id-zk" ? "Concordium ID zero-knowledge proof" : (p.method ?? "—")],
+      ["Statement", h("b", {}, p.statement ?? "—")],
+      ["Proof hash", p.proofHash ? hashEl(p.proofHash) : h("span", { class: "muted" }, "none")],
+      ["Principal ref", h("span", { class: "mono small" }, short(run.mandate?.principalRef, 14))],
+    ]));
+}
+
+function mandateCard(run) {
+  const m = run.mandate ?? {};
+  const fm = (n) => `${fmtMinor(n, m.decimals)} ${m.asset}`;
+  const total = m.totalBudget || 0;
+  const thisAmt = run.settlement?.ok ? run.settlement.amount?.amount ?? 0 : 0;
+  const spent = run.spentBefore ?? 0;
+  const pct = (n) => total > 0 ? Math.max(0, Math.min(100, (n * 100) / total)) : 0;
+  const now = Date.now();
+  const expired = m.expiresAt && Date.parse(m.expiresAt) < now;
+  return card("c4", "Mandate", h("span", { class: "mono small muted", title: run.mandateHash ?? "" }, "hash " + short(run.mandateHash, 6)),
+    kv([
+      ["Max / purchase", h("b", {}, fm(m.maxPerPurchase))],
+      ["Total budget", fm(m.totalBudget)],
+      ["Categories", (m.allowedCategories ?? []).map((c) => h("span", { class: "code", style: "margin-right:4px" }, c))],
+      ["Verified seller", m.requireVerifiedSeller ? badge("good", "required") : badge("neutral", "not required")],
+      ["Quote increase", m.allowQuoteIncrease ? badge("neutral", "allowed") : badge("good", "forbidden")],
+      ["Human approval", `above ${fm(m.humanApprovalAbove)}`],
+      ["Valid until", h("span", {}, fmtDate(m.expiresAt), " ", m.revoked ? badge("bad", "revoked") : expired ? badge("bad", "expired") : null)],
+    ]),
+    h("div", { class: "budget" },
+      h("div", { class: "bar", role: "img", "aria-label": `Spent before ${fm(spent)}, this purchase ${fm(thisAmt)}, remaining ${fm(run.remainingAfter ?? 0)} of ${fm(total)}` },
+        spent > 0 ? h("div", { class: "spent", style: `width:${pct(spent)}%`, title: `spent before: ${fm(spent)}` }) : null,
+        thisAmt > 0 ? h("div", { class: "this", style: `width:${pct(thisAmt)}%`, title: `this purchase: ${fm(thisAmt)}` }) : null,
+        h("div", { class: "left" })),
+      h("div", { class: "legend" },
+        h("span", {}, h("i", { style: "background:#9aa3b2" }), "spent before ", h("b", {}, fm(spent))),
+        h("span", {}, h("i", { style: "background:var(--accent)" }), "this purchase ", h("b", {}, fm(thisAmt))),
+        h("span", {}, h("i", { style: "background:#eef0f3;border:1px solid var(--line-2)" }), "remaining ", h("b", {}, fm(run.remainingAfter ?? 0))))));
+}
+
+function providersCard(run, d) {
+  const rows = d.considered.map((p) => {
+    const isSel = p.sellerAgentId === d.selectedId;
+    const isDrift = d.drifted.includes(p);
+    const cls = isSel ? "selected" : isDrift ? "rerouted" : (p.rejected || p.decision?.allowed === false) ? "refused" : "";
+    const oq = p.originalQuote?.price, fq = p.finalQuote?.price;
+    const changed = oq && fq && (oq.amount !== fq.amount || oq.asset !== fq.asset);
+    const outcome = isSel ? badge("good", "✓ selected & paid") : isDrift ? badge("warn", "↻ rejected, rerouted") : cls === "refused" ? badge("bad", "✕ refused") : badge("neutral", "not selected");
+    return h("tr", { class: cls },
+      h("td", {}, h("div", { class: "pname" }, p.sellerName), h("div", { class: "mono small muted" }, p.sellerAgentId)),
+      h("td", {}, yes(p.verification?.verified, "verified", "unverified"), " ", modeTag(p.verification?.mode),
+        h("div", { class: "small muted", style: "margin-top:4px" }, p.verification?.source ?? ""),
+        p.verification?.badge ? h("div", { class: "small" }, "badge ", h("span", { class: "code" }, p.verification.badge)) : null),
+      h("td", {}, h("span", { class: changed ? "strike" : "" }, oq ? fmtMoney(oq) : "—")),
+      h("td", {}, fq ? h("span", { class: changed ? "up" : "" }, fmtMoney(fq), changed && fq.amount > oq.amount ? " ▲" : "") : h("span", { class: "muted" }, "—")),
+      h("td", {}, h("span", { class: "code" }, p.decision?.code ?? "—")),
+      h("td", {}, h("div", {}, p.decision?.reason ?? ""), p.rejectionReason && p.rejectionReason !== p.decision?.reason ? h("div", { class: "small muted" }, p.rejectionReason) : null),
+      h("td", {}, outcome));
+  });
+  return card("c12", "Trust router · providers considered", h("span", { class: "small muted" }, `policy ${d.considered[0]?.decision?.policyVersion ?? "—"} evaluated before any price was paid`),
+    h("table", { class: "providers" },
+      h("thead", {}, h("tr", {}, ["Provider", "Verification", "Original quote", "Final quote", "Decision", "Reason", "Outcome"].map((t) => h("th", {}, t)))),
+      h("tbody", {}, rows)),
+    run.route?.selectionReason ? h("div", { class: d.selectedId ? "selreason" : "selreason", style: d.selectedId ? "" : "background:var(--bad-bg);color:var(--bad-ink)" },
+      d.selectedId ? "Why this provider: " : "No provider selected: ", run.route.selectionReason) : null);
+}
+
+function timelineCard(run) {
+  const order = ["requested", "approved", "payment_pending", "paid", "delivered", "completed"];
+  const labels = { requested: "Requested", approved: "Approved", payment_pending: "Payment pending", paid: "Paid", delivered: "Delivered", completed: "Completed" };
+  const failAt = { blocked: "approved", payment_failed: "paid", delivery_failed: "delivered", refund_pending: "delivered", refunded: "delivered" };
+  const failLabel = { blocked: "Blocked by policy", payment_failed: "Payment failed", delivery_failed: "Delivery failed", refund_pending: "Delivery failed → refund pending", refunded: "Delivery failed → refunded" };
+  const state = run.purchase?.state ?? "requested";
+  const evTime = {};
+  for (const e of run.events ?? []) if (e.type?.startsWith("state.")) evTime[e.type.slice(6)] ??= e.timestamp;
+  const failing = failAt[state];
+  const reachIdx = failing ? order.indexOf(failing) - 1 : order.indexOf(state);
+  const ap = run.purchase?.approval ?? {};
+  const detail = {
+    approved: ap.required ? `Human approval required · approved by ${ap.approvedBy ?? "—"}` : `No human approval needed${ap.approvedBy ? " · " + ap.approvedBy : ""}`,
+    payment_pending: run.settlement ? `${fmtMoney(run.settlement.amount)} to ${short(run.settlement.payTo, 6)}` : null,
+    paid: run.settlement?.ok ? `${run.settlement.mode} settlement${run.settlement.txHash ? " · tx " + short(run.settlement.txHash, 6) : ""}` : null,
+    delivered: run.delivery?.ok ? `${run.delivery.mode} · ref ${run.delivery.reference}` : null,
+  };
+  const items = [];
+  order.forEach((s, i) => {
+    if (failing && s === failing) {
+      items.push(h("div", { class: "tl fail" }, h("span", { class: "n" }, "✕"),
+        h("div", {}, h("div", { class: "t" }, failLabel[state]), h("div", { class: "d" }, run.settlement?.error ?? (state === "blocked" ? "Policy firewall refused; nothing was paid" : ""))),
+        h("span", { class: "ts" }, fmtTime(evTime[state]))));
+      return;
+    }
+    if (failing && i > order.indexOf(failing)) return;
+    const done = i <= reachIdx;
+    items.push(h("div", { class: `tl ${done ? "done" : "pending"}` },
+      h("span", { class: "n" }, done ? "✓" : String(i + 1)),
+      h("div", {}, h("div", { class: "t" }, labels[s]), detail[s] && done ? h("div", { class: "d" }, detail[s]) : null),
+      h("span", { class: "ts" }, evTime[s] ? fmtTime(evTime[s]) : "")));
+  });
+  return card("c6", "Checkout state machine", h("span", { class: "mono small" }, run.purchase?.purchaseId ?? ""),
+    h("div", { class: "timeline" }, items));
+}
+
+function settlementCard(run) {
+  const s = run.settlement;
+  const dl = run.delivery;
+  if (!s) return card("c6", "Settlement", null, h("p", { class: "muted" }, "No payment was attempted. The policy firewall stopped this purchase before any money moved."));
+  return card("c6", "Settlement", modeTag(s.mode, true),
+    h("div", { class: "big-amount" }, fmtMinor(s.amount?.amount, s.amount?.decimals), h("small", {}, s.amount?.asset ?? "")),
+    h("div", { style: "margin:6px 0 12px" }, s.ok ? badge("good", "✓ settled") : badge("bad", "✕ failed" + (s.error ? ": " + s.error : ""))),
+    kv([
+      ["Pay to", h("span", { class: "mono small" }, s.payTo ?? "—")],
+      ["Tx hash", s.txHash ? txLink(s.txHash) : h("span", { class: "muted" }, s.mode === "SIMULATED" ? "none (simulated settlement)" : "none")],
+      s.reference ? ["Reference", h("span", { class: "mono small" }, s.reference)] : null,
+      ["On-chain check", s.verifiedOnChain ? badge("good", "✓ finalized & read back from chain") : badge("neutral", "not verified on chain")],
+      dl ? ["Delivery", h("span", {}, dl.ok ? badge("good", "✓ delivered") : badge("bad", "✕ failed"), " ", modeTag(dl.mode))] : null,
+      dl ? ["Evidence hash", hashEl(dl.evidenceHash)] : null,
+    ]));
+}
+
+function auditCard(run, d) {
+  const evs = run.events ?? [];
+  const c = d.chainCheck;
+  const status = c.ok ? badge("good", `✓ chain verified (${evs.length} events)`) : badge("bad", `✕ TAMPERED at #${c.brokenAt + 1}`);
+  const typeCls = (t) => { const last = String(t).split(".").pop(); return "t-" + last; };
+  const summary = (p) => { try { const s = JSON.stringify(p ?? {}); return s === "{}" ? "" : s; } catch { return ""; } };
+  return card("c8", "Audit chain", null,
+    h("div", { class: "chainhead" }, status,
+      h("span", { class: "small muted" }, "head ", hashEl(run.chain?.head, 10)),
+      h("span", { class: "small muted" }, "Each event commits to the previous event's hash; editing any event breaks every link after it.")),
+    h("div", { class: "events", role: "table" },
+      h("div", { class: "ev head", role: "row" }, h("span", {}, "#"), h("span", {}, "Type"), h("span", {}, "Payload"), h("span", {}, "Hash"), h("span", {}, "Prev hash")),
+      evs.map((e, i) => {
+        const linkOk = i === 0 || e.prevHash === evs[i - 1].hash;
+        return h("div", { class: `ev${!c.ok && i === c.brokenAt ? " broken" : ""}`, id: `evt-${i}`, role: "row", title: `${e.timestamp ?? ""}  ${e.eventId ?? ""}` },
+          h("span", { class: "i" }, String(i + 1)),
+          h("span", { class: `type ${typeCls(e.type)}` }, e.type),
+          h("span", { class: "pl" }, h("span", { class: "muted" }, fmtTime(e.timestamp) + "  "), summary(e.payload)),
+          h("span", { class: "h", title: e.hash }, short(e.hash, 6)),
+          i === 0 ? h("span", { class: "h muted", title: e.prevHash }, "genesis " + short(e.prevHash, 4))
+            : h("a", { class: "h", href: `#evt-${i - 1}`, title: e.prevHash, style: linkOk ? "" : "color:var(--bad-ink);font-weight:700" }, (linkOk ? "↑ " : "✕ ") + short(e.prevHash, 6)));
+      })));
+}
+
+function anchorCard(run, d) {
+  const a = run.anchor;
+  return card("c12", "Anchor", a ? modeTag(a.mode) : null,
+    a ? kv([
+      ["Network", a.network ?? "—"],
+      ["Chain head", hashEl(a.chainHead, 10)],
+      ["Tx", a.txHash ? txLink(a.txHash) : h("span", { class: "muted" }, "none")],
+      ["Status", a.verifiedOnChain ? badge("good", "✓ anchored & verified on chain") : badge("warn", "submitted, not verified")],
+      ["Matches run", a.chainHead === run.chain?.head ? badge("good", "✓ same head as audit chain") : badge("bad", "✕ head differs from audit chain")],
+    ]) : h("div", {}, badge("neutral", "not anchored yet"),
+      h("p", { class: "small muted" }, d.chainCheck.ok ? "The audit chain is verified locally; its head hash can be anchored on Concordium testnet." : "Audit chain failed verification; nothing to anchor.")));
+}
+
+function gauge(score) {
+  const s = Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0));
+  const color = s >= 70 ? "#0aac23" : s >= 40 ? "#fbb315" : "#dc3c3d";
+  const r = 30, cx = 37, cy = 36, len = Math.PI * r;
+  const g = h("div", { class: "gauge", role: "img", "aria-label": `score ${s} of 100` });
+  const sv = svg("svg", { width: 74, height: 40, viewBox: "0 0 74 40" });
+  const d = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+  sv.append(svg("path", { d, fill: "none", stroke: "#eef0f3", "stroke-width": 8, "stroke-linecap": "round" }));
+  sv.append(svg("path", { d, fill: "none", stroke: color, "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": `${(len * s) / 100} ${len}` }));
+  g.append(sv, h("div", { class: "v" }, String(s)));
+  return g;
+}
+function reputationCard(run, d) {
+  const names = Object.fromEntries(d.considered.map((p) => [p.sellerAgentId, p.sellerName]));
+  const asset = run.mandate?.asset ?? "", dec = run.mandate?.decimals ?? 0;
+  const list = run.reputation ?? [];
+  return card("c4", "Seller reputation", h("span", { class: "small muted" }, "from audited outcomes only"),
+    list.length ? h("div", { class: "rep" }, list.map((r) => {
+      const lvl = r.score >= 70 ? ["good", "trusted"] : r.score >= 40 ? ["warn", "caution"] : ["bad", "risky"];
+      return h("div", { class: "repitem" }, gauge(r.score),
+        h("div", {},
+          h("div", {}, h("b", {}, names[r.sellerAgentId] ?? r.sellerAgentId), " ", badge(lvl[0], lvl[1])),
+          h("div", { class: "counts" },
+            h("span", {}, h("b", {}, r.successfulDeliveries), " delivered"),
+            h("span", {}, h("b", {}, r.blockedAttempts), " blocked"),
+            h("span", {}, h("b", {}, r.quoteDriftEvents), " quote drift"),
+            h("span", {}, h("b", {}, r.refunds), " refunds"),
+            h("span", {}, h("b", {}, r.disputes), " disputes"),
+            h("span", {}, h("b", {}, r.deliveryFailures), " delivery failures"),
+            h("span", {}, h("b", {}, `${fmtMinor(r.paidVolume, dec)} ${asset}`), " paid")),
+          h("div", { class: "small muted" }, r.explanation ?? "")));
+    })) : h("p", { class: "muted" }, "No reputation data in this run."));
+}
+
+function passportCard(run) {
+  const p = run.passport;
+  if (!p) return null;
+  const json = JSON.stringify(p, null, 2);
+  const btn = h("button", { type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(json); btn.textContent = "Copied ✓"; }
+    catch { btn.textContent = "Copy failed"; }
+    setTimeout(() => (btn.textContent = "Copy JSON"), 1600);
+  } }, "Copy JSON");
+  const f = (k, v) => h("div", {}, h("div", { class: "k" }, k), h("div", { class: "v" }, v));
+  const rejected = (p.providersConsidered ?? []).filter((x) => x.rejected);
+  return card("c12", "Accountability Passport", btn,
+    h("p", { class: "explain" }, "One portable record answering: who authorised this, what rules applied, who was refused and why, what was paid, and how to check it."),
+    h("div", { class: "passport-sum" },
+      f("Purchase", h("span", { class: "mono" }, p.purchaseId)),
+      f("Final state", p.finalState === "completed" ? badge("good", "✓ completed") : badge("bad", p.finalState)),
+      f("Buyer agent", h("span", { class: "mono small" }, p.buyerAgentId)),
+      f("Selected provider", h("span", { class: "mono small" }, p.selectedProvider ?? "none")),
+      f("Principal proof", h("span", {}, p.principalVerification?.statement ?? "—", " ", p.principalVerification?.mode ? modeTag(p.principalVerification.mode) : null)),
+      f("Mandate hash", hashEl(p.mandateHash)),
+      f("Policy", h("span", { class: "code" }, p.policyVersion)),
+      f("Refused providers", rejected.length ? rejected.map((x) => `${x.sellerName} (${x.code})`).join(", ") : "none"),
+      f("Quote", p.originalQuote && p.finalQuote ? `${fmtMoney(p.originalQuote.price)} → ${fmtMoney(p.finalQuote.price)}` : "—"),
+      f("Payment", p.payment ? h("span", {}, fmtMoney(p.payment.amount), " ", modeTag(p.payment.mode)) : "none"),
+      f("Delivery evidence", p.deliveryEvidenceHash ? hashEl(p.deliveryEvidenceHash) : "—"),
+      f("Event chain", h("span", {}, `${p.eventCount} events · head `, hashEl(p.eventChainHead, 6), " ", p.eventChainHead === run.chain?.head ? badge("good", "✓ matches") : badge("bad", "✕ mismatch"))),
+      f("Anchor", p.anchor?.txHash ? txLink(p.anchor.txHash) : "not anchored"),
+      f("Generated", fmtDate(p.generatedAt))),
+    h("details", { class: "json" }, h("summary", {}, "Show full passport JSON"), h("pre", {}, json)));
+}
+
+// ---------- render ----------
+function render(run, meta) {
+  const app = document.getElementById("app");
+  const d = derive(run);
+  const parts = [];
+  if (meta.sample) parts.push(h("div", { class: "banner" }, h("b", {}, "SAMPLE DATA"),
+    "Showing the bundled fixture (sample-run.json). No live run found at data/runs/latest/run.json; settlement and anchor are simulated, no transaction hashes are shown."));
+  parts.push(header(run, d, meta), integrations(run),
+    h("div", { class: "grid" },
+      buyerCard(run), principalCard(run), mandateCard(run),
+      providersCard(run, d),
+      timelineCard(run), settlementCard(run),
+      auditCard(run, d),
+      h("div", { class: "c4", style: "display:flex;flex-direction:column;gap:16px;min-width:0" },
+        h("div", { class: "grid", style: "grid-template-columns:1fr" }, anchorCard(run, d), reputationCard(run, d))),
+      passportCard(run)),
+    h("footer", {}, "Trusted Checkout · Concordium testnet · REAL = touched testnet, SIMULATED = local stand-in"));
+  app.replaceChildren(...parts.filter(Boolean));
+  for (const el of app.querySelectorAll(".grid .grid > .card")) el.style.gridColumn = "auto";
+}
+
+load().then(({ run, ...meta }) => render(run, meta)).catch((e) => {
+  document.getElementById("app").replaceChildren(
+    h("div", { class: "banner error" }, "Could not load a run: ", String(e.message ?? e)));
+});
+</script>
+</body>
+</html>

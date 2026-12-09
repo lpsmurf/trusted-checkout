@@ -1,0 +1,144 @@
+[
+  {
+    "agentId": "seller:atlas-esim",
+    "name": "Atlas eSIM",
+    "badge": null,
+    "card": {
+      "protocolVersion": "0.3.0",
+      "name": "Atlas eSIM",
+      "description": "Seller agent for travel eSIMs, paid in CCD on Concordium testnet.",
+      "url": "https://trusted-checkout-store.vercel.app",
+      "version": "1.0.0",
+      "provider": {
+        "organization": "HFSP Labs",
+        "url": "https://trusted-checkout-store.vercel.app"
+      },
+      "capabilities": {
+        "streaming": false,
+        "extensions": []
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "quote-esim",
+          "name": "Quote esim",
+          "description": "Quotes and sells esim products",
+          "tags": [
+            "commerce",
+            "esim"
+          ]
+        }
+      ],
+      "x-trusted-checkout": {
+        "role": "seller",
+        "categories": [
+          "esim"
+        ],
+        "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm"
+      }
+    }
+  },
+  {
+    "agentId": "seller:cheapsim",
+    "name": "CheapSIM",
+    "badge": null,
+    "card": {
+      "protocolVersion": "0.3.0",
+      "name": "CheapSIM",
+      "description": "Unregistered discount eSIM seller (demo: never verified).",
+      "url": "https://cheapsim.example",
+      "version": "1.0.0",
+      "provider": {
+        "organization": "CheapSIM (demo)",
+        "url": "https://cheapsim.example"
+      },
+      "capabilities": {
+        "streaming": false,
+        "extensions": []
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "quote-esim",
+          "name": "Quote esim",
+          "description": "Quotes and sells esim products",
+          "tags": [
+            "commerce",
+            "esim"
+          ]
+        }
+      ],
+      "x-trusted-checkout": {
+        "role": "seller",
+        "categories": [
+          "esim"
+        ],
+        "payTo": "SIMULATED-payto:cheapsim"
+      }
+    }
+  },
+  {
+    "agentId": "seller:driftmobile",
+    "name": "DriftMobile",
+    "badge": null,
+    "card": {
+      "protocolVersion": "0.3.0",
+      "name": "DriftMobile",
+      "description": "Registered eSIM and airtime seller (demo: raises its price at confirmation).",
+      "url": "https://driftmobile.example",
+      "version": "1.0.0",
+      "provider": {
+        "organization": "DriftMobile (demo)",
+        "url": "https://driftmobile.example"
+      },
+      "capabilities": {
+        "streaming": false,
+        "extensions": []
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "quote-esim",
+          "name": "Quote esim",
+          "description": "Quotes and sells esim products",
+          "tags": [
+            "commerce",
+            "esim"
+          ]
+        },
+        {
+          "id": "quote-airtime",
+          "name": "Quote airtime",
+          "description": "Quotes and sells airtime products",
+          "tags": [
+            "commerce",
+            "airtime"
+          ]
+        }
+      ],
+      "x-trusted-checkout": {
+        "role": "seller",
+        "categories": [
+          "esim",
+          "airtime"
+        ],
+        "payTo": "SIMULATED-payto:driftmobile"
+      }
+    }
+  }
+]

@@ -1,0 +1,426 @@
+{
+  "runId": "pur-unverified-20261209153259",
+  "generatedAt": "2026-12-09T15:32:59.774Z",
+  "scenario": "unverified",
+  "narrative": [
+    "Verified",
+    "Blocked",
+    "Rerouted",
+    "Paid",
+    "Proven"
+  ],
+  "buyer": {
+    "agentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+    "badge": "JyP9Twictrjsu9cE8DdaH",
+    "card": {
+      "name": "HFSP Trusted Shopper",
+      "description": "Shopping agent that buys gift cards, mobile top-ups and eSIMs from the HFSP Labs store over x402 on Concordium. It only buys for an owner who proved, with a Concordium ID zero-knowledge proof, that they are 18+ and not a national of a sanctioned country. Every purchase is logged per agent.",
+      "url": "https://trusted-checkout-store.vercel.app/agent-card.json",
+      "version": "1.0.0",
+      "defaultInputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "authentication": {
+        "schemes": []
+      },
+      "skills": [
+        {
+          "id": "catalog-browse",
+          "name": "Browse catalogue",
+          "description": "List digital goods and prices",
+          "tags": [
+            "commerce"
+          ]
+        },
+        {
+          "id": "x402-purchase",
+          "name": "Buy with x402",
+          "description": "Pay with a fee-sponsored PLT transfer on Concordium",
+          "tags": [
+            "x402",
+            "payments"
+          ]
+        }
+      ],
+      "capabilities": {
+        "streaming": false,
+        "pushNotifications": false,
+        "extensions": [
+          {
+            "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+            "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+            "required": false,
+            "params": {
+              "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9Twictrjsu9cE8DdaH",
+              "owner": {
+                "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3psD65ouCpQPFATLbgCbuthkV1d1TKwKVqkkb85XpJeaF35A2s"
+              },
+              "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4cPVgsgrmT5YQsL24eRRCvHRVn1ZVy6kbXc3xG7nq9gQVSdnea",
+              "contracts": {
+                "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+                "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+              },
+              "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+              "verification": {
+                "service": "Concordium Agent Registry",
+                "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH",
+                "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+                "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+              }
+            }
+          }
+        ]
+      },
+      "registrations": [
+        {
+          "agentId": 2051,
+          "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+        }
+      ]
+    },
+    "cardHash": "40f509bef72e4e6e8118a22580c264e33d4ef988cdc3162fec710cadd16aed0c",
+    "verification": {
+      "sellerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+      "verified": true,
+      "mode": "SIMULATED",
+      "badge": "JyP9Twictrjsu9cE8DdaH",
+      "registry": "ccd:4221332d34e1694168c2a0c0b3fd0f27/12802.0",
+      "cardHash": "40f509bef72e4e6e8118a22580c264e33d4ef988cdc3162fec710cadd16aed0c",
+      "source": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…",
+      "issues": []
+    }
+  },
+  "principal": {
+    "method": "concordium-id-zk",
+    "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+    "proofHash": null,
+    "mode": "SIMULATED"
+  },
+  "mandate": {
+    "id": "mandate-demo-001",
+    "version": 1,
+    "principalRef": "ccd-account:4d7218sWLK55SJjoiZy9vzcsuM6bxwUi1tbkeZ2VJCAQviMHf6",
+    "principalVerification": {
+      "method": "concordium-id-zk",
+      "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+      "proofHash": null,
+      "mode": "SIMULATED"
+    },
+    "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+    "asset": "CCD",
+    "decimals": 6,
+    "maxPerPurchase": 20000000,
+    "totalBudget": 50000000,
+    "allowedCategories": [
+      "esim",
+      "airtime"
+    ],
+    "requireVerifiedSeller": true,
+    "allowQuoteIncrease": false,
+    "humanApprovalAbove": 15000000,
+    "issuedAt": "2026-12-09T15:31:59.763Z",
+    "expiresAt": "2026-12-10T15:32:59.763Z",
+    "revoked": false
+  },
+  "mandateHash": "40f5d42ccd4740b78d3d062a6839a6e5fd5d65ed70d197e93fd7b96e5d5db8d9",
+  "spentBefore": 0,
+  "remainingAfter": 50000000,
+  "route": {
+    "considered": [
+      {
+        "sellerAgentId": "seller:cheapsim",
+        "sellerName": "CheapSIM",
+        "verification": {
+          "sellerAgentId": "seller:cheapsim",
+          "mode": "SIMULATED",
+          "source": "local registry fixture (SIMULATED)",
+          "cardHash": "b0c5d66cd9fa7e3fa8d8b40ea33b0aae7d608179c86a9c56d172fda49c801473",
+          "verified": false,
+          "badge": null,
+          "registry": null,
+          "issues": [
+            "seller:cheapsim is not registered in the local registry"
+          ]
+        },
+        "originalQuote": {
+          "quoteId": "cheapsim-q-1796830379769",
+          "sellerAgentId": "seller:cheapsim",
+          "productId": "cheapsim-eu-5gb",
+          "category": "esim",
+          "description": "Europe eSIM 5 GB / 30 days",
+          "price": {
+            "amount": 5000000,
+            "asset": "CCD",
+            "decimals": 6
+          },
+          "payTo": "SIMULATED-payto:cheapsim",
+          "expiresAt": "2026-12-09T15:42:59.769Z"
+        },
+        "finalQuote": null,
+        "decision": {
+          "allowed": false,
+          "escalate": false,
+          "code": "SELLER_NOT_VERIFIED",
+          "reason": "Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry.",
+          "policyVersion": "tc-policy/1.0.0"
+        },
+        "rejected": true,
+        "rejectionReason": "SELLER_NOT_VERIFIED: Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry."
+      }
+    ],
+    "selected": null,
+    "selectionReason": "No provider selected: all 1 provider(s) refused. Refused: CheapSIM (SELLER_NOT_VERIFIED)."
+  },
+  "purchase": {
+    "purchaseId": "pur-unverified-20261209153259",
+    "state": "blocked",
+    "approval": {
+      "required": false,
+      "approvedBy": null
+    }
+  },
+  "settlement": null,
+  "delivery": null,
+  "passport": {
+    "passportVersion": 1,
+    "purchaseId": "pur-unverified-20261209153259",
+    "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+    "sellerAgentId": null,
+    "principalVerification": {
+      "method": "concordium-id-zk",
+      "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+      "proofHash": null,
+      "mode": "SIMULATED"
+    },
+    "mandateHash": "40f5d42ccd4740b78d3d062a6839a6e5fd5d65ed70d197e93fd7b96e5d5db8d9",
+    "policyVersion": "tc-policy/1.0.0",
+    "providersConsidered": [
+      {
+        "sellerAgentId": "seller:cheapsim",
+        "sellerName": "CheapSIM",
+        "verified": false,
+        "verificationMode": "SIMULATED",
+        "rejected": true,
+        "code": "SELLER_NOT_VERIFIED",
+        "reason": "SELLER_NOT_VERIFIED: Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry."
+      }
+    ],
+    "selectedProvider": null,
+    "originalQuote": null,
+    "finalQuote": null,
+    "payment": null,
+    "deliveryEvidenceHash": null,
+    "finalState": "blocked",
+    "eventChainHead": "7d6d5bb7d6b89da51d647a86c0ee87f9a89429224d6f551e229bc0473781bb5a",
+    "eventCount": 9,
+    "anchor": null,
+    "generatedAt": "2026-12-09T15:32:59.773Z"
+  },
+  "events": [
+    {
+      "eventId": "evt-000001",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "mandate.loaded",
+      "timestamp": "2026-12-09T15:32:59.769Z",
+      "payload": {
+        "allowQuoteIncrease": false,
+        "allowedCategories": [
+          "esim",
+          "airtime"
+        ],
+        "asset": "CCD",
+        "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+        "expiresAt": "2026-12-10T15:32:59.763Z",
+        "humanApprovalAbove": 15000000,
+        "mandateHash": "40f5d42ccd4740b78d3d062a6839a6e5fd5d65ed70d197e93fd7b96e5d5db8d9",
+        "mandateId": "mandate-demo-001",
+        "maxPerPurchase": 20000000,
+        "requireVerifiedSeller": true,
+        "spentBefore": 0,
+        "totalBudget": 50000000
+      },
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "554c48bb677a428c037837e1ca5a93aeaa896068e1bdb985fe04c935b62cfd96"
+    },
+    {
+      "eventId": "evt-000002",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "buyer.verified",
+      "timestamp": "2026-12-09T15:32:59.770Z",
+      "payload": {
+        "badge": "JyP9Twictrjsu9cE8DdaH",
+        "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+        "issues": [],
+        "mode": "SIMULATED",
+        "source": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…"
+      },
+      "prevHash": "554c48bb677a428c037837e1ca5a93aeaa896068e1bdb985fe04c935b62cfd96",
+      "hash": "5415b62fd7474f40b51861269e2a2b430806e3fa052495ad2351b792eb1aa9c2"
+    },
+    {
+      "eventId": "evt-000003",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "state.requested",
+      "timestamp": "2026-12-09T15:32:59.770Z",
+      "payload": {
+        "category": "esim",
+        "idempotencyKey": "pur-unverified-20261209153259"
+      },
+      "prevHash": "5415b62fd7474f40b51861269e2a2b430806e3fa052495ad2351b792eb1aa9c2",
+      "hash": "b6b727ddd0fa2a70ea3095750f76daf3a9ec3eeb0f545804b1707d63bda3a3f2"
+    },
+    {
+      "eventId": "evt-000004",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "router.discovered",
+      "timestamp": "2026-12-09T15:32:59.771Z",
+      "payload": {
+        "category": "esim",
+        "sellerAgentId": "seller:cheapsim",
+        "sellerName": "CheapSIM"
+      },
+      "prevHash": "b6b727ddd0fa2a70ea3095750f76daf3a9ec3eeb0f545804b1707d63bda3a3f2",
+      "hash": "b861c356507f731db0055137e7872ca308d7357dcf043b886a14d7edde3add21"
+    },
+    {
+      "eventId": "evt-000005",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "seller.unverified",
+      "timestamp": "2026-12-09T15:32:59.771Z",
+      "payload": {
+        "badge": null,
+        "cardHash": "b0c5d66cd9fa7e3fa8d8b40ea33b0aae7d608179c86a9c56d172fda49c801473",
+        "issues": [
+          "seller:cheapsim is not registered in the local registry"
+        ],
+        "mode": "SIMULATED",
+        "registry": null,
+        "sellerAgentId": "seller:cheapsim",
+        "source": "local registry fixture (SIMULATED)"
+      },
+      "prevHash": "b861c356507f731db0055137e7872ca308d7357dcf043b886a14d7edde3add21",
+      "hash": "f67c5af19c8a689f3627d228d1552d10a809eaa38d685d854b240d177c881c0f"
+    },
+    {
+      "eventId": "evt-000006",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "policy.refused",
+      "timestamp": "2026-12-09T15:32:59.772Z",
+      "payload": {
+        "amount": 5000000,
+        "asset": "CCD",
+        "code": "SELLER_NOT_VERIFIED",
+        "policyVersion": "tc-policy/1.0.0",
+        "quoteId": "cheapsim-q-1796830379769",
+        "reason": "Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry.",
+        "sellerAgentId": "seller:cheapsim"
+      },
+      "prevHash": "f67c5af19c8a689f3627d228d1552d10a809eaa38d685d854b240d177c881c0f",
+      "hash": "e3178531bf9a2bfe37eb1d23eef17df68c6c0c2ec0bdcfe52332101f84381b9a"
+    },
+    {
+      "eventId": "evt-000007",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "router.rejected",
+      "timestamp": "2026-12-09T15:32:59.772Z",
+      "payload": {
+        "code": "SELLER_NOT_VERIFIED",
+        "quoteId": "cheapsim-q-1796830379769",
+        "reason": "Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry.",
+        "sellerAgentId": "seller:cheapsim",
+        "stage": "preflight"
+      },
+      "prevHash": "e3178531bf9a2bfe37eb1d23eef17df68c6c0c2ec0bdcfe52332101f84381b9a",
+      "hash": "9a370730af5bad355fdce8430506d3127bd29ebb45ed2d190fc99b09998e401d"
+    },
+    {
+      "eventId": "evt-000008",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "router.no_provider",
+      "timestamp": "2026-12-09T15:32:59.772Z",
+      "payload": {
+        "considered": 1,
+        "refused": [
+          {
+            "code": "SELLER_NOT_VERIFIED",
+            "sellerAgentId": "seller:cheapsim"
+          }
+        ]
+      },
+      "prevHash": "9a370730af5bad355fdce8430506d3127bd29ebb45ed2d190fc99b09998e401d",
+      "hash": "03f93a65be2289da9e7ee80f9c7cfff0494f0200f2233ac1b9ae6b56460dc481"
+    },
+    {
+      "eventId": "evt-000009",
+      "purchaseId": "pur-unverified-20261209153259",
+      "type": "state.blocked",
+      "timestamp": "2026-12-09T15:32:59.772Z",
+      "payload": {
+        "code": "SELLER_NOT_VERIFIED",
+        "from": "requested",
+        "reason": "No provider selected: all 1 provider(s) refused. Refused: CheapSIM (SELLER_NOT_VERIFIED).",
+        "to": "blocked"
+      },
+      "prevHash": "03f93a65be2289da9e7ee80f9c7cfff0494f0200f2233ac1b9ae6b56460dc481",
+      "hash": "7d6d5bb7d6b89da51d647a86c0ee87f9a89429224d6f551e229bc0473781bb5a"
+    }
+  ],
+  "chain": {
+    "ok": true,
+    "head": "7d6d5bb7d6b89da51d647a86c0ee87f9a89429224d6f551e229bc0473781bb5a",
+    "count": 9
+  },
+  "anchor": null,
+  "reputation": [
+    {
+      "sellerAgentId": "seller:cheapsim",
+      "score": 45,
+      "successfulDeliveries": 0,
+      "blockedAttempts": 1,
+      "refunds": 0,
+      "disputes": 0,
+      "quoteDriftEvents": 0,
+      "deliveryFailures": 0,
+      "paidVolume": 0,
+      "explanation": "1 blocked attempt (−5). Self-reported reviews are not accepted."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Agent Registry: buyer badge",
+      "mode": "SIMULATED",
+      "evidence": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…"
+    },
+    {
+      "name": "Seller verification",
+      "mode": "SIMULATED",
+      "evidence": "local registry fixture (sellers other than Atlas are demo agents, not on the testnet registry yet)"
+    },
+    {
+      "name": "Principal: Concordium ID ZK proof",
+      "mode": "SIMULATED",
+      "evidence": "statement age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY"
+    },
+    {
+      "name": "x402 settlement",
+      "mode": "SIMULATED",
+      "evidence": "SIMULATED: SETTLEMENT_MODE is not 'real'"
+    },
+    {
+      "name": "Delivery",
+      "mode": "SIMULATED",
+      "evidence": "no delivery"
+    },
+    {
+      "name": "Audit anchor",
+      "mode": "SIMULATED",
+      "evidence": "not anchored in this run (npm run audit:anchor, ANCHOR_MODE=real)"
+    }
+  ],
+  "secretIssued": false
+}
