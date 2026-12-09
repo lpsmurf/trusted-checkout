@@ -22,11 +22,11 @@ export interface ProofTx { label: string, proves: string, hash: string }
 export const PROOF_TXS: ProofTx[] = [
   { label: 'Agent registration', proves: 'The buyer agent is registered in the Agent Registry (CIS-8004, contract 12802.0) and holds badge JyP9Twictrjsu9cE8DdaH.', hash: '04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a' },
   { label: 'Agent Card hash pin', proves: 'The hash of the agent’s published Agent Card is pinned on chain, so a changed card is detectable.', hash: '6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94' },
-  { label: 'x402 payment', proves: '8 CCD paid to the Atlas eSIM store account over x402. The store paid the network fee. The agent paid 0.', hash: 'c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54' },
-  { label: 'Audit anchor', proves: 'A RegisterData transaction holds the run’s audit chain head. It was read back from chain and matched before it was reported.', hash: 'bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace' },
+  { label: 'x402 payment', proves: '8 CCD paid to the Atlas eSIM store account over x402. The store paid the network fee. The agent paid 0.', hash: 'a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57' },
+  { label: 'Audit anchor', proves: 'A RegisterData transaction holds the run’s audit chain head. It was read back from chain and matched before it was reported.', hash: '2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a' },
 ]
 
-export const TESTS = { passed: 493, packages: 14 }
+export const TESTS = { passed: 497, packages: 14 }
 
 export interface RealSimRow { what: string, status: 'REAL' | 'SIMULATED' | 'MIXED', note: string }
 

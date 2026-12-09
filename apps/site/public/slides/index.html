@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Trusted Checkout, the deck</title>
+  <meta name="description" content="Trusted Checkout by HFSP Labs: an AI agent buys on Concordium only inside a signed mandate, from verified sellers, and leaves a proof on chain.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/slides/_deck.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="roomlink" href="/">Back to the site</a>
+  <span class="topmeta">Trusted Checkout, Concordium testnet, 9 Dec 2026</span>
+  <span class="brandmark">HFSP Labs</span>
+</header>
+
+<main class="deck" aria-live="polite">
+
+  <!-- ===== 1: Title ===== -->
+  <section class="slide active" data-slide="1">
+    <div class="content">
+      <div class="split">
+        <div>
+          <p class="reveal" style="font-size:1.05rem;color:var(--text-2)">HFSP Labs <span class="tag">Testnet</span></p>
+          <h1 class="reveal" style="margin-top:.6rem">Trusted Checkout</h1>
+          <div class="beamline reveal"></div>
+          <p class="lede reveal">An AI agent buys on Concordium only inside a mandate its owner signed, only from sellers the Agent Registry verifies, and every purchase ends with a proof on chain that anyone can check.</p>
+          <p class="reveal mono" style="margin-top:1.1rem;font-size:.78rem;color:var(--muted);letter-spacing:.04em">9 December 2026</p>
+          <div class="gate reveal" style="margin-top:1.2rem;max-width:560px">
+            <div class="h">Status</div>
+            <p>Working on Concordium testnet. In the latest run every integration is real: registry checks, identity gate, x402 payment and the audit anchor.</p>
+          </div>
+        </div>
+        <div class="card reveal">
+          <span class="id">How to read the labels</span>
+          <p style="margin-bottom:.8rem">Every integration in this deck carries one label, the same one the demo prints when it runs.</p>
+          <div class="stack">
+            <div><span class="ev ev-real">Real</span><p class="small mt-s">Happened on Concordium testnet or against a live service. Each one has a transaction you can open.</p></div>
+            <div><span class="ev ev-sim">Simulated</span><p class="small mt-s">A local stand-in, used only in offline runs. The run labels it so.</p></div>
+            <div><span class="ev ev-no">Refused</span><p class="small mt-s">The agent was stopped. The reason is written to the audit log.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2: Problem ===== -->
+  <section class="slide" data-slide="2">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">02</span>Agents can pay. Nobody can check them yet.</h2>
+      <div class="beamline reveal"></div>
+      <div class="g3">
+        <div class="card reveal"><span class="id">The owner</span><p>Gives an agent a wallet and hopes it spends well. There is no limit the agent cannot talk its way past, and no record of why it chose a seller.</p></div>
+        <div class="card reveal"><span class="id">The store</span><p>Sees a payment from an unknown wallet. It cannot tell whether a real, identified person stands behind the agent.</p></div>
+        <div class="card reveal"><span class="id">The auditor</span><p>Gets logs that the agent's operator wrote and can change. Nothing ties them to a public record.</p></div>
+      </div>
+      <p class="lede reveal mt-l">Trusted Checkout puts three checks around one purchase: who the agent works for, which sellers it may use, and what it may spend. Then it writes down what happened and fixes that record on chain.</p>
+    </div>
+  </section>
+
+  <!-- ===== 3: Five steps ===== -->
+  <section class="slide" data-slide="3">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">03</span>One purchase in five steps</h2>
+      <div class="beamline reveal"></div>
+      <div class="flow">
+        <div class="reveal"><span class="n">01 VERIFIED</span><h3>Check every party</h3><p>The buyer agent and each seller are checked against the live Concordium Agent Registry. A seller without a badge is refused.</p></div>
+        <div class="reveal"><span class="n">02 BLOCKED</span><h3>Apply the mandate</h3><p>Each offer is tested against the owner's signed mandate: price cap, budget, category, verified sellers only, no price increases.</p></div>
+        <div class="reveal"><span class="n">03 REROUTED</span><h3>Pick the best allowed seller</h3><p>When a seller raises its price after quoting, the agent drops it and moves to the cheapest seller that passes every rule.</p></div>
+        <div class="reveal"><span class="n">04 PAID</span><h3>Pay over x402</h3><p>The store checks the owner's identity proof before it shows a price, then takes payment in CCD. The store pays the network fee.</p></div>
+        <div class="reveal"><span class="n">05 PROVEN</span><h3>Anchor the record</h3><p>Every step goes into a hash chain. Its head is written on chain and read back before the run reports success.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4: The live run ===== -->
+  <section class="slide" data-slide="4">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">04</span>The live run: three sellers, one purchase</h2>
+      <div class="beamline reveal"></div>
+      <div class="split-6040">
+        <div class="tbl-wrap reveal">
+          <table class="tbl">
+            <thead><tr><th>Seller</th><th>Registry</th><th class="num">Quote</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr><td>Atlas eSIM</td><td><span class="ev ev-real">Badge valid</span></td><td class="num">8.00 CCD</td><td>Chosen and paid</td></tr>
+              <tr><td>CheapSIM</td><td><span class="ev ev-no">No badge</span></td><td class="num">5.00 CCD</td><td>Refused, seller not verified</td></tr>
+              <tr><td>DriftMobile</td><td><span class="ev ev-real">Badge valid</span></td><td class="num">7.00 to 11.00 CCD</td><td>Refused, price went up after the quote</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="stack">
+          <div class="card reveal is-beam"><span class="id">The cheapest offer lost</span><p>CheapSIM was 3 CCD cheaper and had no registry badge. The mandate requires a verified seller, so the agent never paid it.</p></div>
+          <div class="card reveal"><span class="id">Run pur-full-20261209212949</span><p>24 events in the audit chain. Payment <span class="hash">a3a72aa6</span>, anchor <span class="hash">2e79abe6</span>. Both read back from Concordium testnet.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5: Identity gate ===== -->
+  <section class="slide" data-slide="5">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">05</span>The store asks who is behind the agent before it shows a price</h2>
+      <div class="beamline reveal"></div>
+      <div class="g3">
+        <div class="card reveal"><span class="id">Owner proves once</span><p>The agent's owner sends a zero-knowledge proof from a Concordium ID. The store verifies it against testnet.</p></div>
+        <div class="card reveal"><span class="id">Store issues a grant</span><p>The grant names the agent's badge and the paying wallet. It is valid for 24 hours. The current one runs until 10 Dec, 21:09 UTC.</p></div>
+        <div class="card reveal"><span class="id">Nothing personal is stored</span><p>The store keeps the proof statement, a hash and the expiry. It never sees or keeps identity attributes.</p></div>
+      </div>
+      <div class="gate reveal mt-l">
+        <div class="h">Gate before price</div>
+        <p>A request without a valid grant gets no quote at all. A payment from a wallet the grant does not name is rejected.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6: Mandate ===== -->
+  <section class="slide" data-slide="6">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">06</span>The mandate sets the limits</h2>
+      <div class="beamline reveal"></div>
+      <div class="split-6040">
+        <div class="g3">
+          <div class="card reveal"><div class="big">20<span class="u">CCD</span></div><p class="mt-s">Most the agent may pay for one purchase.</p></div>
+          <div class="card reveal"><div class="big">50<span class="u">CCD</span></div><p class="mt-s">Total budget for the mandate.</p></div>
+          <div class="card reveal"><div class="big">15<span class="u">CCD</span></div><p class="mt-s">Above this, a person must approve.</p></div>
+        </div>
+        <div class="card reveal">
+          <span class="id">Rules in the demo mandate</span>
+          <ul class="plain">
+            <li>Categories: eSIM and airtime</li>
+            <li>Verified sellers only</li>
+            <li>No price increases after the quote</li>
+            <li>Budget counts real payments since the mandate was issued</li>
+          </ul>
+          <p class="small muted mt">The store adds its own limit: 100 CCD per agent badge in any 24 hours.</p>
+        </div>
+      </div>
+      <p class="small reveal mt-l">The over-budget run shows the rule working: Atlas and DriftMobile passed the registry check and the mandate still blocked both. Anchor <span class="hash">12a7d440</span>.</p>
+    </div>
+  </section>
+
+  <!-- ===== 7: Passport ===== -->
+  <section class="slide" data-slide="7">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">07</span>The Accountability Passport</h2>
+      <div class="beamline reveal"></div>
+      <div class="split">
+        <div class="stack">
+          <p class="lede reveal">Each run writes an event log in which every entry carries the hash of the one before it. The Accountability Passport summarises the run and names the head of that chain.</p>
+          <p class="lede reveal">The head is written to Concordium as a RegisterData transaction with the text TC1 and the head hash. The run reads it back and compares it before it reports success.</p>
+          <p class="lede reveal">Anyone can recompute the chain from the log and check it against the transaction. Changing one event changes the head.</p>
+        </div>
+        <div class="card reveal is-beam">
+          <span class="id">What the passport records</span>
+          <ul class="plain">
+            <li>The mandate and its hash</li>
+            <li>The buyer badge check and the identity grant</li>
+            <li>Every seller, its registry result and its quote</li>
+            <li>Each refusal with its reason code</li>
+            <li>The payment transaction and the delivery receipt hash</li>
+            <li>The chain head and the anchor transaction</li>
+          </ul>
+          <p class="small muted mt">Delivery codes stay on the buyer's machine. The log holds only their hash.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8: Real vs simulated ===== -->
+  <section class="slide" data-slide="8">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">08</span>What is real today</h2>
+      <div class="beamline reveal"></div>
+      <div class="tbl-wrap reveal">
+        <table class="tbl">
+          <thead><tr><th>Integration</th><th>Label</th><th>Evidence</th></tr></thead>
+          <tbody>
+            <tr><td>Buyer agent in the Agent Registry</td><td class="lab"><span class="ev ev-real">Real</span></td><td>Agent #2051, badge JyP9Twictrjsu9cE8DdaH, hosted badge check passes</td></tr>
+            <tr><td>Seller checks</td><td class="lab"><span class="ev ev-real">Real</span></td><td>Atlas eSIM (token 2172) and DriftMobile (token 2173) registered on testnet. CheapSIM refused live.</td></tr>
+            <tr><td>Owner identity gate</td><td class="lab"><span class="ev ev-real">Real</span></td><td>Concordium ID proof verified by the store, grant bound to the paying wallet</td></tr>
+            <tr><td>x402 payment</td><td class="lab"><span class="ev ev-real">Real</span></td><td>8 CCD to the store account, fee paid by the store, read back from chain</td></tr>
+            <tr><td>Delivery receipt</td><td class="lab"><span class="ev ev-real">Real</span></td><td>Receipt from the live store. The eSIM code is a testnet mock code.</td></tr>
+            <tr><td>Audit anchor</td><td class="lab"><span class="ev ev-real">Real</span></td><td>RegisterData read back and matched to the chain head</td></tr>
+            <tr><td>Offline demo runs</td><td class="lab"><span class="ev ev-sim">Simulated</span></td><td>A local registry fixture replaces the live checks, and the output says so</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small reveal mt">497 automated tests across 14 packages pass on main.</p>
+    </div>
+  </section>
+
+  <!-- ===== 9: On chain ===== -->
+  <section class="slide" data-slide="9">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">09</span>Open any of these on CCDExplorer</h2>
+      <div class="beamline reveal"></div>
+      <div class="asks">
+        <div class="ask reveal"><span class="k">01</span><span class="t">Payment to Atlas eSIM <span>in the full run</span></span><a class="o" href="https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57">a3a72aa6</a></div>
+        <div class="ask reveal"><span class="k">02</span><span class="t">Audit anchor <span>of the full run</span></span><a class="o" href="https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a">2e79abe6</a></div>
+        <div class="ask reveal"><span class="k">03</span><span class="t">Unverified seller refused <span>no payment, anchored</span></span><a class="o" href="https://ccdexplorer.io/testnet/transaction/2b5386dd5c5671b707dda54451f0d85d1ddf42595a4ad9b2b7725cfa7dd86205">2b5386dd</a></div>
+        <div class="ask reveal"><span class="k">04</span><span class="t">Over budget blocked <span>no payment, anchored</span></span><a class="o" href="https://ccdexplorer.io/testnet/transaction/12a7d440b0261a90f961c289d70eac997bda082a6e2a600769f456ef5b355f36">12a7d440</a></div>
+        <div class="ask reveal"><span class="k">05</span><span class="t">Buyer agent registration <span>CIS-8004 contract 12802.0</span></span><a class="o" href="https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a">04076fc3</a></div>
+        <div class="ask reveal"><span class="k">06</span><span class="t">Atlas eSIM seller registration</span><a class="o" href="https://ccdexplorer.io/testnet/transaction/1ee9c864b011ad1d3e57997a1ffab1fa19c1c13a191e0d0cc01845ce3f63a585">1ee9c864</a></div>
+        <div class="ask reveal"><span class="k">07</span><span class="t">DriftMobile seller registration</span><a class="o" href="https://ccdexplorer.io/testnet/transaction/0297ecc38d392f804bfeecb88603cec6e3450de9aa4ca97b67d0b9a59ff628fb">0297ecc3</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 10: Limits and next ===== -->
+  <section class="slide" data-slide="10">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">10</span>Limits today and the road to mainnet</h2>
+      <div class="beamline reveal"></div>
+      <div class="g2">
+        <div class="card reveal is-risk">
+          <span class="id">Limits</span>
+          <ul class="plain">
+            <li>Testnet only. The eSIM codes cannot be redeemed.</li>
+            <li>The two demo sellers are registered by the store's own account. On mainnet each seller registers its own agent.</li>
+            <li>Settlement is a checked workflow without escrow. A refund after a failed delivery is manual.</li>
+            <li>The public testnet throttles quick repeated runs. Checks then fail closed and no money moves.</li>
+          </ul>
+        </div>
+        <div class="card reveal is-beam">
+          <span class="id">Next</span>
+          <ul class="plain">
+            <li>Independent sellers register their own agents and cards</li>
+            <li>Escrow or a refund path for failed deliveries</li>
+            <li>Mandates signed in the owner's wallet</li>
+            <li>A real eSIM partner behind the store</li>
+            <li>Mainnet deployment, following the written mainnet plan</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 11: Links ===== -->
+  <section class="slide" data-slide="11">
+    <div class="content">
+      <h2 class="reveal"><span class="hn">11</span>See it for yourself</h2>
+      <div class="beamline reveal"></div>
+      <p class="lede reveal">The dashboard shows the full run with every check, and recomputes the audit chain in your browser.</p>
+      <div class="next reveal mt-l">
+        <a href="https://trusted-checkout-store.vercel.app/dashboard/">Run dashboard</a>
+        <a href="/">Project site</a>
+        <a href="/tutorial">Tutorial</a>
+        <a href="/faq">FAQ</a>
+      </div>
+      <p class="reveal mt-l" style="font-size:.94rem;color:var(--text-2)">HFSP Labs. Contact <a href="mailto:info@hfsp.xyz">info@hfsp.xyz</a>, <a href="https://hfsp.xyz">hfsp.xyz</a></p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Slide navigation">
+  <button class="nav-btn" id="prev" type="button" aria-label="Previous slide">Prev</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">01 / 11</span>
+  <button class="nav-btn" id="next" type="button" aria-label="Next slide">Next</button>
+</nav>
+
+<script src="/slides/_deck.js"></script>
+</body>
+</html>
