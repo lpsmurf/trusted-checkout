@@ -20,6 +20,31 @@ export interface CheckoutClientOptions {
 }
 
 /**
+ * Hard payment policy, applied by the x402 client before anything is signed.
+ * x402's spendControls always let the scheme's default asset through (uncapped once the
+ * global cap is off), so this policy is the real allow-list: only `asset` on Concordium
+ * testnet, and never more than `maxAmountAtomic` per payment.
+ */
+export function agentPaymentPolicy(asset: string, maxAmountAtomic: string) {
+  if (!/^\d+$/.test(maxAmountAtomic)) throw new Error(`maxAmountAtomic must be an integer atomic amount, got ${JSON.stringify(maxAmountAtomic)}`);
+  const cap = BigInt(maxAmountAtomic);
+  return <R extends { network: string; asset: string; amount?: string; maxAmountRequired?: string }>(_version: number, reqs: R[]): R[] =>
+    reqs.filter((r) => {
+      const amount = String(r.amount ?? r.maxAmountRequired ?? "");
+      return r.network === TESTNET && String(r.asset).toLowerCase() === asset.toLowerCase() && /^\d+$/.test(amount) && BigInt(amount) <= cap;
+    });
+}
+
+/** x402 client configuration for the agent: testnet scheme only, spend controls plus the hard policy. */
+export function agentX402Config(scheme: unknown, asset: string, maxAmountAtomic: string): any {
+  return {
+    schemes: [{ network: TESTNET, client: scheme }],
+    spendControls: { maxAmountPerPayment: false, allowedAssets: [{ network: TESTNET, asset, maxAmountPerPayment: maxAmountAtomic }] },
+    policies: [agentPaymentPolicy(asset, maxAmountAtomic)]
+  };
+}
+
+/**
  * Store client used by the agent's tools. Every request carries the agent's
  * Verified by Concordium badge; paid requests go through the x402 Concordium client,
  * which sender-signs a sponsored transfer (the facilitator pays the CCD fee).
@@ -38,17 +63,9 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
   const [host, port] = (o.grpcUrl ?? "grpc.testnet.concordium.com:20000").split(":");
   const scheme = new ExactConcordiumScheme({ accountAddress: AccountAddress.fromBase58(address), signer }, { grpcUrl: `${host}:${port}`, useTls: true } as any);
   // Only pay in the configured asset on Concordium testnet, and never more than the cap per payment.
-  const payFetch = wrapFetchWithPaymentFromConfig(fetch, {
-    schemes: [{ network: "ccd:*" as any, client: scheme }],
-    spendControls: {
-      maxAmountPerPayment: false,
-      allowedAssets: [{
-        network: TESTNET as any,
-        asset: o.asset ?? process.env.X402_ASSET ?? "CCD",
-        maxAmountPerPayment: o.maxAmountAtomic ?? process.env.AGENT_MAX_PAYMENT_ATOMIC ?? "50000000"
-      }]
-    }
-  } as any);
+  const asset = o.asset ?? process.env.X402_ASSET ?? "CCD";
+  const maxAmountAtomic = o.maxAmountAtomic ?? process.env.AGENT_MAX_PAYMENT_ATOMIC ?? "50000000";
+  const payFetch = wrapFetchWithPaymentFromConfig(fetch, agentX402Config(scheme, asset, maxAmountAtomic));
   const headers = { "x-agent-badge": o.badge, "content-type": "application/json" };
   const base = o.storeUrl.replace(/\/$/, "");
 
