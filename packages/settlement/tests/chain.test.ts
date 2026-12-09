@@ -109,3 +109,27 @@ describe("SimulatedAnchor / makeAnchorFromEnv", () => {
     expect(bad.why).toMatch(/could not load anchor signer from ANCHOR_WALLET/);
   });
 });
+
+describe("withTxHeader / grpcTxHeaderReader", () => {
+  const AGENT = "3kBx2h5Y2veb4hZgAJWPrr8RyQESKm5TjzF3ti1QQ4VSYLwK1G";
+  it("adds sender + nonce from the tx's block item, matched by hash", async () => {
+    const { AccountAddress } = await import("@concordium/web-sdk");
+    const { grpcTxHeaderReader, withTxHeader } = await import("../src/index.js");
+    const item = (hash: string, nonce: bigint) => ({
+      hash: { value: Buffer.from(hash, "hex") },
+      blockItem: { oneofKind: "accountTransactionV1", accountTransactionV1: { header: { sender: { value: AccountAddress.toBuffer(AccountAddress.fromBase58(AGENT)) }, sequenceNumber: { value: nonce } } } }
+    });
+    const getBlockItems = vi.fn(() => ({ responses: (async function* () { yield item("e".repeat(64), 3n); yield item(TX, 9n); })() }));
+    const read = grpcTxHeaderReader({ client: { getBlockItems } } as any);
+    const v = await withTxHeader({ finalized: true, success: true, blockHash: BLOCK }, TX, read);
+    expect(v.header).toEqual({ sender: AGENT, nonce: "9" });
+    expect(Buffer.from(getBlockItems.mock.calls[0][0].blockHashInput.given.value).toString("hex")).toBe(BLOCK);
+  });
+  it("leaves the header absent when the read fails or the tx is not finalized", async () => {
+    const { withTxHeader } = await import("../src/index.js");
+    expect((await withTxHeader({ finalized: true, success: true, blockHash: BLOCK }, TX, async () => { throw new Error("UNAVAILABLE"); })).header).toBeUndefined();
+    const read = vi.fn();
+    expect((await withTxHeader({ finalized: false, success: false }, TX, read)).header).toBeUndefined();
+    expect(read).not.toHaveBeenCalled();
+  });
+});

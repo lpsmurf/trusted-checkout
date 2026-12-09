@@ -11,7 +11,7 @@ import type {
 } from "@trusted-checkout/shared";
 import { hashCanonical } from "@trusted-checkout/shared";
 import { mandateHash, remainingBudget, validateMandate } from "@trusted-checkout/mandates";
-import { PolicyFirewall, POLICY_VERSION, formatMoney } from "@trusted-checkout/policy-engine";
+import { PolicyFirewall, POLICY_VERSION, formatMoney, humanApprovalRequired } from "@trusted-checkout/policy-engine";
 import { route } from "@trusted-checkout/trust-router";
 import { createChallenge, IdempotentSettlement, type PaymentOutcome, type SettlementAdapter, type AuditAnchor } from "@trusted-checkout/settlement";
 import { PurchaseStateMachine, deliverProtected, SimulatedFulfilment, StoreReceiptFulfilment, type FulfilmentResult } from "@trusted-checkout/fulfillment";
@@ -138,14 +138,15 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
     sm.transition("blocked", { code: sel ? "BUYER_NOT_VERIFIED" : routeResult.considered[0]?.decision.code ?? "NO_PROVIDER", reason: sel ? "buyer agent not verified" : routeResult.selectionReason });
     say("Purchase blocked. No payment was attempted.");
   } else {
-    approvalRequired = sel.decision.escalate;
+    // Required by amount vs threshold, independent of the final decision (which is ALLOWED once a human approved).
+    approvalRequired = sel.decision.escalate || humanApprovalRequired(m, sel.finalQuote?.price.amount ?? 0);
     if (approvalRequired && !i.humanApproved) {
       sm.transition("blocked", { code: "HUMAN_APPROVAL_REQUIRED", reason: sel.decision.reason });
       say(`Blocked pending human approval: ${sel.decision.reason}`);
     } else {
       approvedBy = approvalRequired ? "human" : "policy";
       const q = sel.finalQuote!;
-      sm.transition("approved", { sellerAgentId: sel.sellerAgentId, quoteId: q.quoteId, amount: q.price.amount, asset: q.price.asset, approvedBy, policyVersion: POLICY_VERSION });
+      sm.transition("approved", { sellerAgentId: sel.sellerAgentId, quoteId: q.quoteId, amount: q.price.amount, asset: q.price.asset, approvedBy, humanApproved: approvalRequired, policyVersion: POLICY_VERSION });
       say(`Policy approves ${sel.sellerName} at ${fm(q.price.amount)} (${sel.decision.code}).`);
 
       // 4. Settlement
@@ -197,7 +198,7 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
   const checks = routeResult.considered.map((p) => p.verification.mode);
   const sellerMode: Integration["mode"] = checks.length > 0 && checks.every((m) => m === "REAL") ? "REAL" : "SIMULATED";
   const integrations: Integration[] = [
-    { name: "Agent Registry: buyer badge", mode: buyerVerification.mode, evidence: buyerVerification.source },
+    { name: "Agent Registry: buyer badge", mode: buyerVerification.mode, evidence: buyerVerification.source, ...(buyerVerification.mode === "REAL" ? { verified: buyerVerification.verified === true } : {}) },
     { name: "Seller verification", mode: sellerMode, evidence: sellerMode === "REAL" ? "hosted Agent Registry check-badge for every seller" : "local registry fixture (the demo sellers have no testnet badge yet)" },
     principalIntegration(m, payment, i.principalCheck ?? null),
     {
@@ -265,5 +266,6 @@ export function principalIntegration(m: Mandate, payment: PaymentOutcome | null,
   if (payment?.mode === "REAL" && payment.ok && pc?.valid) {
     return { name, mode: "REAL", verified: true, evidence: `store grant for this badge valid until ${pc.expiresAt ?? "?"} (owner's ID proof verified by the store against testnet; paying wallet bound to the grant), read live via ${pc.source}` };
   }
-  return { name, mode: m.principalVerification.mode, evidence: `statement ${m.principalVerification.statement}${pc && !pc.valid ? `; live store grant not valid (${pc.source})` : ""}` };
+  // The mandate's own mode is self-declared: a REAL claim without live evidence is shown as unconfirmed.
+  return { name, mode: m.principalVerification.mode, ...(m.principalVerification.mode === "REAL" ? { verified: false } : {}), evidence: `statement ${m.principalVerification.statement}${pc && !pc.valid ? `; live store grant not valid (${pc.source})` : ""}` };
 }

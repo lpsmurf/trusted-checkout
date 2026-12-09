@@ -31,6 +31,11 @@ export function formatMoney(amount: number, decimals: number, asset: string): st
   return `${neg ? "-" : ""}${whole}${frac ? "." + frac : ""} ${asset}`;
 }
 
+/** True when `amount` is above the mandate's human-approval threshold, whatever the final decision was. */
+export function humanApprovalRequired(mandate: Pick<Mandate, "humanApprovalAbove">, amount: number): boolean {
+  return amount > mandate.humanApprovalAbove;
+}
+
 const decide = (code: PolicyCode, reason: string, allowed = false, escalate = false): PolicyDecision => ({
   allowed,
   escalate,
@@ -85,10 +90,10 @@ export function evaluate(input: PolicyInput): PolicyDecision {
   if (spentSoFar + price.amount > m.totalBudget)
     return decide("OVER_TOTAL_BUDGET", `Price ${fmt(price.amount)} plus ${fmt(spentSoFar)} already spent exceeds the total budget of ${fmt(m.totalBudget)} (remaining ${fmt(Math.max(0, m.totalBudget - spentSoFar))}).`);
 
-  if (price.amount > m.humanApprovalAbove && !humanApproved)
+  if (humanApprovalRequired(m, price.amount) && !humanApproved)
     return decide("HUMAN_APPROVAL_REQUIRED", `Price ${fmt(price.amount)} is above the human-approval threshold of ${fmt(m.humanApprovalAbove)}; waiting for the principal to approve.`, false, true);
 
-  const approved = price.amount > m.humanApprovalAbove ? " (approved by the principal)" : "";
+  const approved = humanApprovalRequired(m, price.amount) ? " (approved by the principal)" : "";
   return decide("ALLOWED", `Allowed: ${fmt(price.amount)} for ${quote.category} from a ${verification.verified ? "verified" : "unverified"} seller, within the per-purchase limit of ${fmt(m.maxPerPurchase)} and remaining budget of ${fmt(m.totalBudget - spentSoFar)}${approved}.`, true);
 }
 
@@ -113,6 +118,9 @@ export class PolicyFirewall {
       amount: input.quote.price.amount,
       asset: input.quote.price.asset,
       policyVersion: decision.policyVersion,
+      // evidence for who approved: above the threshold an ALLOWED decision means the principal approved
+      humanApprovalRequired: humanApprovalRequired(input.mandate, input.quote.price.amount),
+      humanApproved: input.humanApproved === true,
     });
     return decision;
   }

@@ -3,16 +3,23 @@ import { createTool } from "@mastra/core/tools";
 import { MCPClient } from "@mastra/mcp";
 import { z } from "zod";
 import { createCheckoutClient } from "./checkout-client.js";
+import { BuyRefused, buyGuardFromEnv, guardedBuyer } from "./guarded-buy.js";
 
 export async function buildShopper(env: Record<string, string | undefined> = process.env) {
+  // Payee and process budget come from configuration; refuse to start without STORE_PAY_TO.
+  const guard = buyGuardFromEnv(env);
   const store = createCheckoutClient({
     storeUrl: env.STORE_URL ?? "http://localhost:3001",
     badge: env.AGENT_BADGE ?? "",
     walletPath: env.AGENT_WALLET,
     account: env.AGENT_ACCOUNT,
     privateKey: env.AGENT_PRIVATE_KEY,
-    grpcUrl: env.CONCORDIUM_NODE_URL
+    grpcUrl: env.CONCORDIUM_NODE_URL,
+    asset: guard.asset,
+    payTo: guard.payTo
   });
+  // Every buy is pinned to payTo and the catalogue priceAtomic, within the per-process budget.
+  const buyer = guardedBuyer(store, guard);
 
   const listCatalog = createTool({
     id: "list_catalog",
@@ -33,7 +40,14 @@ export async function buildShopper(env: Record<string, string | undefined> = pro
     description:
       "Buy one product by id. Pays automatically over x402 on Concordium testnet with a fee-sponsored transfer. Returns the fulfilment code and the transaction link, or a refusal reason.",
     inputSchema: z.object({ productId: z.string() }),
-    execute: async ({ productId }: { productId: string }) => store.buy(productId)
+    execute: async ({ productId }: { productId: string }) => {
+      try {
+        return await buyer.buy(productId);
+      } catch (e) {
+        if (e instanceof BuyRefused) return { status: 0, refused: e.code, reason: e.message };
+        throw e;
+      }
+    }
   });
 
   const spendLog = createTool({

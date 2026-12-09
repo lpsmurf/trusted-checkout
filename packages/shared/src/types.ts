@@ -17,6 +17,7 @@ export type ReasonCode =
   | "card_hash_mismatch"
   | "eligibility_missing"
   | "eligibility_expired"
+  | "grant_stale"
   | "proof_invalid"
   | "challenge_unknown"
   | "owner_mismatch"
@@ -26,6 +27,7 @@ export type ReasonCode =
   | "unknown_product"
   | "payment_invalid"
   | "payment_replay"
+  | "duplicate_payment"
   | "payment_unavailable";
 
 export interface AgentRef {
@@ -35,6 +37,8 @@ export interface AgentRef {
   ownerAccount: string | null;
   status: string | null;
   agentUri: string | null;
+  /** SHA-256 (hex) of the Agent Card recorded on chain, when the registry reports it. */
+  metadataHash?: string | null;
   cardHashMatches: boolean;
   badgePresent: boolean;
   valid: boolean;

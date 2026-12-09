@@ -1,4 +1,4 @@
-import { wrapFetchWithPaymentFromConfig, decodePaymentResponseHeader } from "@x402/fetch";
+import { wrapFetchWithPayment, decodePaymentResponseHeader, x402Client } from "@x402/fetch";
 import { ExactConcordiumScheme } from "@x402/concordium/exact/client";
 import { getExplorerTxUrl } from "@x402/concordium";
 import { AccountAddress, buildAccountSigner, parseWallet } from "@concordium/web-sdk";
@@ -59,6 +59,29 @@ export function agentX402Config(scheme: unknown, asset: string, maxAmountAtomic:
   };
 }
 
+/** Sender + account nonce of the payment transaction the agent signed. */
+export interface SignedPayment { sender: string; nonce: string }
+
+/**
+ * Reads sender + nonce from the x402 payment payload the Concordium scheme created
+ * (payload.signedTransaction.header). Null if the payload has another shape.
+ */
+export function signedPaymentOf(paymentPayload: any): SignedPayment | null {
+  const h = paymentPayload?.payload?.signedTransaction?.header;
+  const sender = typeof h?.sender === "string" ? h.sender : null;
+  const nonce = h?.nonce;
+  if (!sender || nonce == null || !/^\d+$/.test(String(nonce))) return null;
+  return { sender, nonce: String(nonce) };
+}
+
+/** Merges per-call pins over the client's pins; a per-call pin may not contradict a client pin. */
+export function mergePins(base: PaymentPins, call: PaymentPins = {}): PaymentPins {
+  for (const k of ["payTo", "exactAmountAtomic"] as const) {
+    if (base[k] !== undefined && call[k] !== undefined && base[k] !== call[k]) throw new Error(`${k} pin ${call[k]} contradicts the client's ${base[k]}`);
+  }
+  return { payTo: call.payTo ?? base.payTo, exactAmountAtomic: call.exactAmountAtomic ?? base.exactAmountAtomic };
+}
+
 /**
  * Store client used by the agent's tools. Every request carries the agent's
  * Verified by Concordium badge; paid requests go through the x402 Concordium client,
@@ -80,7 +103,13 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
   // Only pay in the configured asset on Concordium testnet, and never more than the cap per payment.
   const asset = o.asset ?? process.env.X402_ASSET ?? "CCD";
   const maxAmountAtomic = o.maxAmountAtomic ?? process.env.AGENT_MAX_PAYMENT_ATOMIC ?? "50000000";
-  const payFetch = wrapFetchWithPaymentFromConfig(fetch, agentX402Config(scheme, asset, maxAmountAtomic, { payTo: o.payTo, exactAmountAtomic: o.exactAmountAtomic }));
+  const basePins: PaymentPins = { payTo: o.payTo, exactAmountAtomic: o.exactAmountAtomic };
+  // One x402 client per buy, so the pins apply to that order and the signed payload is that order's.
+  const payFetchFor = (pins: PaymentPins, onSigned: (s: SignedPayment | null) => void) => {
+    const client = x402Client.fromConfig(agentX402Config(scheme, asset, maxAmountAtomic, pins));
+    client.onAfterPaymentCreation(async ({ paymentPayload }) => onSigned(signedPaymentOf(paymentPayload)));
+    return wrapFetchWithPayment(fetch, client);
+  };
   const headers = { "x-agent-badge": o.badge, "content-type": "application/json" };
   const base = o.storeUrl.replace(/\/$/, "");
 
@@ -94,7 +123,10 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
       const r = await fetch(`${base}/grants/${encodeURIComponent(o.badge)}`);
       return r.json();
     },
-    async buy(productId: string) {
+    /** Buys one product. `pins` narrow what may be signed for this order (never loosen the client's). `signed` reports what was signed. */
+    async buy(productId: string, pins: PaymentPins = {}) {
+      let signed: SignedPayment | null = null;
+      const payFetch = payFetchFor(mergePins(basePins, pins), (s) => { signed = s; });
       const r = await payFetch(`${base}/orders/${encodeURIComponent(productId)}`, { method: "POST", headers });
       const body: any = await r.json().catch(() => ({}));
       const header = r.headers.get("payment-response") ?? r.headers.get("x-payment-response");
@@ -104,6 +136,7 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
         status: r.status,
         ...body,
         txHash,
+        signed: signed as SignedPayment | null,
         explorer: txHash ? getExplorerTxUrl(TESTNET as any, txHash) : null
       };
     },

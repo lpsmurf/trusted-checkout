@@ -25,6 +25,7 @@ if (/SIM-ESIM-|TESTNET-(ESIM|TOPUP|GIFT_CARD)-[0-9A-F]{8}/.test(run)) { console.
 const out = "apps/store-api/public/dashboard";
 mkdirSync(out, { recursive: true });
 cpSync("apps/dashboard/index.html", `${out}/index.html`);
+cpSync("apps/dashboard/verify-chain.js", `${out}/verify-chain.js`);
 cpSync("apps/dashboard/sample-run.json", `${out}/sample-run.json`);
 writeFileSync(`${out}/run.json`, run);
 console.log(`published ${src} (${v.count} events, head ${v.head.slice(0, 16)}…) to ${out}/ — commit and redeploy the store`);
