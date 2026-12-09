@@ -1,6 +1,6 @@
 {
-  "runId": "pur-over-budget-20261209155421",
-  "generatedAt": "2026-12-09T15:54:21.322Z",
+  "runId": "pur-over-budget-20261209195802",
+  "generatedAt": "2026-12-09T19:58:17.255Z",
   "scenario": "over-budget",
   "narrative": [
     "Verified",
@@ -87,11 +87,11 @@
     "verification": {
       "sellerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
       "verified": true,
-      "mode": "SIMULATED",
+      "mode": "REAL",
+      "source": "hosted check-badge: badge_valid",
       "badge": "JyP9Twictrjsu9cE8DdaH",
       "registry": "ccd:4221332d34e1694168c2a0c0b3fd0f27/12802.0",
       "cardHash": "40f509bef72e4e6e8118a22580c264e33d4ef988cdc3162fec710cadd16aed0c",
-      "source": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…",
       "issues": []
     }
   },
@@ -123,11 +123,11 @@
     "requireVerifiedSeller": true,
     "allowQuoteIncrease": false,
     "humanApprovalAbove": 15000000,
-    "issuedAt": "2026-12-09T15:53:21.316Z",
-    "expiresAt": "2026-12-10T15:54:21.316Z",
+    "issuedAt": "2026-12-09T00:00:00.000Z",
+    "expiresAt": "2026-12-31T00:00:00.000Z",
     "revoked": false
   },
-  "mandateHash": "f3c396e80a1dbcef00331dc63f4f594c159689a67fbc2b104e6d4e16f31cf8ac",
+  "mandateHash": "a388d94291e95139da8faaf7df8e107385591b9895495bd7d6d151e7e6346830",
   "spentBefore": 45000000,
   "remainingAfter": 5000000,
   "route": {
@@ -146,7 +146,7 @@
           "issues": []
         },
         "originalQuote": {
-          "quoteId": "atlas-esim-q-1796831661319",
+          "quoteId": "atlas-esim-q-1796846283033",
           "sellerAgentId": "seller:atlas-esim",
           "productId": "esim-eu-5gb",
           "category": "esim",
@@ -157,7 +157,7 @@
             "decimals": 6
           },
           "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-          "expiresAt": "2026-12-09T16:04:21.319Z"
+          "expiresAt": "2026-12-09T20:08:03.033Z"
         },
         "finalQuote": null,
         "decision": {
@@ -186,7 +186,7 @@
           ]
         },
         "originalQuote": {
-          "quoteId": "cheapsim-q-1796831661319",
+          "quoteId": "cheapsim-q-1796846283033",
           "sellerAgentId": "seller:cheapsim",
           "productId": "cheapsim-eu-5gb",
           "category": "esim",
@@ -197,7 +197,7 @@
             "decimals": 6
           },
           "payTo": "SIMULATED-payto:cheapsim",
-          "expiresAt": "2026-12-09T16:04:21.319Z"
+          "expiresAt": "2026-12-09T20:08:03.033Z"
         },
         "finalQuote": null,
         "decision": {
@@ -224,7 +224,7 @@
           "issues": []
         },
         "originalQuote": {
-          "quoteId": "driftmobile-q-1796831661319",
+          "quoteId": "driftmobile-q-1796846283033",
           "sellerAgentId": "seller:driftmobile",
           "productId": "drift-eu-5gb",
           "category": "esim",
@@ -235,7 +235,7 @@
             "decimals": 6
           },
           "payTo": "SIMULATED-payto:driftmobile",
-          "expiresAt": "2026-12-09T16:04:21.319Z"
+          "expiresAt": "2026-12-09T20:08:03.033Z"
         },
         "finalQuote": null,
         "decision": {
@@ -253,7 +253,7 @@
     "selectionReason": "No provider selected: all 3 provider(s) refused. Refused: Atlas eSIM (OVER_TOTAL_BUDGET), CheapSIM (SELLER_NOT_VERIFIED), DriftMobile (OVER_TOTAL_BUDGET)."
   },
   "purchase": {
-    "purchaseId": "pur-over-budget-20261209155421",
+    "purchaseId": "pur-over-budget-20261209195802",
     "state": "blocked",
     "approval": {
       "required": false,
@@ -264,7 +264,7 @@
   "delivery": null,
   "passport": {
     "passportVersion": 1,
-    "purchaseId": "pur-over-budget-20261209155421",
+    "purchaseId": "pur-over-budget-20261209195802",
     "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
     "sellerAgentId": null,
     "principalVerification": {
@@ -273,7 +273,7 @@
       "proofHash": null,
       "mode": "SIMULATED"
     },
-    "mandateHash": "f3c396e80a1dbcef00331dc63f4f594c159689a67fbc2b104e6d4e16f31cf8ac",
+    "mandateHash": "a388d94291e95139da8faaf7df8e107385591b9895495bd7d6d151e7e6346830",
     "policyVersion": "tc-policy/1.0.0",
     "providersConsidered": [
       {
@@ -310,17 +310,24 @@
     "payment": null,
     "deliveryEvidenceHash": null,
     "finalState": "blocked",
-    "eventChainHead": "ca6394682120f95fa79241627bfccd0734447d1d5a152665881df9eae10ae679",
+    "eventChainHead": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a",
     "eventCount": 17,
-    "anchor": null,
-    "generatedAt": "2026-12-09T15:54:21.322Z"
+    "anchor": {
+      "mode": "REAL",
+      "chainHead": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a",
+      "txHash": "7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3",
+      "explorerUrl": "https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3",
+      "verifiedOnChain": true,
+      "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27"
+    },
+    "generatedAt": "2026-12-09T19:58:17.250Z"
   },
   "events": [
     {
       "eventId": "evt-000001",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "mandate.loaded",
-      "timestamp": "2026-12-09T15:54:21.319Z",
+      "timestamp": "2026-12-09T19:58:03.034Z",
       "payload": {
         "allowQuoteIncrease": false,
         "allowedCategories": [
@@ -329,9 +336,9 @@
         ],
         "asset": "CCD",
         "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
-        "expiresAt": "2026-12-10T15:54:21.316Z",
+        "expiresAt": "2026-12-31T00:00:00.000Z",
         "humanApprovalAbove": 15000000,
-        "mandateHash": "f3c396e80a1dbcef00331dc63f4f594c159689a67fbc2b104e6d4e16f31cf8ac",
+        "mandateHash": "a388d94291e95139da8faaf7df8e107385591b9895495bd7d6d151e7e6346830",
         "mandateId": "mandate-demo-001",
         "maxPerPurchase": 20000000,
         "requireVerifiedSeller": true,
@@ -339,53 +346,53 @@
         "totalBudget": 50000000
       },
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "hash": "c8614833e6157137f779b146ff9e99b99241318f1b8265c31465d38bbda3f16e"
+      "hash": "7c1350f73cd9bba108713424ef14dc93e19519c08d58d12ac4d0f543e96e7f32"
     },
     {
       "eventId": "evt-000002",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "buyer.verified",
-      "timestamp": "2026-12-09T15:54:21.320Z",
+      "timestamp": "2026-12-09T19:58:03.546Z",
       "payload": {
         "badge": "JyP9Twictrjsu9cE8DdaH",
         "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
         "issues": [],
-        "mode": "SIMULATED",
-        "source": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…"
+        "mode": "REAL",
+        "source": "hosted check-badge: badge_valid"
       },
-      "prevHash": "c8614833e6157137f779b146ff9e99b99241318f1b8265c31465d38bbda3f16e",
-      "hash": "ffabcfd8088af9dd16f0af09fe058884508b3b1f317704973a08699647b6aa24"
+      "prevHash": "7c1350f73cd9bba108713424ef14dc93e19519c08d58d12ac4d0f543e96e7f32",
+      "hash": "5b9ba834af87c3a6cc2d792ad95f09456cb386f1b20014ffb4b455f44d9fc36b"
     },
     {
       "eventId": "evt-000003",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "state.requested",
-      "timestamp": "2026-12-09T15:54:21.320Z",
+      "timestamp": "2026-12-09T19:58:03.546Z",
       "payload": {
         "category": "esim",
-        "idempotencyKey": "pur-over-budget-20261209155421"
+        "idempotencyKey": "pur-over-budget-20261209195802"
       },
-      "prevHash": "ffabcfd8088af9dd16f0af09fe058884508b3b1f317704973a08699647b6aa24",
-      "hash": "e5b892c2c66344faccca2403e9230e8ef4e98d495eef3902f74f8bb9c955bd9f"
+      "prevHash": "5b9ba834af87c3a6cc2d792ad95f09456cb386f1b20014ffb4b455f44d9fc36b",
+      "hash": "417247f98d8d7b584efca78f2c15552487b647e7bc246024ba31284110e69adf"
     },
     {
       "eventId": "evt-000004",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.discovered",
-      "timestamp": "2026-12-09T15:54:21.320Z",
+      "timestamp": "2026-12-09T19:58:03.547Z",
       "payload": {
         "category": "esim",
         "sellerAgentId": "seller:atlas-esim",
         "sellerName": "Atlas eSIM"
       },
-      "prevHash": "e5b892c2c66344faccca2403e9230e8ef4e98d495eef3902f74f8bb9c955bd9f",
-      "hash": "03aea1dfed5df24e8df7b5fca394657e2c9c99206ecef02eead41a144bd0d5b4"
+      "prevHash": "417247f98d8d7b584efca78f2c15552487b647e7bc246024ba31284110e69adf",
+      "hash": "8cbb6d29eae9b52ad7cbadc110169a6f50c304416e5268c1078476e4482177d2"
     },
     {
       "eventId": "evt-000005",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "seller.verified",
-      "timestamp": "2026-12-09T15:54:21.320Z",
+      "timestamp": "2026-12-09T19:58:03.547Z",
       "payload": {
         "badge": null,
         "cardHash": "af2ecb8b2017cfc022f6ad2e0b303a3cfa009f1db7ecfc7c35b58dd3b0753504",
@@ -395,59 +402,61 @@
         "sellerAgentId": "seller:atlas-esim",
         "source": "local registry fixture (SIMULATED)"
       },
-      "prevHash": "03aea1dfed5df24e8df7b5fca394657e2c9c99206ecef02eead41a144bd0d5b4",
-      "hash": "e9005bc6d2dd387bda6078f0597691c77320690a6f4c175b94b5cdef55cb8aae"
+      "prevHash": "8cbb6d29eae9b52ad7cbadc110169a6f50c304416e5268c1078476e4482177d2",
+      "hash": "b7e19f783169eaf303cd594e8644a0af7e1c92fc3752d1549acacca471407202"
     },
     {
       "eventId": "evt-000006",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "policy.refused",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.548Z",
       "payload": {
         "amount": 8000000,
         "asset": "CCD",
         "code": "OVER_TOTAL_BUDGET",
+        "humanApprovalRequired": false,
+        "humanApproved": false,
         "policyVersion": "tc-policy/1.0.0",
-        "quoteId": "atlas-esim-q-1796831661319",
+        "quoteId": "atlas-esim-q-1796846283033",
         "reason": "Price 8.00 CCD plus 45.00 CCD already spent exceeds the total budget of 50.00 CCD (remaining 5.00 CCD).",
         "sellerAgentId": "seller:atlas-esim"
       },
-      "prevHash": "e9005bc6d2dd387bda6078f0597691c77320690a6f4c175b94b5cdef55cb8aae",
-      "hash": "5aab33912988bf779f0e973906e280881ede0f59cc4b835a06d73ac7dc0bdae7"
+      "prevHash": "b7e19f783169eaf303cd594e8644a0af7e1c92fc3752d1549acacca471407202",
+      "hash": "d2863cc0537b1c99af0c54cf07f01136e88049f859b0ed8256646446d2f41f19"
     },
     {
       "eventId": "evt-000007",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.rejected",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.548Z",
       "payload": {
         "code": "OVER_TOTAL_BUDGET",
-        "quoteId": "atlas-esim-q-1796831661319",
+        "quoteId": "atlas-esim-q-1796846283033",
         "reason": "Price 8.00 CCD plus 45.00 CCD already spent exceeds the total budget of 50.00 CCD (remaining 5.00 CCD).",
         "sellerAgentId": "seller:atlas-esim",
         "stage": "preflight"
       },
-      "prevHash": "5aab33912988bf779f0e973906e280881ede0f59cc4b835a06d73ac7dc0bdae7",
-      "hash": "e2747fb8958e4592a11158916b15d4e1192de358b00ad76aa79a4fa0bac2e6d6"
+      "prevHash": "d2863cc0537b1c99af0c54cf07f01136e88049f859b0ed8256646446d2f41f19",
+      "hash": "e676a132dda5a936da041118959494c9c073aa70bb488b705521271d0a526920"
     },
     {
       "eventId": "evt-000008",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.discovered",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.548Z",
       "payload": {
         "category": "esim",
         "sellerAgentId": "seller:cheapsim",
         "sellerName": "CheapSIM"
       },
-      "prevHash": "e2747fb8958e4592a11158916b15d4e1192de358b00ad76aa79a4fa0bac2e6d6",
-      "hash": "bdc58eb76ecbfd44962541dcd5de8db9d0345d8e3db4d8bff512587888a0d477"
+      "prevHash": "e676a132dda5a936da041118959494c9c073aa70bb488b705521271d0a526920",
+      "hash": "10e1ede48c2c16f559c7e657aec1aa681e1ceb14192cd43feb2eb59f1d9f4486"
     },
     {
       "eventId": "evt-000009",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "seller.unverified",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.548Z",
       "payload": {
         "badge": null,
         "cardHash": "b0c5d66cd9fa7e3fa8d8b40ea33b0aae7d608179c86a9c56d172fda49c801473",
@@ -459,59 +468,61 @@
         "sellerAgentId": "seller:cheapsim",
         "source": "local registry fixture (SIMULATED)"
       },
-      "prevHash": "bdc58eb76ecbfd44962541dcd5de8db9d0345d8e3db4d8bff512587888a0d477",
-      "hash": "6b0ab99faba662b68237ee4dedeb9698a5c0c02aa12d07032687108232372173"
+      "prevHash": "10e1ede48c2c16f559c7e657aec1aa681e1ceb14192cd43feb2eb59f1d9f4486",
+      "hash": "6d68f83bd82cf0149b3c4592161bbd56989ead34840819b3268edf249c7d7b54"
     },
     {
       "eventId": "evt-000010",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "policy.refused",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "amount": 5000000,
         "asset": "CCD",
         "code": "SELLER_NOT_VERIFIED",
+        "humanApprovalRequired": false,
+        "humanApproved": false,
         "policyVersion": "tc-policy/1.0.0",
-        "quoteId": "cheapsim-q-1796831661319",
+        "quoteId": "cheapsim-q-1796846283033",
         "reason": "Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry.",
         "sellerAgentId": "seller:cheapsim"
       },
-      "prevHash": "6b0ab99faba662b68237ee4dedeb9698a5c0c02aa12d07032687108232372173",
-      "hash": "23cb363dab3ba5bf7324179c99ae0ed2569bb3e9e3bc0109b5c8b50546064821"
+      "prevHash": "6d68f83bd82cf0149b3c4592161bbd56989ead34840819b3268edf249c7d7b54",
+      "hash": "c88092f127fbeee9c90f12dd0102fa5db8fb3a50ad591f73c08ed230e818e327"
     },
     {
       "eventId": "evt-000011",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.rejected",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "code": "SELLER_NOT_VERIFIED",
-        "quoteId": "cheapsim-q-1796831661319",
+        "quoteId": "cheapsim-q-1796846283033",
         "reason": "Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry.",
         "sellerAgentId": "seller:cheapsim",
         "stage": "preflight"
       },
-      "prevHash": "23cb363dab3ba5bf7324179c99ae0ed2569bb3e9e3bc0109b5c8b50546064821",
-      "hash": "3602529f1f89a6308c9439dbf3ab2c2aceba2ba22492b9ea80e9236ecdc2fdd0"
+      "prevHash": "c88092f127fbeee9c90f12dd0102fa5db8fb3a50ad591f73c08ed230e818e327",
+      "hash": "f132db031acf66378a6715269ac34806851b1233a777e2b6016fb31377a2461e"
     },
     {
       "eventId": "evt-000012",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.discovered",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "category": "esim",
         "sellerAgentId": "seller:driftmobile",
         "sellerName": "DriftMobile"
       },
-      "prevHash": "3602529f1f89a6308c9439dbf3ab2c2aceba2ba22492b9ea80e9236ecdc2fdd0",
-      "hash": "9f5115e4d307a1c967195b610ec133da603e4fe2cd2746e7b216bb6615171dbe"
+      "prevHash": "f132db031acf66378a6715269ac34806851b1233a777e2b6016fb31377a2461e",
+      "hash": "65f7c0960ef697b600e8db2b2774573de7881cbf850b7ff9ac371251ae317071"
     },
     {
       "eventId": "evt-000013",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "seller.verified",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "badge": null,
         "cardHash": "2c1d3cf7f5dfb4576085798302589bc9d759c927ebc2b9eb527517bd460638ac",
@@ -521,46 +532,48 @@
         "sellerAgentId": "seller:driftmobile",
         "source": "local registry fixture (SIMULATED)"
       },
-      "prevHash": "9f5115e4d307a1c967195b610ec133da603e4fe2cd2746e7b216bb6615171dbe",
-      "hash": "eed6ca315058db94b2c6e65017d24224009f221262136194bfc63cd07f9e1595"
+      "prevHash": "65f7c0960ef697b600e8db2b2774573de7881cbf850b7ff9ac371251ae317071",
+      "hash": "f4922f838b77762cd4aaccd1e0f1553c98d425d1cdf3274cd797f1995b6e8276"
     },
     {
       "eventId": "evt-000014",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "policy.refused",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "amount": 7000000,
         "asset": "CCD",
         "code": "OVER_TOTAL_BUDGET",
+        "humanApprovalRequired": false,
+        "humanApproved": false,
         "policyVersion": "tc-policy/1.0.0",
-        "quoteId": "driftmobile-q-1796831661319",
+        "quoteId": "driftmobile-q-1796846283033",
         "reason": "Price 7.00 CCD plus 45.00 CCD already spent exceeds the total budget of 50.00 CCD (remaining 5.00 CCD).",
         "sellerAgentId": "seller:driftmobile"
       },
-      "prevHash": "eed6ca315058db94b2c6e65017d24224009f221262136194bfc63cd07f9e1595",
-      "hash": "35f07db7d5832cb7be245f98d7e755fc2fe0c7ebe1e482c1178aaa5457abfb9a"
+      "prevHash": "f4922f838b77762cd4aaccd1e0f1553c98d425d1cdf3274cd797f1995b6e8276",
+      "hash": "a406049fe85db35036e9baccb0725920a8d5f257b9668a64afd6dfba42bf5c22"
     },
     {
       "eventId": "evt-000015",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.rejected",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "code": "OVER_TOTAL_BUDGET",
-        "quoteId": "driftmobile-q-1796831661319",
+        "quoteId": "driftmobile-q-1796846283033",
         "reason": "Price 7.00 CCD plus 45.00 CCD already spent exceeds the total budget of 50.00 CCD (remaining 5.00 CCD).",
         "sellerAgentId": "seller:driftmobile",
         "stage": "preflight"
       },
-      "prevHash": "35f07db7d5832cb7be245f98d7e755fc2fe0c7ebe1e482c1178aaa5457abfb9a",
-      "hash": "e0b13ff4f1b4226dc9d7de1f260eece1d6e0172c5d6ab4681c61a6ba1b1c13fa"
+      "prevHash": "a406049fe85db35036e9baccb0725920a8d5f257b9668a64afd6dfba42bf5c22",
+      "hash": "7144e981d477f758c9cfdd3136a3285864c2c617fbdc1473523d75bcc1abd731"
     },
     {
       "eventId": "evt-000016",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "router.no_provider",
-      "timestamp": "2026-12-09T15:54:21.321Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "considered": 3,
         "refused": [
@@ -578,30 +591,37 @@
           }
         ]
       },
-      "prevHash": "e0b13ff4f1b4226dc9d7de1f260eece1d6e0172c5d6ab4681c61a6ba1b1c13fa",
-      "hash": "45aae5c9a2b0e5fee2c72dc83dd6a769f90d14c5bcf02691c2ea675f8a67c275"
+      "prevHash": "7144e981d477f758c9cfdd3136a3285864c2c617fbdc1473523d75bcc1abd731",
+      "hash": "d6081e1af15e8cadb1edb5b0c5beda82cba273a77832df5714d4ffacbcbda646"
     },
     {
       "eventId": "evt-000017",
-      "purchaseId": "pur-over-budget-20261209155421",
+      "purchaseId": "pur-over-budget-20261209195802",
       "type": "state.blocked",
-      "timestamp": "2026-12-09T15:54:21.322Z",
+      "timestamp": "2026-12-09T19:58:03.549Z",
       "payload": {
         "code": "OVER_TOTAL_BUDGET",
         "from": "requested",
         "reason": "No provider selected: all 3 provider(s) refused. Refused: Atlas eSIM (OVER_TOTAL_BUDGET), CheapSIM (SELLER_NOT_VERIFIED), DriftMobile (OVER_TOTAL_BUDGET).",
         "to": "blocked"
       },
-      "prevHash": "45aae5c9a2b0e5fee2c72dc83dd6a769f90d14c5bcf02691c2ea675f8a67c275",
-      "hash": "ca6394682120f95fa79241627bfccd0734447d1d5a152665881df9eae10ae679"
+      "prevHash": "d6081e1af15e8cadb1edb5b0c5beda82cba273a77832df5714d4ffacbcbda646",
+      "hash": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a"
     }
   ],
   "chain": {
     "ok": true,
-    "head": "ca6394682120f95fa79241627bfccd0734447d1d5a152665881df9eae10ae679",
+    "head": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a",
     "count": 17
   },
-  "anchor": null,
+  "anchor": {
+    "mode": "REAL",
+    "chainHead": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a",
+    "txHash": "7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3",
+    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3",
+    "verifiedOnChain": true,
+    "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27"
+  },
   "reputation": [
     {
       "sellerAgentId": "seller:atlas-esim",
@@ -643,8 +663,9 @@
   "integrations": [
     {
       "name": "Agent Registry: buyer badge",
-      "mode": "SIMULATED",
-      "evidence": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…"
+      "mode": "REAL",
+      "evidence": "hosted check-badge: badge_valid",
+      "verified": true
     },
     {
       "name": "Seller verification",
@@ -658,8 +679,9 @@
     },
     {
       "name": "x402 settlement",
-      "mode": "SIMULATED",
-      "evidence": "SIMULATED: SETTLEMENT_MODE is not 'real'; no payment attempted"
+      "mode": "REAL",
+      "evidence": "REAL: x402 on Concordium testnet via https://trusted-checkout-store.vercel.app; no payment attempted",
+      "verified": false
     },
     {
       "name": "Delivery",
@@ -668,8 +690,10 @@
     },
     {
       "name": "Audit anchor",
-      "mode": "SIMULATED",
-      "evidence": "not anchored in this run (npm run audit:anchor, ANCHOR_MODE=real)"
+      "mode": "REAL",
+      "evidence": "RegisterData TC1:<head> read back: match",
+      "verified": true,
+      "link": "https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3"
     }
   ],
   "secretIssued": false

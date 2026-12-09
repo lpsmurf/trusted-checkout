@@ -1,6 +1,6 @@
 {
   "passportVersion": 1,
-  "purchaseId": "pur-over-budget-20261209155421",
+  "purchaseId": "pur-over-budget-20261209195802",
   "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
   "sellerAgentId": null,
   "principalVerification": {
@@ -9,7 +9,7 @@
     "proofHash": null,
     "mode": "SIMULATED"
   },
-  "mandateHash": "f3c396e80a1dbcef00331dc63f4f594c159689a67fbc2b104e6d4e16f31cf8ac",
+  "mandateHash": "a388d94291e95139da8faaf7df8e107385591b9895495bd7d6d151e7e6346830",
   "policyVersion": "tc-policy/1.0.0",
   "providersConsidered": [
     {
@@ -46,8 +46,15 @@
   "payment": null,
   "deliveryEvidenceHash": null,
   "finalState": "blocked",
-  "eventChainHead": "ca6394682120f95fa79241627bfccd0734447d1d5a152665881df9eae10ae679",
+  "eventChainHead": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a",
   "eventCount": 17,
-  "anchor": null,
-  "generatedAt": "2026-12-09T15:54:21.322Z"
+  "anchor": {
+    "mode": "REAL",
+    "chainHead": "d7188e83fc2e3721a9dc5cd6c1b4ac396c704bcf5f4cb061877b70650608857a",
+    "txHash": "7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3",
+    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3",
+    "verifiedOnChain": true,
+    "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27"
+  },
+  "generatedAt": "2026-12-09T19:58:17.250Z"
 }

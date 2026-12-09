@@ -57,6 +57,10 @@ Concordium positions itself as accountability infrastructure for the agent econo
 - CCDExplorer, payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD for `esim-eu-5gb`, sponsored: the agent paid 0 fee, the store's sponsor account paid it)
 - CCDExplorer, v2 payment to Atlas: [c453a7c4f87e…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) (8 CCD x402 payment to the store account from the mandated checkout run, verified on chain)
 - CCDExplorer, v2 audit anchor: [bf7d1e10cc7a…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) (RegisterData of that run's audit-chain head, read back and matched)
+- Refusals anchored on testnet (each RegisterData anchor read back and matched to its run's chain head):
+  - Unverified seller (CheapSIM only): blocked with `SELLER_NOT_VERIFIED`, no payment. Anchor [48d74ce51ddf…](https://ccdexplorer.io/testnet/transaction/48d74ce51ddf3e3b9b2f075fd46acf39f5c53a9be64558d979919be90619307c)
+  - Quote drift: DriftMobile 7 to 11 CCD rejected (`QUOTE_INCREASED`), rerouted to Atlas eSIM and paid 8 CCD over x402. Payment [a4fd5fbe72de…](https://ccdexplorer.io/testnet/transaction/a4fd5fbe72deb9e97cdd35fe602cd9f365005b2ce2bbe3d9ba83a557f2ae6d33), anchor [bcf4edd8f5d9…](https://ccdexplorer.io/testnet/transaction/bcf4edd8f5d99d7c7dc89aea7fe4af99f646521d7896a780f7afd9fbaaac3e64)
+  - Over budget: every seller blocked by the mandate (`OVER_TOTAL_BUDGET`), no payment. Anchor [7453c5658dc6…](https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3)
 
 **Path to production** (full plan: `docs/mainnet-plan.md`)
 
