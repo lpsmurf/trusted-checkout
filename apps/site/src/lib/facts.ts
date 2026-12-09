@@ -36,7 +36,7 @@ export const REAL_VS_SIM: RealSimRow[] = [
   { what: 'Concordium ID proof (18+, nationality outside the sanctions set) enforced by the store', status: 'REAL', note: 'Proof verified against testnet. The store keeps a hash and an expiry only.' },
   { what: 'x402 payment to Atlas eSIM (the live store), fee sponsored', status: 'REAL', note: 'With SETTLEMENT_MODE=real. 8 CCD paid, the agent paid no fee.' },
   { what: 'Audit chain anchor (RegisterData)', status: 'REAL', note: 'With ANCHOR_MODE=real. Read back from chain before it is reported.' },
-  { what: 'Seller verification for CheapSIM, DriftMobile and Atlas seller cards', status: 'SIMULATED', note: 'Local registry fixture. The demo sellers have no testnet badge yet.' },
+  { what: 'Seller verification for Atlas, DriftMobile and CheapSIM', status: 'REAL', note: 'Hosted Agent Registry badge check for every seller. Atlas and DriftMobile are registered on testnet; CheapSIM has no badge and is refused.' },
   { what: 'eSIM delivery', status: 'SIMULATED', note: 'Offline runs simulate it. With a real payment the store’s receipt is used, and the code is a testnet mock code stored as a hash.' },
   { what: 'Mandated payouts: CCD transfers from the employer account', status: 'MIXED', note: 'REAL with PAYOUT_MODE=real, read back from chain. SIMULATED offline.' },
   { what: 'Payout recipient proofs', status: 'SIMULATED', note: 'Fixtures in the demo. The real verifier checks Concordium ID presentations.' },

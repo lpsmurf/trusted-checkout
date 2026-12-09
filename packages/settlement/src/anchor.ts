@@ -57,6 +57,22 @@ export interface ConcordiumDataAnchorOptions {
  * "TC1:<audit chain head>". verifiedOnChain is true only after the transaction is read back
  * with getBlockItemStatus as finalized registerData with exactly those bytes.
  */
+/** Transient node errors seen on the public testnet gateway (502/503/429, UNAVAILABLE). */
+export function isTransientNodeError(e: unknown): boolean {
+  const msg = `${(e as { code?: unknown })?.code ?? ""} ${e instanceof Error ? e.message : String(e)}`;
+  return /UNAVAILABLE|HTTP status code 5\d\d|429|Too Many Requests|ECONNRESET|ETIMEDOUT/i.test(msg);
+}
+
+/** Retries `fn` on transient node errors only (5 tries, 2/4/8/16 s); other errors are thrown at once. */
+export async function retryTransient<T>(fn: () => Promise<T>, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)), tries = 5): Promise<T> {
+  for (let i = 1; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= tries || !isTransientNodeError(e)) throw e;
+      await sleep(2000 * 2 ** (i - 1));
+    }
+  }
+}
+
 export class ConcordiumDataAnchor implements AuditAnchor {
   readonly mode = "REAL" as const;
   constructor(private o: ConcordiumDataAnchorOptions) {}
@@ -64,14 +80,15 @@ export class ConcordiumDataAnchor implements AuditAnchor {
   async anchor(chainHead: string, _purchaseId: string): Promise<AnchorResult> {
     const bytes = anchorBytes(chainHead);
     const { client, signer } = this.o;
-    const nonce = await client.getNextAccountNonce(signer.address);
+    const nonce = await retryTransient(() => client.getNextAccountNonce(signer.address), this.o.sleep);
     const tx: AccountTransaction = {
       header: { sender: signer.address, nonce: nonce.nonce, expiry: TransactionExpiry.futureMinutes(5) },
       type: AccountTransactionType.RegisterData,
       payload: { data: new DataBlob(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer) }
     };
     const signature = await (this.o.sign ?? signTransaction)(tx, signer.signer);
-    const hash = await client.sendAccountTransaction(tx, signature);
+    // Same signed transaction (same nonce) on every try: a resend can never create a second anchor.
+    const hash = await retryTransient(() => client.sendAccountTransaction(tx, signature), this.o.sleep);
     const txHash = TransactionHash.toHexString(hash);
 
     try {

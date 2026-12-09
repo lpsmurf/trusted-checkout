@@ -12,7 +12,7 @@ const faqs: { q: string, a: ReactNode }[] = [
   },
   {
     q: 'What is real on testnet and what is simulated?',
-    a: <>Real on testnet: the buyer agent registration, the store’s identity gate, the x402 payment and the audit anchor. Simulated: seller verification, which uses a local registry fixture because the demo sellers have no testnet badge yet, and the eSIM codes, which are testnet mock codes. The <Link className="link" to="/#real">full table</Link> lists every integration.</>,
+    a: <>Real on testnet: the buyer agent registration, the seller checks against the live Agent Registry, the store’s identity gate, the x402 payment and the audit anchor. Simulated: the eSIM codes, which are testnet mock codes. The <Link className="link" to="/#real">full table</Link> lists every integration.</>,
   },
   {
     q: 'Who pays the network fee?',

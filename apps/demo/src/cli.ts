@@ -77,11 +77,12 @@ mkdirSync(outDir, { recursive: true });
 const audit = new AuditChain({ clock, filePath: join(outDir, "events.jsonl") });
 const purchaseId = `pur-${scenario}-${start.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`;
 
-// Budget and replay state persist across runs. REAL payments recorded in the ledger during the
-// mandate's window count against its total budget; SIMULATED runs start from 0 so the offline demo
-// is repeatable. SPENT_BEFORE overrides, and the over-budget scenario fixes it at 45 CCD.
+// Budget and replay state persist across runs. REAL payments recorded in the ledger since the
+// mandate was issued (at most the last 24 h) count against its total budget; SIMULATED runs start
+// from 0 so the offline demo is repeatable. Re-issuing the mandate (new issuedAt) starts a new
+// budget. SPENT_BEFORE overrides, and the over-budget scenario fixes it at 45 CCD.
 const ledgerPath = join(ROOT, "data/settlement-ledger.json");
-const windowStart = new Date(start.getTime() - 24 * 3600_000);
+const windowStart = new Date(Math.max(start.getTime() - 24 * 3600_000, Date.parse(mv.mandate.issuedAt)));
 const spentFromLedger = settlement.mode === "REAL"
   ? ledgerSpent(ledgerPath, { mode: "REAL", asset: mv.mandate.asset, since: windowStart })
   : 0;
