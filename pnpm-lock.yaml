@@ -108,11 +108,41 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/audit-passport:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/fulfillment:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/identity:
     dependencies:
       '@concordium/web-sdk':
         specifier: ^12.1.0
         version: 12.1.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/mandates:
+    dependencies:
       '@trusted-checkout/shared':
         specifier: workspace:*
         version: link:../shared
@@ -146,11 +176,41 @@ importers:
         specifier: ^5.0.0
         version: 5.0.6
 
+  packages/policy-engine:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/registry:
     dependencies:
       '@concordium/web-sdk':
         specifier: ^12.1.0
         version: 12.1.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/reputation:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/settlement:
+    dependencies:
       '@trusted-checkout/shared':
         specifier: workspace:*
         version: link:../shared
@@ -166,6 +226,16 @@ importers:
       '@libsql/client':
         specifier: ^0.15.0
         version: 0.15.15
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/trust-router:
+    dependencies:
       '@trusted-checkout/shared':
         specifier: workspace:*
         version: link:../shared
