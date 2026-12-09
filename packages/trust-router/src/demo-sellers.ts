@@ -1,6 +1,10 @@
 import { hashCanonical } from "@trusted-checkout/shared";
 import type { AgentCard, MerchantCategory, PurchaseRequest, Quote, SellerAgent } from "@trusted-checkout/shared";
 import type { LocalRegistryEntry } from "./local-verifier.js";
+import registered from "./registered-sellers.json" with { type: "json" };
+
+/** Sellers registered on the testnet Agent Registry (scripts/register-seller.ts): badge + the exact card pinned on chain. */
+export const REGISTERED_SELLERS = registered as unknown as Record<string, { badge: string; tokenId: number; owner: string; registerTx: string; pinTx: string; card: AgentCard }>;
 
 const CCD = 1_000_000;
 const QUOTE_TTL_MS = 10 * 60 * 1000;
@@ -33,7 +37,13 @@ function sellerCard(p: { name: string; description: string; url: string; categor
   };
 }
 
-export const demoSellerCards = (): { agentId: string; name: string; badge: null; card: AgentCard }[] => [
+/** Registered sellers present their registry card and badge; CheapSIM is never registered. */
+const withRegistration = (s: { agentId: string; name: string; badge: string | null; card: AgentCard }) => {
+  const r = REGISTERED_SELLERS[s.agentId];
+  return r ? { ...s, badge: r.badge, card: r.card } : s;
+};
+
+export const demoSellerCards = (): { agentId: string; name: string; badge: string | null; card: AgentCard }[] => [
   {
     agentId: SELLER_IDS.atlas,
     name: "Atlas eSIM",
@@ -67,13 +77,13 @@ export const demoSellerCards = (): { agentId: string; name: string; badge: null;
     card: sellerCard({
       name: "DriftMobile",
       description: "Registered eSIM and airtime seller (demo: raises its price at confirmation).",
-      url: "https://driftmobile.example",
+      url: "https://trusted-checkout-store.vercel.app",
       categories: ["esim", "airtime"],
       payTo: DRIFTMOBILE_PAY_TO,
       org: "DriftMobile (demo)",
     }),
   },
-];
+].map(withRegistration);
 
 /** Local registry entries derived at runtime from the cards (Atlas + DriftMobile; CheapSIM absent). */
 export function demoRegistryEntries(): LocalRegistryEntry[] {
@@ -90,7 +100,7 @@ export interface DemoSellerOptions {
 interface Offer { productId: string; description: string; amount: number }
 
 function makeSeller(
-  meta: { agentId: string; name: string; card: AgentCard },
+  meta: { agentId: string; name: string; badge: string | null; card: AgentCard },
   offers: Partial<Record<MerchantCategory, Offer>>,
   confirmAmount: (q: Quote) => number,
 ): SellerAgent {
@@ -100,7 +110,7 @@ function makeSeller(
     agentId: meta.agentId,
     name: meta.name,
     card: meta.card,
-    badge: null,
+    badge: meta.badge,
     async quote(req: PurchaseRequest, now: Date): Promise<Quote | null> {
       const offer = offers[req.category];
       if (!offer) return null;

@@ -40,15 +40,23 @@ export class LocalRegistryVerifier implements SellerVerifier {
   }
 }
 
-/** Uses `primary` (e.g. the hosted REAL badge check) for sellers with a badge; otherwise, or if it throws, `fallback`. */
+/**
+ * Uses `primary` (e.g. the hosted REAL badge check) for sellers with a badge; otherwise, or if it throws, `fallback`.
+ * With `badgeless: "primary"` a seller without a badge is also judged by `primary` (the hosted check refuses it:
+ * "no Verified by Concordium badge"), so a live run never falls back to the fixture just because a seller has no badge.
+ */
 export class CompositeVerifier implements SellerVerifier {
   readonly mode: IntegrationMode;
-  constructor(private readonly primary: SellerVerifier, private readonly fallback: SellerVerifier) {
+  constructor(
+    private readonly primary: SellerVerifier,
+    private readonly fallback: SellerVerifier,
+    private readonly opts: { badgeless?: "primary" | "fallback" } = {},
+  ) {
     this.mode = primary.mode;
   }
 
   async verify(seller: { agentId: string; card: AgentCard; badge?: string | null }): Promise<SellerVerification> {
-    if (seller.badge) {
+    if (seller.badge || this.opts.badgeless === "primary") {
       try {
         return await this.primary.verify(seller);
       } catch (err) {
