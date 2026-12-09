@@ -21,6 +21,8 @@ Concordium mainnet. Mainnet Agent Registry: CIS-8004 `<10082,0>`, CIS-8 `<10081,
 - Reject sponsorship for agents whose registry status is not Active or whose card hash changed.
 - Sponsor account holds only a few days of fees; top-ups are manual and logged.
 
+- Fee economics, measured on testnet: the v2 sponsored transfer (tx c453a7c4…) cost the sponsor 6.27 CCD of fees for an 8 CCD sale, and the RegisterData anchor cost 5.24 CCD. On mainnet, price fees into the order, batch anchors (one anchor per N passports or per hour instead of per purchase), and set a per-agent daily sponsorship budget.
+
 ## 3. Smart-contract audit requirements
 
 - v2 uses no custom contract (RegisterData anchor, registry and token are Concordium-provided).
