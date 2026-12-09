@@ -57,7 +57,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--beam);outline-offse
 
 /* ---------- Type ---------- */
 h1,h2{font-family:var(--font-display);font-weight:350;font-optical-sizing:auto;margin:0;color:var(--text);letter-spacing:-.015em}
-.hn{font-family:var(--font-mono);font-weight:400;font-size:.42em;letter-spacing:.04em;color:var(--beam);vertical-align:.45em;margin-right:.6em}
+.hn{font-family:var(--font-mono);font-weight:400;font-size:max(.42em,.75rem);letter-spacing:.04em;color:var(--beam);vertical-align:.45em;margin-right:.6em}
 h3 .hn{font-size:.8em;vertical-align:0;margin-right:.45em}
 h1{font-size:clamp(2.8rem,5.6vw,4.6rem);line-height:1.0}
 h2{font-size:clamp(1.9rem,3.4vw,2.75rem);line-height:1.06;max-width:34ch}
@@ -111,7 +111,7 @@ a.src:hover{color:var(--beam)}
   padding:3px 8px;border-radius:4px;border:1px solid var(--signal);color:var(--signal);vertical-align:middle;white-space:nowrap}
 
 /* ---------- Tables ---------- */
-.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:8px}
 .tbl{width:100%;border-collapse:collapse;font-size:.78rem}
 .tbl th{font-family:var(--font-mono);font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
 .tbl td{padding:5px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--text-2);vertical-align:top;line-height:1.4}
