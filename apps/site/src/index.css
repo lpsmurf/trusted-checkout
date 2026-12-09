@@ -68,3 +68,16 @@
   .no-print { display: none !important; }
   .deck-print-all .deck-slide { display: flex !important; break-after: page; page-break-after: always; width: 13.333in; height: 7.5in; }
 }
+
+/* Deck */
+.deck-stage { width: 1280px; height: 720px; transform-origin: top left; }
+@media screen {
+  .deck-slide:not(.is-current) { display: none; }
+}
+@media print {
+  .deck-root { position: static !important; overflow: visible !important; height: auto !important; }
+  .deck-frame { position: static !important; transform: none !important; width: auto !important; height: auto !important; }
+  .deck-stage { transform: none !important; height: auto !important; }
+  .deck-slide { display: flex !important; break-after: page; page-break-after: always; break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
