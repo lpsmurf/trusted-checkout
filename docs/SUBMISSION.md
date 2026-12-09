@@ -14,6 +14,10 @@ The agent's trust router asks every seller for a quote, verifies each seller thr
 
 Every policy decision and state transition is a hash-chained audit event. Each purchase produces an Accountability Passport (JSON, no PII) and the chain head is anchored on testnet with a RegisterData transaction that is read back before it is reported. Seller reputation is a deterministic function of audited outcomes only. A judge dashboard shows the whole flow and labels every integration REAL or SIMULATED.
 
+**Where it sits in Concordium's agent stack**
+
+Concordium positions itself as accountability infrastructure for the agent economy and answers three questions on chain: *who is this agent* (Agent Registry, CIS-8004), *who owns it* (Verified by Concordium Keys, CIS-8) and *what business is behind it* (Verified by Concordium Domain Control). Trusted Checkout adds the questions a merchant asks next: *what may this agent buy, and how much* (the mandate and policy firewall), *is the seller trustworthy and did it keep its quote* (the trust router), and *can we prove what happened* (the audit chain, Accountability Passport and on-chain anchor). Our agent uses the "one agent, one account, native" topology with self-custody of its key; payments are sponsored, so the agent never holds gas. Every x402 payment is tied to a registered agent whose owner proved 18+ and a non-sanctioned nationality.
+
 **How it answers the brief**
 
 - *Make an agent accountable:* our Mastra shopping agent is registered in the Agent Registry with an ERC-8004 Agent Card and a Verified by Concordium badge, buys only under a bounded mandate, pays over x402, and leaves a hash-chained, anchored record of every decision.
@@ -57,7 +61,8 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 2. Price in a regulated mainnet PLT stablecoin; run a production x402 facilitator with sponsorship caps per agent and per day. Fees are energy-based and euro-pegged (cents on mainnet); sponsorship is priced into orders, capped per agent, and anchors are batched.
 3. Compliance: a maintained sanctions list, residence checks next to nationality, legal review per market, a DPIA, and a retention policy for audit logs and passports.
 4. Q2 2027: merchant SDK (seller card, quote and confirm endpoints, registry onboarding), 5 merchants live, one agent platform integrated, monitoring and alerts on refusals and failed settlements.
-5. Q3 2027: audited escrow for larger orders, delegated mandates, mandated payouts with sponsored PLT transfers.
-6. Business model: a small fee per checked transaction for merchants, and a subscription for agent platforms that need mandates and passports.
+5. Q3 2027: conditional settlement on Protocol-Level Locks instead of an own escrow contract, delegated mandates, mandated payouts with sponsored PLT transfers.
+6. Owner and business checks on sellers: Verified by Concordium Keys (CIS-8) to bind agent signing keys, including agents that run on Ethereum or Solana, and Verified by Concordium Domain Control so a seller agent proves the business behind its domain. The trust router's seller verifier already takes these as inputs.
+7. Business model: a small fee per checked transaction for merchants, and a subscription for agent platforms that need mandates and passports.
 
 **Team:** HFSP Labs (solo).

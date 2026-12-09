@@ -43,6 +43,9 @@ Concordium mainnet. Mainnet Agent Registry: CIS-8004 `<10082,0>`, CIS-8 `<10081,
 
 ## 5. Provider onboarding
 
+- Seller agents register in the CIS-8004 Agent Registry, bind their signing keys with Verified by Concordium Keys (CIS-8), and prove the business behind their domain with Verified by Concordium Domain Control. The router's `SellerVerifier` checks all three before a quote is considered.
+- Conditional settlement for larger orders moves to Protocol-Level Locks rather than a custom escrow contract.
+
 - Seller agents register on the mainnet Agent Registry with a card carrying `x-trusted-checkout`
   (role, categories, payTo); we check badge, card hash and payTo before listing.
 - KYB for merchants (company identity, payout account ownership), category allow-list (eSIM,
