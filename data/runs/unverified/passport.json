@@ -1,6 +1,6 @@
 {
   "passportVersion": 1,
-  "purchaseId": "pur-unverified-20261209153259",
+  "purchaseId": "pur-unverified-20261209155420",
   "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
   "sellerAgentId": null,
   "principalVerification": {
@@ -9,7 +9,7 @@
     "proofHash": null,
     "mode": "SIMULATED"
   },
-  "mandateHash": "40f5d42ccd4740b78d3d062a6839a6e5fd5d65ed70d197e93fd7b96e5d5db8d9",
+  "mandateHash": "58e5d6971afb1ec898acb16a9e45b1d974fc618158d979a2b2650b927e5a4a6d",
   "policyVersion": "tc-policy/1.0.0",
   "providersConsidered": [
     {
@@ -28,8 +28,8 @@
   "payment": null,
   "deliveryEvidenceHash": null,
   "finalState": "blocked",
-  "eventChainHead": "7d6d5bb7d6b89da51d647a86c0ee87f9a89429224d6f551e229bc0473781bb5a",
+  "eventChainHead": "c9bab7487e2f5444374c9eace6b105dba751855f88262b53f9ade49b36670b08",
   "eventCount": 9,
   "anchor": null,
-  "generatedAt": "2026-12-09T15:32:59.773Z"
+  "generatedAt": "2026-12-09T15:54:20.297Z"
 }

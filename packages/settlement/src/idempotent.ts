@@ -9,7 +9,7 @@ export class ReplayError extends Error {
   }
 }
 
-interface LedgerEntry { challengeHash: string; result: PaymentOutcome }
+interface LedgerEntry { challengeHash: string; result: PaymentOutcome; recordedAt?: string }
 
 /**
  * Wraps a SettlementAdapter so one idempotency key pays at most once:
@@ -49,7 +49,7 @@ export class IdempotentSettlement implements SettlementAdapter {
     try {
       const result = await p;
       if (result.ok || result.txHash) {
-        this.ledger.set(key, { challengeHash: ch.challengeHash, result: structuredClone(result) });
+        this.ledger.set(key, { challengeHash: ch.challengeHash, result: structuredClone(result), recordedAt: now.toISOString() });
         this.persist();
       }
       return result;
@@ -71,4 +71,37 @@ export class IdempotentSettlement implements SettlementAdapter {
     writeFileSync(tmp, JSON.stringify(Object.fromEntries(this.ledger), null, 2));
     renameSync(tmp, this.ledgerPath);
   }
+}
+
+/** When a ledger entry was recorded: its stamp, or for older entries the time in a "pur-<scenario>-YYYYMMDDHHMMSS" key. */
+function entryTime(key: string, e: LedgerEntry): number {
+  if (e.recordedAt) return Date.parse(e.recordedAt);
+  const m = /-(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(key);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : Number.NaN;
+}
+
+function readLedger(ledgerPath: string): Record<string, LedgerEntry> {
+  return existsSync(ledgerPath) ? (JSON.parse(readFileSync(ledgerPath, "utf8")) as Record<string, LedgerEntry>) : {};
+}
+
+/**
+ * What the persisted ledger says was already spent: successful payments in `mode` and `asset`
+ * recorded at or after `since`. An entry with no readable time counts (fail closed). Feeds the
+ * mandate's spentSoFar so the total budget holds across runs, not just within one.
+ */
+export function ledgerSpent(ledgerPath: string, o: { mode: PaymentOutcome["mode"]; asset: string; since: Date }): number {
+  let total = 0;
+  for (const [key, e] of Object.entries(readLedger(ledgerPath))) {
+    const r = e.result;
+    if (!r?.ok || r.mode !== o.mode || r.amount?.asset?.toLowerCase() !== o.asset.toLowerCase()) continue;
+    const t = entryTime(key, e);
+    if (!Number.isNaN(t) && t < o.since.getTime()) continue;
+    total += Number(r.amount.amount);
+  }
+  return total;
+}
+
+/** Idempotency keys already used, so a replayed purchase is refused before routing. */
+export function ledgerKeys(ledgerPath: string): Set<string> {
+  return new Set(Object.keys(readLedger(ledgerPath)));
 }
