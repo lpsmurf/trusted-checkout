@@ -156,8 +156,8 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
         delivery = await deliverProtected(sm, adapter, { purchaseId: i.purchaseId, quote: q, paymentTxHash: payment.txHash, providerReceipt: payment.providerReceipt ?? null });
         say(delivery.ok ? `Delivered [${delivery.mode}], evidence ${delivery.evidenceHash.slice(0, 16)}…` : `Delivery failed [${delivery.mode}]: ${delivery.error}. Refund pending (manual); no automatic retry of a paid order.`);
       } else {
-        sm.transition("payment_failed", { mode: payment.mode, error: payment.error ?? "unknown" });
-        say(`Payment failed [${payment.mode}]: ${payment.error}`);
+        sm.transition("payment_failed", { mode: payment.mode, error: payment.error ?? "unknown", detail: payment.detail ?? null });
+        say(`Payment failed [${payment.mode}]: ${payment.error}${payment.detail ? ` (${payment.detail})` : ""}`);
       }
     }
   }
@@ -182,9 +182,13 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
   const reputation = i.sellers.map((s) => computeReputation(s.agentId, outcomes));
 
   const spentNow = sm.history.includes("paid") && sel?.finalQuote ? sel.finalQuote.price.amount : 0;
+  // REAL only if every seller in this run was checked against the live registry (a composite verifier
+  // reports its primary's mode even when it fell back to the local fixture for badgeless sellers).
+  const checks = routeResult.considered.map((p) => p.verification.mode);
+  const sellerMode: Integration["mode"] = checks.length > 0 && checks.every((m) => m === "REAL") ? "REAL" : "SIMULATED";
   const integrations: Integration[] = [
     { name: "Agent Registry: buyer badge", mode: buyerVerification.mode, evidence: buyerVerification.source },
-    { name: "Seller verification", mode: i.sellerVerifier.mode, evidence: i.sellerVerifier.mode === "REAL" ? "hosted Agent Registry check-badge" : "local registry fixture (sellers other than Atlas are demo agents, not on the testnet registry yet)" },
+    { name: "Seller verification", mode: sellerMode, evidence: sellerMode === "REAL" ? "hosted Agent Registry check-badge for every seller" : "local registry fixture (the demo sellers have no testnet badge yet)" },
     { name: "Principal: Concordium ID ZK proof", mode: payment?.mode === "REAL" && payment.ok ? "REAL" : m.principalVerification.mode, evidence: payment?.mode === "REAL" && payment.ok ? "the live store only sells to badges whose on-chain owner proved 18+ and non-sanctioned nationality" : `statement ${m.principalVerification.statement}` },
     { name: "x402 settlement", mode: i.settlement.mode, evidence: i.settlementWhy, ...(payment?.explorerUrl ? { link: payment.explorerUrl } : {}) },
     { name: "Delivery", mode: delivery?.mode ?? "SIMULATED", evidence: delivery ? (delivery.mode === "REAL" ? "fulfilment receipt from the live store (testnet mock code, hash only here)" : "simulated eSIM code, hash only") : "no delivery" },
