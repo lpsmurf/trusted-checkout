@@ -22,7 +22,7 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 - RegisterData transactions to anchor the audit-chain head
 - Concordium Node SDK (`@concordium/web-sdk`), Concordium Wallet for Web
 
-**What is real and what is simulated:** see the table in the README. Seller agents other than Atlas are local fixtures (SIMULATED verification); the buyer registration, the store's identity gate, the x402 payment and the anchor are real on testnet.
+**What is real and what is simulated:** see the table in the README. The seller agents, Atlas included, are verified against a local registry fixture (SIMULATED) because they have no testnet badge yet; the buyer registration, the store's identity gate, the x402 payment and the anchor are real on testnet.
 
 **Links**
 
@@ -30,7 +30,9 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 - Live store (testnet): https://trusted-checkout-store.vercel.app (badge `JyP9Twictrjsu9cE8DdaH`: open https://trusted-checkout-store.vercel.app/?badge=JyP9Twictrjsu9cE8DdaH for the eligibility page and spend log)
 - Demo video: _fill after upload_
 - CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a) (register) and [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) (Agent Card hash pinned on-chain)
-- CCDExplorer, payment: [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD for `esim-eu-5gb`, sponsored: the agent paid 0 fee, the store's sponsor account paid it)
+- CCDExplorer, payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD for `esim-eu-5gb`, sponsored: the agent paid 0 fee, the store's sponsor account paid it)
+- CCDExplorer, v2 payment to Atlas: [f3f708a4b8bb…](https://ccdexplorer.io/testnet/transaction/f3f708a4b8bb8cf9fe0489691d82826ca47dfc975c36a0b79aeb56b2d8f72ca8) (8 CCD x402 payment to the store account from the mandated checkout run, verified on chain)
+- CCDExplorer, v2 audit anchor: [f15f7d44925e…](https://ccdexplorer.io/testnet/transaction/f15f7d44925eb1371c8317358ecd4c755defa24cd3b47233eff703562897151d) (RegisterData of that run's audit-chain head, read back and matched)
 
 **Path to production**
 
