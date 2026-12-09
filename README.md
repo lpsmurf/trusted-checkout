@@ -34,11 +34,12 @@ Checkout bounds what an agent may buy. **Mandated payouts** bound what an employ
 
 | Integration | Status | Evidence |
 |---|---|---|
-| Agent Registry: buyer agent registered (CIS-8004 `12802.0`), badge `JyP9Twictrjsu9cE8DdaH` | **REAL** | [register tx](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), [card hash pin tx](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) |
+| Agent Registry: buyer agent registered (CIS-8004 `12802.0`), badge `JyP9Twictrjsu9cE8DdaH` | **REAL** | [register tx](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), [card URI + hash update tx](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) |
 | Live badge check of the buyer during a run (`REGISTRY_MODE=real`) | **REAL** when run with network; offline runs label it SIMULATED | hosted Agent Registry `check-badge` |
 | Concordium ID ZK proof (18+, nationality not in sanctions set) enforced by the store | **REAL** (store gate) | proof verified against testnet; store keeps hash + expiry only |
 | x402 payment to Atlas eSIM (live store), fee sponsored | **REAL** with `SETTLEMENT_MODE=real` | [v1 payment tx](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD, agent paid 0 fee), [v2 payment tx](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) |
 | Audit-chain anchor (`RegisterData`) | **REAL** with `ANCHOR_MODE=real` | read back from chain before reporting: [v2 anchor tx](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) |
+| Registry `agent_wallet` field for #2051 | points to the owner account; the agent pays from `4cPVgs…` as declared in its Agent Card (see [`docs/registry-verification.md`](docs/registry-verification.md)) | one `set_agent_wallet` tx to bind |
 | Seller verification for CheapSIM / DriftMobile / Atlas seller cards | **SIMULATED** | local registry fixture `data/local-registry.json`; registering seller agents is P1 (`npm run register:dry-run`) |
 | eSIM delivery | **SIMULATED** offline; with real payment the store's receipt is used (a testnet mock code, stored as a hash only) | |
 | Mandated payouts: CCD transfers from the employer account, read back | **REAL** with `PAYOUT_MODE=real`, SIMULATED offline | `npm run demo:payroll` |
@@ -162,7 +163,7 @@ Key custody, sponsored-transaction abuse controls, audits, privacy and retention
 - Live store (Atlas eSIM, testnet): https://trusted-checkout-store.vercel.app
 - Dashboard (latest real run): https://trusted-checkout-store.vercel.app/dashboard/
 - Agent Registry (testnet), our agent: **Agent #2051**, badge `JyP9Twictrjsu9cE8DdaH`, active, native, Verified by Concordium, listed at https://testnet-agent-registry.concordium.com/dashboard (switch the network to Testnet). Hosted badge check, every check passing (card fetched, on-chain hash matches, owner and contracts match): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH ([screenshot](docs/img/agent-registry-2051.png))
-- CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), Agent Card hash pin: [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94)
+- CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), Agent Card URI + hash update: [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94)
 - CCDExplorer, sponsored x402 payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75)
 - CCDExplorer, v2 payment to Atlas: [c453a7c4f87e…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) (8 CCD x402 payment to the store account, verified on chain)
 - CCDExplorer, audit anchor: [bf7d1e10cc7a…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) (RegisterData of the v2 run's audit-chain head, read back and matched)
