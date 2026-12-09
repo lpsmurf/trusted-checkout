@@ -146,7 +146,7 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 
 ## Record keeping (EU AI Act Article 12)
 
-Automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner (badge → on-chain owner account → Concordium identity, disclosed only through Concordium's regulated process). No personal data in logs. Details: [`docs/eu-ai-act-article-12.md`](docs/eu-ai-act-article-12.md).
+Automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner (badge → on-chain owner account → Concordium ID, disclosed only through Concordium's Identity Disclosure Process on court order). No personal data in logs. Details: [`docs/eu-ai-act-article-12.md`](docs/eu-ai-act-article-12.md).
 
 ## Mainnet plan
 
