@@ -4,9 +4,9 @@ import type { AgentCard, SellerVerifier } from "@trusted-checkout/shared";
 import { hashCanonical } from "@trusted-checkout/shared";
 import { demoMandate } from "@trusted-checkout/mandates";
 import { createDemoSellers, LocalRegistryVerifier, demoRegistryEntries } from "@trusted-checkout/trust-router";
-import { SimulatedSettlement, SimulatedAnchor } from "@trusted-checkout/settlement";
+import { SimulatedSettlement, SimulatedAnchor, type SettlementAdapter } from "@trusted-checkout/settlement";
 import { AuditChain, verifyChain, validatePassport, tamperCopy } from "@trusted-checkout/audit-passport";
-import { runCheckout } from "../src/checkout.js";
+import { runCheckout, summarySteps, type PrincipalCheck } from "../src/checkout.js";
 
 const T0 = new Date("2026-12-09T12:00:00.000Z");
 const clock = () => T0;
@@ -16,16 +16,16 @@ const buyerVerifier = (verified = true): SellerVerifier => ({
   async verify(s) { return { sellerAgentId: s.agentId, verified, mode: "SIMULATED", source: "test", issues: [], cardHash: hashCanonical(s.card) }; }
 });
 
-async function run(opts: { sellers?: string[]; spentBefore?: number; buyerOk?: boolean; seen?: string[]; purchaseId?: string; atlas?: { amount?: number; confirmAmount?: number } } = {}) {
+async function run(opts: { sellers?: string[]; spentBefore?: number; buyerOk?: boolean; seen?: string[]; purchaseId?: string; atlas?: { amount?: number; confirmAmount?: number }; sellerVerifier?: SellerVerifier; settlement?: SettlementAdapter; principalCheck?: PrincipalCheck | null } = {}) {
   const all = createDemoSellers(opts.atlas ? { atlasQuoteOverride: opts.atlas } : undefined);
   const sellers = opts.sellers ? all.filter((s) => opts.sellers!.includes(s.agentId)) : all;
   const audit = new AuditChain({ clock });
   return runCheckout({
     scenario: "test", purchaseId: opts.purchaseId ?? "pur-test-1", mandate: demoMandate(new Date(T0.getTime() - 60_000)),
     buyer: { agentId: "buyer", badge: "JyP9Twictrjsu9cE8DdaH", card, verifier: buyerVerifier(opts.buyerOk ?? true) },
-    sellers, sellerVerifier: new LocalRegistryVerifier(demoRegistryEntries()), settlement: new SimulatedSettlement(), settlementWhy: "test",
+    sellers, sellerVerifier: opts.sellerVerifier ?? new LocalRegistryVerifier(demoRegistryEntries()), settlement: opts.settlement ?? new SimulatedSettlement(), settlementWhy: "test",
     anchor: new SimulatedAnchor(), anchorWhy: "test", spentBefore: opts.spentBefore ?? 0, seenKeys: new Set(opts.seen ?? []),
-    audit, clock, want: "eSIM", category: "esim"
+    audit, clock, want: "eSIM", category: "esim", principalCheck: opts.principalCheck ?? null
   });
 }
 
@@ -44,6 +44,55 @@ describe("checkout end to end (simulated rails)", () => {
     expect(r.passport.eventChainHead).toBe(r.chain.head);
     expect(r.remainingAfter).toBe(42_000_000);
     expect(log.join("\n")).toMatch(/Atlas eSIM selected/);
+  });
+
+  it("labels seller verification by the checks that ran, not by the verifier's primary mode", async () => {
+    // A composite verifier reports REAL even when every badgeless demo seller fell back to the local fixture.
+    const local = new LocalRegistryVerifier(demoRegistryEntries());
+    const composite: SellerVerifier = { mode: "REAL", verify: (s) => local.verify(s) };
+    const { run: r } = await run({ sellerVerifier: composite });
+    expect(r.integrations.find((x) => x.name === "Seller verification")?.mode).toBe("SIMULATED");
+  });
+
+  it("summary marks a failed payment as failed, never as Paid", async () => {
+    const failing = { mode: "REAL" as const, async pay(c: any) { return { ok: false, mode: "REAL" as const, error: "CHALLENGE_MISMATCH", txHash: null, explorerUrl: null, verifiedOnChain: false, challengeHash: c.challengeHash, amount: { amount: c.amount, asset: c.asset, decimals: c.decimals }, payTo: c.payTo } as any; } };
+    const { run: r } = await run({ settlement: failing });
+    expect(r.purchase.state).toBe("payment_failed");
+    const steps = Object.fromEntries(summarySteps(r).map((s) => [s.name, s.status]));
+    expect(steps).toMatchObject({ Verified: "done", Blocked: "done", Rerouted: "done", Paid: "failed", Proven: "done" });
+  });
+
+  const realPay = (over: Record<string, unknown> = {}) => ({ mode: "REAL" as const, async pay(c: any) {
+    return { ok: true, mode: "REAL" as const, purchaseId: c.purchaseId, txHash: "b".repeat(64), explorerUrl: "https://ccdexplorer.io/testnet/transaction/" + "b".repeat(64), verifiedOnChain: true, amount: { amount: c.amount, asset: c.asset, decimals: c.decimals }, payTo: c.payTo, providerReceipt: "TESTNET-ESIM-1234ABCD", ...over } as any;
+  } });
+  const integ = (r: any, name: string) => r.integrations.find((x: any) => x.name.startsWith(name));
+
+  it("a failed REAL payment is labelled unconfirmed, and the principal is not REAL", async () => {
+    const failing = { mode: "REAL" as const, async pay(c: any) { return { ok: false, mode: "REAL", error: "CHALLENGE_MISMATCH", txHash: null, explorerUrl: null, verifiedOnChain: false, purchaseId: c.purchaseId, amount: { amount: c.amount, asset: c.asset, decimals: c.decimals }, payTo: c.payTo } as any; } };
+    const { run: r } = await run({ settlement: failing, principalCheck: { valid: true, source: "test" } });
+    expect(integ(r, "x402 settlement")).toMatchObject({ mode: "REAL", verified: false });
+    expect(integ(r, "Principal")).toMatchObject({ mode: "SIMULATED" });
+  });
+
+  it("principal is REAL only with a verified REAL payment and a valid live store grant", async () => {
+    const withGrant = await run({ settlement: realPay(), principalCheck: { valid: true, expiresAt: "2026-12-10T00:00:00Z", source: "test" } });
+    expect(integ(withGrant.run, "Principal")).toMatchObject({ mode: "REAL", verified: true });
+    expect(integ(withGrant.run, "x402 settlement")).toMatchObject({ mode: "REAL", verified: true });
+    const noGrant = await run({ settlement: realPay(), principalCheck: { valid: false, source: "test" }, purchaseId: "pur-test-2" });
+    expect(integ(noGrant.run, "Principal").mode).toBe("SIMULATED");
+  });
+
+  it("after a REAL payment with no store receipt, delivery fails instead of inventing a code", async () => {
+    const { run: r } = await run({ settlement: realPay({ providerReceipt: null }) });
+    expect(r.delivery).toMatchObject({ ok: false, mode: "REAL" });
+    expect(r.purchase.state).not.toBe("completed");
+  });
+
+  it("summary skips Paid when nothing was paid", async () => {
+    const { run: r } = await run({ buyerOk: false });
+    const steps = Object.fromEntries(summarySteps(r).map((s) => [s.name, s.status]));
+    expect(steps.Verified).toBe("failed");
+    expect(steps.Paid).toBe("skipped");
   });
 
   it("never writes the delivery secret into events or the run file", async () => {

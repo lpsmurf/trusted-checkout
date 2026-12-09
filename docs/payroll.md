@@ -31,4 +31,4 @@ Demo batch: emp-001 and emp-002 are paid; emp-003 (grant expired), emp-004 (proo
 ```
 REGISTRY_MODE=real PAYOUT_MODE=real PAYOUT_WALLET=./owner.export ANCHOR_MODE=real ANCHOR_WALLET=./owner.export npm run demo:payroll
 ```
-Pays 2 + 3 CCD from the owner account to the project's own agent and store accounts.
+Pays 2 + 3 CCD from the owner account to the project's own testnet accounts (agent and store).

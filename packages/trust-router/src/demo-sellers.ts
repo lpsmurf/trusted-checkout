@@ -6,7 +6,7 @@ const CCD = 1_000_000;
 const QUOTE_TTL_MS = 10 * 60 * 1000;
 
 /** The real store account on Concordium testnet (Atlas eSIM is the store's seller agent). */
-export const ATLAS_PAY_TO = "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm";
+export const ATLAS_PAY_TO = "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE";
 /** Non-addresses on purpose: these demo sellers must never receive a real transfer. */
 export const CHEAPSIM_PAY_TO = "SIMULATED-payto:cheapsim";
 export const DRIFTMOBILE_PAY_TO = "SIMULATED-payto:driftmobile";

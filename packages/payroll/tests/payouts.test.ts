@@ -8,7 +8,7 @@ import {
 const NOW = new Date("2026-12-09T12:00:00.000Z");
 const STMT = "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY";
 const A = "4ZpUhSzjEft4zwLU9hTrH2vnJsMvDHGHV2etvv9o951kzcXh8y";
-const B = "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm";
+const B = "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE";
 const mandate: PayoutMandate = {
   id: "pm-1", version: 1, principalRef: "ccd-account:x", employerAgentId: "agent-1", asset: "CCD", decimals: 6,
   maxPerRecipient: 5_000_000, batchCap: 10_000_000, humanApprovalAbove: 10_000_000, requiredStatement: STMT,
