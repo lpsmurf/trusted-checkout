@@ -30,7 +30,8 @@
     "dashboard": "tsx apps/dashboard/serve.ts",
     "submission:verify": "tsx scripts/submission-verify.ts",
     "dashboard:publish": "tsx scripts/publish-dashboard.ts",
-    "demo:payroll": "tsx scripts/demo-payroll.ts"
+    "demo:payroll": "tsx scripts/demo-payroll.ts",
+    "set-agent-wallet": "tsx scripts/set-agent-wallet.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
