@@ -50,6 +50,10 @@ async function main() {
   console.log(`explorer: ${result.explorerUrl ?? "(none, simulated)"}`);
   console.log(`verified on chain: ${result.verifiedOnChain ? "yes" : "no"}`);
   console.log(`wrote ${anchorPath}, updated ${passportPath}${existsSync(runPath) ? ` and ${runPath}` : ""}`);
+  if (result.mode === "REAL" && !result.verifiedOnChain) {
+    console.error("REAL anchor was not verified on chain: do not report it as anchored.");
+    process.exit(3);
+  }
 }
 
 main().then(() => process.exit(0), (e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

@@ -52,6 +52,6 @@ export const route: RouteResult = {
 route.selected = route.considered[0]!;
 export const payment: SettlementResult = {
   ok: true, mode: "SIMULATED", purchaseId: "p-1", amount: quote.price, payTo: "ccd-addr",
-  txHash: "b".repeat(64), explorerUrl: null, verifiedOnChain: false
+  txHash: null, explorerUrl: null, verifiedOnChain: false
 };
 export const mandateHash = hashCanonical(mandate);

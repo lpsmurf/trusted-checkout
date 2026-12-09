@@ -43,6 +43,12 @@ describe("formatMoney", () => {
 });
 
 describe("evaluate", () => {
+  it("refuses a zero price and an invalid amount already spent", () => {
+    expect(evaluate(input({ quote: quote(0) }))).toMatchObject({ allowed: false, code: "ASSET_MISMATCH" });
+    expect(evaluate(input({ spentSoFar: Number.NaN }))).toMatchObject({ allowed: false, code: "OVER_TOTAL_BUDGET" });
+    expect(evaluate(input({ spentSoFar: -1 }))).toMatchObject({ allowed: false, code: "OVER_TOTAL_BUDGET" });
+  });
+
   it("allows a compliant purchase", () => {
     const d = evaluate(input());
     expect(d).toMatchObject({ allowed: true, escalate: false, code: "ALLOWED", policyVersion: POLICY_VERSION });

@@ -129,6 +129,24 @@ describe("route: demo scenario", () => {
   });
 });
 
+describe("payee binding", () => {
+  it("refuses a verified seller whose card declares no payTo", async () => {
+    const audit = new FakeAudit();
+    const sellers = createDemoSellers().filter((x) => x.agentId === "seller:atlas-esim").map((x) => {
+      const card = structuredClone(x.card) as any;
+      delete card["x-trusted-checkout"].payTo;
+      return { ...x, card };
+    });
+    const verifier = { mode: "SIMULATED" as const, async verify(x: any) { return { sellerAgentId: x.agentId, verified: true, mode: "SIMULATED" as const, source: "test", issues: [] }; } };
+    const result = await route({
+      mandate: demoMandate(NOW), request: request(), sellers, verifier, firewall: evaluate, spentSoFar: 0, now: NOW, seenKeys: new Set(), audit,
+    });
+    expect(result.selected).toBeNull();
+    expect(result.considered[0].decision.code).toBe("SELLER_NOT_VERIFIED");
+    expect(result.considered[0].decision.reason).toMatch(/declares no payTo/);
+  });
+});
+
 describe("verifiers", () => {
   it("LocalRegistryVerifier verifies a registered card and rejects a tampered one", async () => {
     const v = new LocalRegistryVerifier(demoRegistryEntries());

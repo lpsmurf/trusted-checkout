@@ -31,8 +31,8 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 - Demo video: _fill after upload_
 - CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a) (register) and [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) (Agent Card hash pinned on-chain)
 - CCDExplorer, payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD for `esim-eu-5gb`, sponsored: the agent paid 0 fee, the store's sponsor account paid it)
-- CCDExplorer, v2 payment to Atlas: [f3f708a4b8bb…](https://ccdexplorer.io/testnet/transaction/f3f708a4b8bb8cf9fe0489691d82826ca47dfc975c36a0b79aeb56b2d8f72ca8) (8 CCD x402 payment to the store account from the mandated checkout run, verified on chain)
-- CCDExplorer, v2 audit anchor: [f15f7d44925e…](https://ccdexplorer.io/testnet/transaction/f15f7d44925eb1371c8317358ecd4c755defa24cd3b47233eff703562897151d) (RegisterData of that run's audit-chain head, read back and matched)
+- CCDExplorer, v2 payment to Atlas: [c453a7c4f87e…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) (8 CCD x402 payment to the store account from the mandated checkout run, verified on chain)
+- CCDExplorer, v2 audit anchor: [bf7d1e10cc7a…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) (RegisterData of that run's audit-chain head, read back and matched)
 
 **Path to production**
 

@@ -17,7 +17,14 @@ export interface CheckoutClientOptions {
   asset?: string;
   /** Hard per-payment cap in atomic units, enforced by the x402 client before signing. Default 50 CCD. */
   maxAmountAtomic?: string;
+  /** If set, the x402 client only signs a payment to exactly this account. */
+  payTo?: string;
+  /** If set, the x402 client only signs a payment of exactly this atomic amount. */
+  exactAmountAtomic?: string;
 }
+
+/** Optional pins checked on the very 402 that gets signed (not on an earlier pre-flight). */
+export interface PaymentPins { payTo?: string; exactAmountAtomic?: string }
 
 /**
  * Hard payment policy, applied by the x402 client before anything is signed.
@@ -25,22 +32,30 @@ export interface CheckoutClientOptions {
  * global cap is off), so this policy is the real allow-list: only `asset` on Concordium
  * testnet, and never more than `maxAmountAtomic` per payment.
  */
-export function agentPaymentPolicy(asset: string, maxAmountAtomic: string) {
+export function agentPaymentPolicy(asset: string, maxAmountAtomic: string, pins: PaymentPins = {}) {
   if (!/^\d+$/.test(maxAmountAtomic)) throw new Error(`maxAmountAtomic must be an integer atomic amount, got ${JSON.stringify(maxAmountAtomic)}`);
+  if (pins.exactAmountAtomic !== undefined && !/^\d+$/.test(pins.exactAmountAtomic)) throw new Error(`exactAmountAtomic must be an integer atomic amount, got ${JSON.stringify(pins.exactAmountAtomic)}`);
+  if (pins.payTo !== undefined && !pins.payTo) throw new Error("payTo pin must not be empty");
   const cap = BigInt(maxAmountAtomic);
-  return <R extends { network: string; asset: string; amount?: string; maxAmountRequired?: string }>(_version: number, reqs: R[]): R[] =>
+  const exact = pins.exactAmountAtomic !== undefined ? BigInt(pins.exactAmountAtomic) : null;
+  return <R extends { network: string; asset: string; amount?: string; maxAmountRequired?: string; payTo?: string }>(_version: number, reqs: R[]): R[] =>
     reqs.filter((r) => {
       const amount = String(r.amount ?? r.maxAmountRequired ?? "");
-      return r.network === TESTNET && String(r.asset).toLowerCase() === asset.toLowerCase() && /^\d+$/.test(amount) && BigInt(amount) <= cap;
+      if (r.network !== TESTNET || String(r.asset).toLowerCase() !== asset.toLowerCase() || !/^\d+$/.test(amount)) return false;
+      const a = BigInt(amount);
+      if (a > cap) return false;
+      if (exact !== null && a !== exact) return false;
+      if (pins.payTo !== undefined && r.payTo !== pins.payTo) return false;
+      return true;
     });
 }
 
 /** x402 client configuration for the agent: testnet scheme only, spend controls plus the hard policy. */
-export function agentX402Config(scheme: unknown, asset: string, maxAmountAtomic: string): any {
+export function agentX402Config(scheme: unknown, asset: string, maxAmountAtomic: string, pins: PaymentPins = {}): any {
   return {
     schemes: [{ network: TESTNET, client: scheme }],
     spendControls: { maxAmountPerPayment: false, allowedAssets: [{ network: TESTNET, asset, maxAmountPerPayment: maxAmountAtomic }] },
-    policies: [agentPaymentPolicy(asset, maxAmountAtomic)]
+    policies: [agentPaymentPolicy(asset, maxAmountAtomic, pins)]
   };
 }
 
@@ -65,7 +80,7 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
   // Only pay in the configured asset on Concordium testnet, and never more than the cap per payment.
   const asset = o.asset ?? process.env.X402_ASSET ?? "CCD";
   const maxAmountAtomic = o.maxAmountAtomic ?? process.env.AGENT_MAX_PAYMENT_ATOMIC ?? "50000000";
-  const payFetch = wrapFetchWithPaymentFromConfig(fetch, agentX402Config(scheme, asset, maxAmountAtomic));
+  const payFetch = wrapFetchWithPaymentFromConfig(fetch, agentX402Config(scheme, asset, maxAmountAtomic, { payTo: o.payTo, exactAmountAtomic: o.exactAmountAtomic }));
   const headers = { "x-agent-badge": o.badge, "content-type": "application/json" };
   const base = o.storeUrl.replace(/\/$/, "");
 

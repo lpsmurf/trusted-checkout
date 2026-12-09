@@ -123,7 +123,9 @@ export async function route(input: RouteInput): Promise<RouteResult> {
 function checkQuoteIdentity(seller: SellerAgent, q: Quote, original?: Quote): string | null {
   if (q.sellerAgentId !== seller.agentId) return `Quote ${q.quoteId} claims seller ${q.sellerAgentId}, but came from ${seller.agentId}.`;
   const cardPayTo = seller.card["x-trusted-checkout"]?.payTo;
-  if (cardPayTo && q.payTo !== cardPayTo) return `Quote ${q.quoteId} pays ${q.payTo}, not the account ${cardPayTo} declared in the verified agent card.`;
+  // No declared payee means nothing to bind the quote to: refuse rather than pay wherever the quote says.
+  if (!cardPayTo) return `Seller ${seller.agentId}'s agent card declares no payTo account; quote ${q.quoteId} cannot be bound to a payee.`;
+  if (q.payTo !== cardPayTo) return `Quote ${q.quoteId} pays ${q.payTo}, not the account ${cardPayTo} declared in the verified agent card.`;
   if (original && (q.payTo !== original.payTo || q.productId !== original.productId || q.category !== original.category))
     return `Confirmed quote ${q.quoteId} changed payee, product or category compared with quote ${original.quoteId}.`;
   return null;

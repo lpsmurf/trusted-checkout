@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Quote } from "@trusted-checkout/shared";
 import {
   IdempotentSettlement, ReplayError, SimulatedSettlement, X402StoreSettlement, compareChallenge, createChallenge,
-  decodeRequirements, makeSettlementFromEnv, type PaymentChallenge, type PaymentOutcome, type SettlementAdapter
+  decodeRequirements, ledgerKeys, ledgerSpent, makeSettlementFromEnv, type PaymentChallenge, type PaymentOutcome, type SettlementAdapter
 } from "../src/index.js";
 
 const NOW = new Date("2026-12-09T12:00:00.000Z");
@@ -155,14 +155,14 @@ describe("X402StoreSettlement", () => {
   it("sends the badge on the 402 probe and pays with a cap equal to the challenge", async () => {
     const fetchImpl = fake402([good]);
     const payer = vi.fn(async () => ({ status: 200, body: { fulfilmentCode: "TESTNET-ESIM-ABCD" }, txHash: TX }));
-    const verify = vi.fn(async () => ({ finalized: true, success: true, summaryType: "tokenUpdate" }));
+    const verify = vi.fn(async () => ({ finalized: true, success: true, summaryType: "tokenUpdate", detail: { events: [{ tag: "TokenTransfer", to: { type: "account", address: PAY_TO }, amount: { value: "5000000", decimals: 6 } }] } }));
     const { s } = mk(fetchImpl, payer, verify);
     const r = await s.pay(ch(), NOW);
     const [url, init] = (fetchImpl as any).mock.calls[0];
     expect(url).toBe("https://store.test/orders/esim-eu-5gb");
     expect(init.method).toBe("POST");
     expect(init.headers["x-agent-badge"]).toBe("badge-1");
-    expect(payer).toHaveBeenCalledWith({ productId: "esim-eu-5gb", asset: "USDR", maxAmountAtomic: "5000000" });
+    expect(payer).toHaveBeenCalledWith({ productId: "esim-eu-5gb", asset: "USDR", maxAmountAtomic: "5000000", payTo: PAY_TO, exactAmountAtomic: "5000000" });
     expect(verify).toHaveBeenCalledWith(TX);
     expect(r).toMatchObject({ ok: true, mode: "REAL", txHash: TX, explorerUrl: `https://ccdexplorer.io/testnet/transaction/${TX}`, verifiedOnChain: true, providerReceipt: "TESTNET-ESIM-ABCD" });
   });
@@ -178,9 +178,31 @@ describe("X402StoreSettlement", () => {
   it("does not claim verification when the tx is not finalized yet", async () => {
     const { s } = mk(fake402([good]), vi.fn(async () => ({ status: 200, body: {}, txHash: TX })), vi.fn(async () => ({ finalized: false, success: false, detail: "not in a block yet" })));
     const r = await s.pay(ch(), NOW);
-    expect(r).toMatchObject({ ok: true, verifiedOnChain: false, txHash: TX });
+    expect(r).toMatchObject({ ok: false, verifiedOnChain: false, txHash: TX });
     expect(r.error).toMatch(/^NOT_YET_VERIFIED/);
   });
+
+  const transferTo = (to: string, amount: string, sender = "agent-acc") =>
+    vi.fn(async () => ({ finalized: true, success: true, summaryType: "transfer", detail: { sender, transfer: { amount, to } } }));
+  const paidFrom = (from: string) => vi.fn(async () => ({ status: 200, body: {}, txHash: TX, from }));
+
+  it("accepts a finalized CCD transfer from the agent to payTo for the exact amount", async () => {
+    const { s } = mk(fake402([good]), paidFrom("agent-acc"), transferTo(PAY_TO, "5000000"));
+    expect(await s.pay(ch(), NOW)).toMatchObject({ ok: true, verifiedOnChain: true });
+  });
+
+  for (const [name, verify, from] of [
+    ["another recipient", transferTo("someone-else", "5000000"), "agent-acc"],
+    ["another amount", transferTo(PAY_TO, "4000000"), "agent-acc"],
+    ["another sender", transferTo(PAY_TO, "5000000", "stranger"), "agent-acc"],
+  ] as const) {
+    it(`refuses a tx hash for ${name} (the store could name any finalized transfer)`, async () => {
+      const { s } = mk(fake402([good]), paidFrom(from), verify);
+      const r = await s.pay(ch(), NOW);
+      expect(r).toMatchObject({ ok: false, verifiedOnChain: false });
+      expect(r.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN/);
+    });
+  }
 
   it("returns STORE_REFUSED when a gate answers 403", async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ error: "forbidden", reason: "badge_invalid" }), { status: 403 })) as unknown as typeof fetch;
@@ -231,5 +253,24 @@ describe("makeSettlementFromEnv", () => {
     const r = makeSettlementFromEnv({ SETTLEMENT_MODE: "real", STORE_URL: "https://s", AGENT_BADGE: "b", AGENT_WALLET: "/nonexistent.export" });
     expect(r.adapter).toBeInstanceOf(X402StoreSettlement);
     expect(r.why).toMatch(/^REAL/);
+  });
+});
+
+describe("ledger state across runs", () => {
+  it("counts successful REAL payments in the window and lists used keys", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "ledger-")), "ledger.json");
+    const real = (amount: number) => ({ pay: async (c: PaymentChallenge) => ({ ok: true, mode: "REAL", purchaseId: c.purchaseId, amount: { amount, asset: "CCD", decimals: 6 }, payTo: c.payTo, txHash: TX, explorerUrl: null, verifiedOnChain: true }) , mode: "REAL" as const }) as unknown as SettlementAdapter;
+    const ccd = (a: number) => ({ price: { amount: a, asset: "CCD", decimals: 6 } });
+    await new IdempotentSettlement(real(8_000_000), path).pay(ch(ccd(8_000_000), "p-1", "k-1"), NOW);
+    await new IdempotentSettlement(real(8_000_000), path).pay(ch(ccd(8_000_000), "p-2", "k-2"), NOW);
+    expect(ledgerSpent(path, { mode: "REAL", asset: "CCD", since: new Date(NOW.getTime() - 3600_000) })).toBe(16_000_000);
+    expect(ledgerSpent(path, { mode: "REAL", asset: "CCD", since: new Date(NOW.getTime() + 1) })).toBe(0);
+    expect(ledgerSpent(path, { mode: "SIMULATED", asset: "CCD", since: new Date(0) })).toBe(0);
+    expect([...ledgerKeys(path)].sort()).toEqual(["k-1", "k-2"]);
+  });
+
+  it("an empty or missing ledger means nothing spent", () => {
+    expect(ledgerSpent("/nonexistent/ledger.json", { mode: "REAL", asset: "CCD", since: new Date(0) })).toBe(0);
+    expect(ledgerKeys("/nonexistent/ledger.json").size).toBe(0);
   });
 });

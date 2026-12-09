@@ -137,3 +137,11 @@ export function makeAnchorFromEnv(env: Env = process.env): { anchor: AuditAnchor
     why: `REAL: RegisterData on Concordium testnet via ${node}, signer ${signer.address.address} from ${src.label}`
   };
 }
+
+/** Reads an anchor transaction back by hash and checks it registered exactly "TC1:<chainHead>". */
+export async function readAnchor(client: Pick<AnchorClient, "getBlockItemStatus">, txHash: string, chainHead: string) {
+  if (!/^[0-9a-fA-F]{64}$/.test(txHash)) return { verified: false, reason: "not a 32-byte hex transaction hash" };
+  const status = await client.getBlockItemStatus(TransactionHash.fromHexString(txHash.toLowerCase()));
+  const r = checkAnchorReadBack(status, anchorBytes(chainHead));
+  return { verified: r.verified, reason: r.reason };
+}

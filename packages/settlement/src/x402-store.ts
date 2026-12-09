@@ -1,13 +1,13 @@
 import { CONCORDIUM_TESTNET_CAIP2, ccdExplorerTx } from "@trusted-checkout/shared";
 import { failure, moneyOf, type PaymentChallenge, type PaymentOutcome, type SettlementAdapter } from "./challenge.js";
-import { DEFAULT_NODE, grpcClient, waitForVerification, type TxVerification } from "./chain.js";
+import { DEFAULT_NODE, grpcClient, paymentMismatch, waitForVerification, type TxVerification } from "./chain.js";
 
 /** One accepted payment option from the store's 402 PAYMENT-REQUIRED. */
 export interface StoreRequirement { scheme?: string; network: string; asset: string; amount: string; payTo: string }
 
 /** Pays one order: 402 -> sign -> retry, done by the x402 client. Injected in tests. */
-export type StorePayer = (args: { productId: string; asset: string; maxAmountAtomic: string }) =>
-  Promise<{ status: number; body: any; txHash: string | null }>;
+export type StorePayer = (args: { productId: string; asset: string; maxAmountAtomic: string; payTo: string; exactAmountAtomic: string }) =>
+  Promise<{ status: number; body: any; txHash: string | null; from?: string | null }>;
 
 export interface X402StoreOptions {
   storeUrl: string;
@@ -97,7 +97,7 @@ export class X402StoreSettlement implements SettlementAdapter {
 
     let paid: Awaited<ReturnType<StorePayer>>;
     try {
-      paid = await (this.o.payer ?? this.defaultPayer())({ productId: ch.productId, asset: ch.asset, maxAmountAtomic: String(ch.amount) });
+      paid = await (this.o.payer ?? this.defaultPayer())({ productId: ch.productId, asset: ch.asset, maxAmountAtomic: String(ch.amount), payTo: ch.payTo, exactAmountAtomic: String(ch.amount) });
     } catch (e) {
       return failure(ch, this.mode, `PAYMENT_ERROR: ${(e as Error).message}`);
     }
@@ -114,10 +114,17 @@ export class X402StoreSettlement implements SettlementAdapter {
       v = { finalized: false, success: false, detail: `read-back error: ${(e as Error).message}` };
     }
     const failedOnChain = v.finalized && !v.success;
-    const ok = paid.status >= 200 && paid.status < 300 && !failedOnChain;
+    // A finalized, successful tx must also be this payment: agent -> payTo, exact amount.
+    const chainMismatch = v.finalized && v.success ? paymentMismatch(v, { payTo: ch.payTo, amount: ch.amount, from: paid.from ?? null }) : null;
+    const verified = v.finalized && v.success && !chainMismatch;
+    // Success means the store answered 2xx AND the payment is read back from the chain. A tx that is
+    // not finalized yet is reported as not ok (NOT_YET_VERIFIED, tx hash kept) rather than as paid.
+    const ok = paid.status >= 200 && paid.status < 300 && verified;
     const error = failedOnChain
       ? `TX_FAILED_ON_CHAIN: ${JSON.stringify(v.detail)}`
-      : !ok ? `STORE_HTTP_${paid.status}` : !v.finalized ? `NOT_YET_VERIFIED: ${String(v.detail ?? "")}` : undefined;
+      : chainMismatch ? `PAYMENT_MISMATCH_ON_CHAIN: ${chainMismatch}`
+      : !v.finalized ? `NOT_YET_VERIFIED: ${String(v.detail ?? "")}`
+      : !ok ? `STORE_HTTP_${paid.status}` : undefined;
     return {
       ok,
       mode: this.mode,
@@ -126,7 +133,7 @@ export class X402StoreSettlement implements SettlementAdapter {
       payTo: ch.payTo,
       txHash,
       explorerUrl: ccdExplorerTx(txHash),
-      verifiedOnChain: v.finalized && v.success,
+      verifiedOnChain: verified,
       providerReceipt: receipt,
       ...(error ? { error } : {})
     };
@@ -134,7 +141,7 @@ export class X402StoreSettlement implements SettlementAdapter {
 
   /** The agent's existing x402 client (apps/agent checkout-client): testnet only, asset allow-list, per-payment cap. */
   private defaultPayer(): StorePayer {
-    return async ({ productId, asset, maxAmountAtomic }) => {
+    return async ({ productId, asset, maxAmountAtomic, payTo, exactAmountAtomic }) => {
       const { createCheckoutClient } = await import("@trusted-checkout/agent/src/checkout-client.js");
       const client = createCheckoutClient({
         storeUrl: this.base,
@@ -144,11 +151,14 @@ export class X402StoreSettlement implements SettlementAdapter {
         privateKey: this.o.privateKey,
         grpcUrl: this.o.grpcUrl ?? DEFAULT_NODE,
         asset,
-        maxAmountAtomic
+        maxAmountAtomic,
+        // Pinned on the 402 that is actually signed, so the store cannot switch payee or price after the pre-flight check.
+        payTo,
+        exactAmountAtomic
       });
       const r: any = await client.buy(productId);
       const { status, txHash, explorer: _e, ...body } = r ?? {};
-      return { status: Number(status), body, txHash: txHash ?? null };
+      return { status: Number(status), body, txHash: txHash ?? null, from: client.address };
     };
   }
 

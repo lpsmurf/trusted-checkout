@@ -11,7 +11,7 @@ import { loadConfig, hashCanonical } from "@trusted-checkout/shared";
 import { validateMandate } from "@trusted-checkout/mandates";
 import { createDemoSellers, LocalRegistryVerifier, CompositeVerifier, demoRegistryEntries, SELLER_IDS } from "@trusted-checkout/trust-router";
 import { HostedBadgeChecker, HostedRegistryVerifier } from "@trusted-checkout/registry";
-import { makeSettlementFromEnv, makeAnchorFromEnv } from "@trusted-checkout/settlement";
+import { makeSettlementFromEnv, makeAnchorFromEnv, ledgerSpent, ledgerKeys } from "@trusted-checkout/settlement";
 import { AuditChain, writeJsonl } from "@trusted-checkout/audit-passport";
 import { runCheckout, summarySteps } from "./checkout.js";
 
@@ -70,12 +70,34 @@ mkdirSync(outDir, { recursive: true });
 const audit = new AuditChain({ clock, filePath: join(outDir, "events.jsonl") });
 const purchaseId = `pur-${scenario}-${start.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`;
 
+// Budget and replay state persist across runs. REAL payments recorded in the ledger during the
+// mandate's window count against its total budget; SIMULATED runs start from 0 so the offline demo
+// is repeatable. SPENT_BEFORE overrides, and the over-budget scenario fixes it at 45 CCD.
+const ledgerPath = join(ROOT, "data/settlement-ledger.json");
+const windowStart = new Date(start.getTime() - 24 * 3600_000);
+const spentFromLedger = settlement.mode === "REAL"
+  ? ledgerSpent(ledgerPath, { mode: "REAL", asset: mv.mandate.asset, since: windowStart })
+  : 0;
+const spentBefore = scenario === "over-budget" ? 45_000_000 : env.SPENT_BEFORE !== undefined ? Number(env.SPENT_BEFORE) : spentFromLedger;
+
+// When paying the live store, read its identity grant for the badge so the principal label rests on a live check.
+let principalCheck: import("./checkout.js").PrincipalCheck | null = null;
+if (settlement.mode === "REAL" && env.STORE_URL) {
+  const src = `${env.STORE_URL.replace(/\/$/, "")}/grants/${encodeURIComponent(buyerBadge)}`;
+  try {
+    const g: any = await (await fetch(src)).json();
+    principalCheck = { valid: g?.valid === true, expiresAt: g?.expiresAt ?? null, statement: g?.statement ?? null, agentWallet: g?.agentWallet ?? null, source: src };
+  } catch (e) {
+    principalCheck = { valid: false, source: `${src} (unreachable: ${(e as Error).message})` };
+  }
+}
+
 const { run, secret, log } = await runCheckout({
   scenario, purchaseId, mandate: mv.mandate, buyer: { agentId: mv.mandate.buyerAgentId, badge: buyerBadge, card: buyerCard, verifier: buyerVerifier },
   sellers: pick, sellerVerifier, settlement, settlementWhy, anchor: doAnchor ? anchor : null, anchorWhy: doAnchor ? anchorWhy : "not anchored in this run (npm run audit:anchor, ANCHOR_MODE=real)",
-  spentBefore: scenario === "over-budget" ? 45_000_000 : Number(env.SPENT_BEFORE ?? 0),
-  humanApproved: env.HUMAN_APPROVE === "yes", audit, clock, ledgerPath: join(ROOT, "data/settlement-ledger.json"),
-  want: "Europe eSIM 5 GB", category: "esim"
+  spentBefore, seenKeys: ledgerKeys(ledgerPath),
+  humanApproved: env.HUMAN_APPROVE === "yes", audit, clock, ledgerPath,
+  want: "Europe eSIM 5 GB", category: "esim", principalCheck
 });
 
 writeJsonl(join(outDir, "events.jsonl"), audit.events());
@@ -91,7 +113,11 @@ console.log(`\n${c.b}Trusted Checkout · scenario ${scenario}${c.x}  ${c.d}${pur
 for (const l of log) console.log(l.startsWith("  ✗") ? c.r + l + c.x : l.startsWith("  ✓") ? c.g + l + c.x : l);
 console.log("\n" + summarySteps(run).map((s) => (s.status === "done" ? `${c.g}✓ ${s.name}` : s.status === "failed" ? `${c.r}✗ ${s.name}` : `${c.d}– ${s.name}`) + c.x).join("  "));
 console.log(`\nIntegrations:`);
-for (const it of run.integrations) console.log(`  ${it.mode === "REAL" ? c.g : c.y}${it.mode.padEnd(9)}${c.x} ${it.name}: ${it.evidence}${it.link ? " " + it.link : ""}`);
+for (const it of run.integrations) {
+  const unconfirmed = it.mode === "REAL" && it.verified === false;
+  const label = unconfirmed ? "REAL (unconfirmed)" : it.mode;
+  console.log(`  ${it.mode === "REAL" && !unconfirmed ? c.g : c.y}${label.padEnd(9)}${c.x} ${it.name}: ${it.evidence}${it.link ? " " + it.link : ""}`);
+}
 console.log(`\nFinal state: ${run.purchase.state}. Files: data/runs/${scenario}/ (also data/runs/latest/). Dashboard: npm run dashboard`);
 if (existsSync(join(outDir, "delivery-secret.local.txt"))) console.log(`${c.d}Delivery code kept locally in data/runs/${scenario}/delivery-secret.local.txt (gitignored, never in the audit log).${c.x}`);
 process.exit(0);
