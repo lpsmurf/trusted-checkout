@@ -1,78 +1,159 @@
 # Trusted Checkout
 
-**AI shopping agents buy digital goods only after proving a verified, eligible human stands behind them.**
+**Trusted Checkout is the trust and authorization layer for autonomous commerce. A verified principal issues a bounded spending mandate; the agent discovers registered sellers, verifies their Concordium credentials, routes around untrusted or misbehaving providers, pays through x402, and produces an auditable Accountability Passport.**
+
+*Verified. Blocked. Rerouted. Paid. Proven.*
 
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
-> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (43 tests), deployed at https://trusted-checkout-store.vercel.app, and run end to end on Concordium testnet (links below). Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
+## The problem
+
+An Agent Registry proves that an agent exists. Existence is not authority. Before a merchant (or the agent itself) lets money move, someone has to answer: who does this agent represent, what may it buy, how much, is the seller verified, did the seller change its quote, was payment settled, was the product delivered, and can all of that be checked later by someone else?
 
 ## What it does
 
-An agent wants to buy a gift card, a mobile top-up or an eSIM. Before the store even shows it a price:
+One checkout flow answers all of those questions:
 
-1. **Who is the agent?** It must carry a *Verified by Concordium* badge that resolves to an Active agent in the Concordium **Agent Registry** (CIS-8004), with an ERC-8004-format Agent Card whose hash matches the one pinned on chain.
-2. **Is its owner allowed to buy?** The owner has proven once, with a **Concordium ID zero-knowledge proof**, that they are 18+ and not a national of a sanctioned country. The store keeps only a proof hash and an expiry, never the attributes.
-3. **Pay without gas.** The store answers HTTP 402; the agent pays in a Protocol-Level Token over **x402 on Concordium**, and the transaction fee is **sponsored**.
-4. **Leave a record.** Every attempt, allowed or refused, lands in a per-agent **spend log** (EU AI Act Art. 12 style record keeping), and each allowed row carries the on-chain transaction hash with a CCDExplorer link.
+1. **Principal and mandate.** The owner proves with a **Concordium ID zero-knowledge proof** that they are 18+ and not a national of a sanctioned country (no attributes stored). The owner's mandate bounds the agent: max per purchase, total budget, allowed categories, verified sellers only, no quote increases, human approval above a threshold, expiry, revocation.
+2. **Buyer agent identity.** The shopping agent is registered in the **Concordium Agent Registry** (CIS-8004) with a *Verified by Concordium* badge; its Agent Card hash is pinned on chain.
+3. **Trust router.** The agent asks every seller for a quote, verifies each seller through a registry verifier (never by name), runs every quote through the **policy firewall**, re-confirms the quote right before paying, and actively refuses or reroutes. In the demo: **CheapSIM** is cheapest but unverified → refused. **DriftMobile** is verified but raises 7 → 11 CCD at confirmation → rejected, rerouted. **Atlas eSIM** is verified and stable → selected.
+4. **Pay.** A payment challenge binds recipient, amount, asset, purchase id and quote expiry, with idempotency. Atlas eSIM *is our live store*: it answers HTTP 402 and is paid over **x402 on Concordium** with the fee **sponsored** by the store (the agent pays no gas).
+5. **Deliver.** A conditional settlement workflow (state machine `requested → approved → payment_pending → paid → delivered → completed`, with blocked / payment_failed / delivery_failed / refund_pending / refunded). It is not escrow: funds are not held by code.
+6. **Prove.** Every policy decision and state transition is a **hash-chained audit event** (canonical JSON, SHA-256). The purchase produces an **Accountability Passport** (JSON, no PII), and the chain head can be **anchored on testnet** with a `RegisterData` transaction (`TC1:<head>`), read back from the chain before it is reported.
+7. **Reputation.** A pure, deterministic score per seller computed only from audited outcomes (deliveries, refusals, quote drift, refunds, disputes). No reviews, no LLM.
 
-## Concordium components used
+## Real vs simulated
 
-| Component | Where |
-|---|---|
-| Concordium ID / ZK proofs (Verify & Access pattern) | `packages/identity`, `apps/store-api/public/index.html`, `POST /grants` |
-| Agent Registry (CIS-8004) + Verified by Concordium badge | `packages/registry`, `scripts/register-agent.ts`, badge gate |
-| Agent Registry MCP server | `apps/agent` (Mastra MCP client) |
-| x402 payments (`@x402/concordium`) | `packages/payments`, `POST /orders/:productId`, agent `buy_product` tool |
-| Protocol-Level Tokens + sponsored transactions | payment asset; facilitator/sponsor pays the CCD fee |
+| Integration | Status | Evidence |
+|---|---|---|
+| Agent Registry: buyer agent registered (CIS-8004 `12802.0`), badge `JyP9Twictrjsu9cE8DdaH` | **REAL** | [register tx](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), [card hash pin tx](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) |
+| Live badge check of the buyer during a run (`REGISTRY_MODE=real`) | **REAL** when run with network; offline runs label it SIMULATED | hosted Agent Registry `check-badge` |
+| Concordium ID ZK proof (18+, nationality not in sanctions set) enforced by the store | **REAL** (store gate) | proof verified against testnet; store keeps hash + expiry only |
+| x402 payment to Atlas eSIM (live store), fee sponsored | **REAL** with `SETTLEMENT_MODE=real` | [v1 payment tx](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD, agent paid 0 fee) |
+| Audit-chain anchor (`RegisterData`) | **REAL** with `ANCHOR_MODE=real` | read back from chain before reporting |
+| Seller verification for CheapSIM / DriftMobile / Atlas seller cards | **SIMULATED** | local registry fixture `data/local-registry.json`; registering seller agents is P1 (`npm run register:dry-run`) |
+| eSIM delivery | **SIMULATED** offline; with real payment the store's receipt is used (a testnet mock code, stored as a hash only) | |
+| Payment asset | CCD on testnet (the same x402 code supports PLTs such as USDR/EURR) | |
+
+Offline runs label every integration SIMULATED in the terminal, the run file and the dashboard. Nothing is reported as on-chain unless it was read back from the chain.
 
 ## Architecture
 
 ```
-Owner wallet --ZK proof--> Buyer page --grant--> Store API <--POST /orders-- Shopping agent (Mastra)
-                                                   |   \--badge check--> Agent Registry (CIS-8004, testnet)
-                                                   |
-                                             x402 payment
-                                                   v
-                                          x402 facilitator --settles (sponsored PLT transfer)--> Concordium testnet
+ Principal (owner) ── Concordium ID ZK proof ──► Store gate (grant: proof hash + expiry)
+        │
+        └─ Mandate (limits, categories, expiry, revocation)
+                │
+ Buyer agent ───┤ badge ─► Agent Registry (CIS-8004, testnet)
+                ▼
+          Trust router ── verify ─► SellerVerifier (hosted registry REAL | local fixture SIMULATED)
+            │  quote / confirm        Atlas eSIM · CheapSIM · DriftMobile
+            ▼
+          Policy firewall (tc-policy/1.0.0, stable codes) ──► audit event per decision
+            ▼
+          Conditional settlement workflow (state machine)
+            ├─ x402 challenge (payTo, amount, asset, purchaseId, quote expiry, idempotency)
+            │     └─► Atlas = live store: HTTP 402 → signed transfer → sponsored settle on testnet
+            ├─ delivery (store receipt | simulated) → evidence hash
+            ▼
+          Hash-chained audit log ──► Accountability Passport ──► RegisterData anchor (TC1:<head>)
+                                                    └─► reputation (pure function) · dashboard
 ```
 
-Details: [`specs/001-trusted-checkout/plan.md`](specs/001-trusted-checkout/plan.md) and [`docs/architecture.md`](docs/architecture.md).
+Trust boundaries and what is enforced on chain, off chain, simulated, or roadmap: [`docs/architecture.md`](docs/architecture.md).
 
 ## Repo layout
 
 ```
-apps/store-api     Express: catalogue, gates, x402 paywall, spend log, buyer page (public/)
-apps/agent         Mastra shopping agent + Agent Registry MCP
-scripts/           register-agent, demo (testnet), mock-demo (offline)
-packages/*         identity, registry, payments, spend-log, shared
-specs/             GitHub Spec Kit: constitution, spec, plan, tasks
+packages/mandates        mandate schema, validation, hash, expiry, revocation
+packages/policy-engine   policy firewall: stable codes + reasons, audited decisions
+packages/trust-router    discovery, verification, quote drift, refuse/reroute, demo sellers, local verifier
+packages/settlement      bound x402 challenge, idempotency, live-store x402 adapter, simulated adapter, RegisterData anchor
+packages/fulfillment     purchase state machine, delivery adapters (store receipt / simulated)
+packages/audit-passport  hash-chained audit log, tamper detection, Accountability Passport
+packages/reputation      deterministic seller reputation from audited outcomes
+packages/registry        Agent Registry: badge check, seller verifier, Agent Card build/validate/hash, MCP client
+packages/identity        Concordium ID proof request + verification
+packages/payments        x402 Concordium paywall + facilitator (sponsored)
+packages/spend-log       store database: challenges, grants, orders, spend log
+apps/store-api           the live store (Atlas eSIM): gates, x402 paywall, buyer proof page
+apps/agent               Mastra shopping agent + Agent Registry MCP tools
+apps/demo                checkout orchestrator + scenarios
+apps/dashboard           judge dashboard (static page + tiny server)
+data/                    mandate, buyer/seller Agent Cards, local registry fixture, demo runs
+specs/                   GitHub Spec Kit: 001 (v1 store), 002 (mandated checkout)
 ```
 
 ## Run it
 
-**Offline, in 30 seconds** (registry, proof and payment simulated; same gates and spend log):
+Node 22, pnpm 9 (`corepack enable`). The workspace uses pnpm; every script below also runs as `npm run <name>`.
 
 ```bash
 pnpm install
-pnpm mock-demo          # walks through refusals, proof, 402 → payment → code, cap, spend log
-pnpm mock-store         # same store on :3001, open http://localhost:3001/?badge=demo-agent
-pnpm test               # 22 tests
+npm run build              # typecheck the whole workspace
+npm run lint               # tsc + guard against float money and key logging
+npm test                   # all packages (348 tests)
+npm run demo               # full scenario: Verified. Blocked. Rerouted. Paid. Proven.
+npm run demo:happy         # Atlas only, paid
+npm run demo:unverified    # CheapSIM only, refused, nothing paid
+npm run demo:quote-drift   # DriftMobile drifts 7 → 11, rerouted to Atlas
+npm run demo:over-budget   # 45 of 50 CCD already spent, everything refused
+npm run audit:verify       # verify data/runs/latest chain + passport
+npm run audit:tamper-test  # edit an old event in a copy: detected
+npm run audit:anchor       # anchor the latest chain head (SIMULATED unless ANCHOR_MODE=real)
+npm run card:verify        # validate Agent Cards, print canonical and hosted-bytes hashes
+npm run register:dry-run   # CIS-8004 registration payload for a seller card, nothing sent
+npm run dashboard          # http://localhost:4000 shows the latest run
+npm run submission:verify  # docs, runs, no secrets, explorer links (add -- --online to read txs back)
 ```
 
-**On Concordium testnet:** follow [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (accounts, deploy, register the agent, prove, buy).
+### Real testnet mode
+
+On a machine holding the testnet key exports (never commit them):
+
+```bash
+REGISTRY_MODE=real \
+SETTLEMENT_MODE=real STORE_URL=https://trusted-checkout-store.vercel.app AGENT_BADGE=JyP9Twictrjsu9cE8DdaH AGENT_WALLET=./agent.export \
+ANCHOR_MODE=real ANCHOR_WALLET=./owner.export \
+npm run demo
+npm run audit:verify && npm run submission:verify -- --online
+```
+
+The store only sells to the badge if its on-chain owner has a fresh eligibility grant (24 h): prove at `https://trusted-checkout-store.vercel.app/?badge=JyP9Twictrjsu9cE8DdaH` first. v1 setup (accounts, deploy, registration): [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
+### Environment variables
+
+See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`, `ANCHOR_MODE` (`real` to use testnet), `STORE_URL`, `AGENT_BADGE`, `AGENT_WALLET` (or `AGENT_ACCOUNT` + `AGENT_PRIVATE_KEY`), `ANCHOR_WALLET` (or `ANCHOR_ACCOUNT` + `ANCHOR_PRIVATE_KEY`, falls back to `OWNER_WALLET`), `CONCORDIUM_NODE_URL`, `HUMAN_APPROVE=yes` (approve purchases above the threshold).
+
+## Test results
+
+`pnpm -r test` on a fresh clone, 9 Dec 2026: **348 passed, 0 failed** (audit-passport 38, fulfillment 132, mandates 29, policy-engine 15, trust-router 12, settlement 50, reputation 8, registry 21, identity 7, spend-log 5, store-api 17, agent 6, demo 8). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
+
+## Limitations
+
+- Seller agents other than Atlas are local fixtures; their verification is SIMULATED until they are registered on the testnet Agent Registry.
+- Settlement is a conditional workflow, not escrow; refunds after a delivery failure are manual.
+- The eSIM codes are testnet mock codes, not redeemable.
+- Payment uses CCD on testnet; a PLT stablecoin is the production asset.
+
+## Mainnet plan
+
+Key custody, sponsored-transaction abuse controls, audits, privacy and retention, provider onboarding, revocation, monitoring, customers, milestones and business model: [`docs/mainnet-plan.md`](docs/mainnet-plan.md).
 
 ## Submission links
 
 - Demo video: _TBD_
-- Live store (testnet): https://trusted-checkout-store.vercel.app
+- Live store (Atlas eSIM, testnet): https://trusted-checkout-store.vercel.app
+- Dashboard (latest real run): https://trusted-checkout-store.vercel.app/dashboard/
 - CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), Agent Card hash pin: [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94)
-- CCDExplorer, sponsored payment (8 CCD, agent paid 0 fee): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75)
-- Path to production: [`docs/path-to-production.md`](docs/path-to-production.md)
+- CCDExplorer, sponsored x402 payment (v1): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75)
+- CCDExplorer, v2 payment to Atlas: _filled by the real run_
+- CCDExplorer, audit anchor: _filled by the real run_
 
 ## Spec-driven development
 
-This repo uses [GitHub Spec Kit](https://github.github.io/spec-kit/). The project constitution is in [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
+Built with [GitHub Spec Kit](https://github.github.io/spec-kit/): constitution [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (v1.1.0), specs [`001-trusted-checkout`](specs/001-trusted-checkout) and [`002-mandated-checkout`](specs/002-mandated-checkout).
 
-## License
+## License and attribution
 
-MIT
+MIT, HFSP Labs. Uses `@concordium/web-sdk`, `@x402/*` (x402 Concordium scheme), Mastra and the hosted Concordium Agent Registry API and MCP server.

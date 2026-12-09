@@ -28,7 +28,8 @@
     "audit:anchor": "tsx scripts/anchor-audit.ts",
     "verify-tx": "tsx scripts/verify-tx.ts",
     "dashboard": "tsx apps/dashboard/serve.ts",
-    "submission:verify": "tsx scripts/submission-verify.ts"
+    "submission:verify": "tsx scripts/submission-verify.ts",
+    "dashboard:publish": "tsx scripts/publish-dashboard.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
