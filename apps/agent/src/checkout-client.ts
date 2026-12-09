@@ -13,6 +13,10 @@ export interface CheckoutClientOptions {
   account?: string;
   privateKey?: string;
   grpcUrl?: string;
+  /** Payment asset the agent may pay with (the store's X402_ASSET). Default "CCD". */
+  asset?: string;
+  /** Hard per-payment cap in atomic units, enforced by the x402 client before signing. Default 50 CCD. */
+  maxAmountAtomic?: string;
 }
 
 /**
@@ -33,7 +37,18 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
   }
   const [host, port] = (o.grpcUrl ?? "grpc.testnet.concordium.com:20000").split(":");
   const scheme = new ExactConcordiumScheme({ accountAddress: AccountAddress.fromBase58(address), signer }, { grpcUrl: `${host}:${port}`, useTls: true } as any);
-  const payFetch = wrapFetchWithPaymentFromConfig(fetch, { schemes: [{ network: "ccd:*" as any, client: scheme }] });
+  // Only pay in the configured asset on Concordium testnet, and never more than the cap per payment.
+  const payFetch = wrapFetchWithPaymentFromConfig(fetch, {
+    schemes: [{ network: "ccd:*" as any, client: scheme }],
+    spendControls: {
+      maxAmountPerPayment: false,
+      allowedAssets: [{
+        network: TESTNET as any,
+        asset: o.asset ?? process.env.X402_ASSET ?? "CCD",
+        maxAmountPerPayment: o.maxAmountAtomic ?? process.env.AGENT_MAX_PAYMENT_ATOMIC ?? "50000000"
+      }]
+    }
+  } as any);
   const headers = { "x-agent-badge": o.badge, "content-type": "application/json" };
   const base = o.storeUrl.replace(/\/$/, "");
 

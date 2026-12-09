@@ -35,3 +35,12 @@ describe("spend log", () => {
     expect(log.map((e) => e.productId)).toEqual(["b", "a"]);
   });
 });
+
+describe("migration", () => {
+  it("is idempotent and keeps agent_wallet on grants", async () => {
+    await db.migrate();
+    const g = { id: "g1", badge: "b1", statement: "s", presentationHash: "h", challenge: "c", createdAt: 1, expiresAt: Date.now() + 1000, agentWallet: "W" };
+    await db.saveGrant(g);
+    expect((await db.latestGrant("b1"))?.agentWallet).toBe("W");
+  });
+});

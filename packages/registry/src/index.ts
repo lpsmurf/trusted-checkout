@@ -41,7 +41,9 @@ export class HostedBadgeChecker implements BadgeChecker {
     const body: any = await res.json().catch(() => ({}));
     const checks = body.checks ?? {};
     const registry = String(body.expected?.contracts?.cis8004 ?? "");
-    const registryOk = !registry || registry.endsWith(`:${this.trustedRegistry}`);
+    // The registry API has reported the contract as "<index>.<subindex>" and as "<index>,<subindex>"; accept both.
+    const canon = (c: string) => c.replace(/^.*:/, "").replace(",", ".");
+    const registryOk = !registry || canon(registry) === canon(this.trustedRegistry);
     const ref: AgentRef = {
       badge,
       network: body.network ?? this.network,

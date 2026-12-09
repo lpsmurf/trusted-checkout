@@ -81,8 +81,10 @@ export function createPaywall(
             payTo: cfg.payTo,
             price: (ctx: any) => {
               const path: string = ctx.adapter?.getPath?.() ?? ctx.path ?? "";
-              const productId = decodeURIComponent(path.split("/").pop() ?? "");
-              const amount = priceFor(productId) ?? "0";
+              const productId = decodeURIComponent(path.replace(/\/+$/, "").split("/").pop() ?? "");
+              const amount = priceFor(productId);
+              // Never fall back to a zero price: an unknown product must not be payable.
+              if (!amount || amount === "0") throw new Error(`no price for product ${JSON.stringify(productId)}`);
               return { amount, asset: cfg.asset };
             },
             maxTimeoutSeconds: 300

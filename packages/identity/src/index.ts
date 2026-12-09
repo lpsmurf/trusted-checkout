@@ -4,6 +4,7 @@ import {
   VerifiablePresentation,
   verifyPresentation,
   getPublicData,
+  CredentialRegistrationId,
   type CredentialStatements,
   type ConcordiumGRPCClient
 } from "@concordium/web-sdk";
@@ -45,6 +46,8 @@ export interface VerifyResult {
   ok: boolean;
   reason?: string;
   presentationHash: string;
+  /** Account addresses (base58) that own the account credentials the presentation is over. */
+  accounts?: string[];
 }
 
 export interface PresentationVerifier {
@@ -75,7 +78,14 @@ export class ConcordiumPresentationVerifier implements PresentationVerifier {
       if (!statementsSatisfy(proven, expected)) {
         return { ok: false, reason: "statement_mismatch", presentationHash: hash };
       }
-      return { ok: true, presentationHash: hash };
+      const accounts: string[] = [];
+      for (const s of request.credentialStatements) {
+        const m = /:cred:([0-9a-fA-F]+)$/.exec(String(s.id));
+        if (!m) return { ok: false, reason: "not_an_account_credential", presentationHash: hash };
+        const info = await this.grpc.getAccountInfo(CredentialRegistrationId.fromHexString(m[1]!));
+        accounts.push(info.accountAddress.address);
+      }
+      return { ok: true, presentationHash: hash, accounts };
     } catch (e) {
       return { ok: false, reason: `verification_failed: ${(e as Error).message}`, presentationHash: hash };
     }

@@ -19,6 +19,8 @@ export type ReasonCode =
   | "eligibility_expired"
   | "proof_invalid"
   | "challenge_unknown"
+  | "owner_mismatch"
+  | "payer_mismatch"
   | "spend_cap_exceeded"
   | "out_of_stock"
   | "unknown_product"
@@ -47,6 +49,8 @@ export interface EligibilityGrant {
   challenge: string;
   createdAt: number;
   expiresAt: number;
+  /** Account that pays for this agent; null means the badge owner account. */
+  agentWallet?: string | null;
 }
 
 export type Decision = "allowed" | "refused";

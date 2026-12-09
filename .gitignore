@@ -8,3 +8,6 @@ dist/
 wallet.export
 *.export
 .vercel/
+.vercel
+.env*
+!.env.example

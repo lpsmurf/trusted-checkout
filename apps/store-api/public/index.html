@@ -107,7 +107,7 @@
       out.innerHTML = `<span class="ok">Eligible. Grant ${body.id.slice(0, 8)} valid until ${new Date(body.expiresAt).toLocaleString()}. Statement: ${body.statement}</span>`;
       checkAgent();
     } catch (e) {
-      out.innerHTML = `<span class="bad">${e.message || e}</span>`;
+      out.replaceChildren(Object.assign(document.createElement("span"), { className: "bad", textContent: String(e.message || e) }));
     } finally {
       $("prove").disabled = false;
     }
@@ -116,12 +116,14 @@
   async function loadLog() {
     const b = badge(); if (!b) return;
     const rows = await fetch(`/agents/${encodeURIComponent(b)}/spend`).then((r) => r.json());
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const hex = (v) => /^[0-9a-f]{64}$/i.test(String(v ?? "")) ? v : "";
     $("log").querySelector("tbody").innerHTML = rows.map((e) => `<tr>
-      <td>${new Date(e.ts).toLocaleTimeString()}</td>
-      <td class="${e.decision === "allowed" ? "ok" : "bad"}">${e.decision}${e.reason ? " · " + e.reason : ""}</td>
-      <td>${e.productId ?? ""}</td>
-      <td>${e.amount ? (Number(e.amount) / 1e6).toFixed(2) + " " + (e.asset ?? "") : ""}</td>
-      <td class="mono">${e.txHash?.startsWith("mock") ? e.txHash.slice(0, 12) + "… (simulated)" : e.txHash ? `<a target="_blank" href="https://ccdexplorer.io/testnet/transaction/${e.txHash}">${e.txHash.slice(0, 12)}…</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No entries yet.</td></tr>`;
+      <td>${esc(new Date(e.ts).toLocaleTimeString())}</td>
+      <td class="${e.decision === "allowed" ? "ok" : "bad"}">${esc(e.decision)}${e.reason ? " · " + esc(e.reason) : ""}</td>
+      <td>${esc(e.productId)}</td>
+      <td>${e.amount ? esc((Number(e.amount) / 1e6).toFixed(2) + " " + (e.asset ?? "")) : ""}</td>
+      <td class="mono">${String(e.txHash ?? "").startsWith("mock") ? esc(e.txHash.slice(0, 12)) + "… (simulated)" : hex(e.txHash) ? `<a target="_blank" rel="noopener" href="https://ccdexplorer.io/testnet/transaction/${hex(e.txHash)}">${hex(e.txHash).slice(0, 12)}…</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="5">No entries yet.</td></tr>`;
   }
   $("refresh").addEventListener("click", loadLog);
   checkAgent();
