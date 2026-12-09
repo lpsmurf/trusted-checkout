@@ -10,8 +10,8 @@ Read-only checks run against the hosted **Concordium Agent Registry MCP server**
 | `is_active` (2051) | exists, Active |
 | `agents_by_owner` / `check_account_badges` (owner) | 1 agent, 1 valid badge, 0 invalid |
 | `agent_history` (2051) | `Mint`, `Registered`, `AgentWalletSet` in tx `04076fc3…`; `URIUpdated` (current card URI + hash) in tx `6dabed28…` |
-| `get_agent_wallet` (2051) | `3psD65…` (the owner account), see note |
+| `get_agent_wallet` (2051) | `4cPVgs…` (the agent account), bound in [90fb82ea68f0…](https://ccdexplorer.io/testnet/transaction/90fb82ea68f0f544104c02441609755d8546c514073e45c9a49d45d9e0b87659) |
 
 Payment check on CCDExplorer: v2 payment `c453a7c4…` was sent by account index 20771 (`4cPVgsgr…gQVSdnea`, the agent account declared in the Agent Card) and sponsored by index 20770 (`37rqyzsR…D6PydnHE`, the store), 8 CCD.
 
-**Note on the agent wallet.** The Agent Card declares the agent's paying account `4cPVgs…`, and that account made the payment. The registry's on-chain `agent_wallet` field was set at registration to the owner account `3psD65…`, not to `4cPVgs…`. The badge check does not cover this field, so it still passes. Binding the on-chain `agent_wallet` to `4cPVgs…` (`build_set_agent_wallet`, signed by the owner with the agent's signature) is a one-transaction follow-up.
+**Agent wallet.** The on-chain `agent_wallet` of #2051 was bound to the agent account `4cPVgs…` in [90fb82ea68f0…](https://ccdexplorer.io/testnet/transaction/90fb82ea68f0f544104c02441609755d8546c514073e45c9a49d45d9e0b87659).
