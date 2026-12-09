@@ -52,7 +52,7 @@ describe("route: demo scenario", () => {
     const { result, audit } = await run();
     expect(result.selected?.sellerAgentId).toBe("seller:atlas-esim");
     expect(result.selected?.finalQuote?.price.amount).toBe(8 * CCD);
-    expect(result.selected?.finalQuote?.payTo).toBe("4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm");
+    expect(result.selected?.finalQuote?.payTo).toBe("37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE");
     expect(byId(result, "seller:cheapsim")).toMatchObject({ rejected: true, decision: { code: "SELLER_NOT_VERIFIED" } });
     const drift = byId(result, "seller:driftmobile");
     expect(drift).toMatchObject({ rejected: true, decision: { code: "QUOTE_INCREASED" } });
@@ -126,6 +126,24 @@ describe("route: demo scenario", () => {
     expect(result.selected?.sellerAgentId).toBe("seller:atlas-esim");
     expect(result.selected?.decision).toMatchObject({ allowed: false, escalate: true, code: "HUMAN_APPROVAL_REQUIRED" });
     expect(result.selectionReason).toContain("needs human approval");
+  });
+});
+
+describe("payee binding", () => {
+  it("refuses a verified seller whose card declares no payTo", async () => {
+    const audit = new FakeAudit();
+    const sellers = createDemoSellers().filter((x) => x.agentId === "seller:atlas-esim").map((x) => {
+      const card = structuredClone(x.card) as any;
+      delete card["x-trusted-checkout"].payTo;
+      return { ...x, card };
+    });
+    const verifier = { mode: "SIMULATED" as const, async verify(x: any) { return { sellerAgentId: x.agentId, verified: true, mode: "SIMULATED" as const, source: "test", issues: [] }; } };
+    const result = await route({
+      mandate: demoMandate(NOW), request: request(), sellers, verifier, firewall: evaluate, spentSoFar: 0, now: NOW, seenKeys: new Set(), audit,
+    });
+    expect(result.selected).toBeNull();
+    expect(result.considered[0].decision.code).toBe("SELLER_NOT_VERIFIED");
+    expect(result.considered[0].decision.reason).toMatch(/declares no payTo/);
   });
 });
 

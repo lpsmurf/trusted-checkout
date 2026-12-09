@@ -29,7 +29,7 @@ const grep = execSync(`git grep -nIE '"signKey"\\s*:\\s*"[0-9a-f]{64}"|PRIVATE_K
 ok(!grep, "no private keys in tracked files");
 
 const text = ["README.md", "docs/SUBMISSION.md"].filter(existsSync).map((f) => readFileSync(f, "utf8")).join("\n");
-const links = [...new Set([...text.matchAll(/https:\/\/ccdexplorer\.io\/testnet\/transaction\/([0-9a-f]+)/g)].map((m) => m[1]))];
+const links = [...new Set([...text.matchAll(/https:\/\/ccdexplorer\.io\/testnet\/transaction\/([0-9a-zA-Z]+)/g)].map((m) => m[1]))];
 ok(links.length > 0, `${links.length} explorer link(s) found`);
 for (const h of links) ok(/^[0-9a-f]{64}$/.test(h), `well-formed tx hash ${h.slice(0, 12)}…`);
 
@@ -40,7 +40,7 @@ if (process.argv.includes("--online")) {
     try { const r = await verifyTransaction(client as any, h); ok(r.finalized && r.success, `on chain: ${h.slice(0, 12)}… finalized=${r.finalized} success=${r.success} ${r.summaryType ?? ""}`); }
     catch (e) { ok(false, `on chain: ${h.slice(0, 12)}… ${(e as Error).message}`); }
   }
-} else console.log("  (run with --online on a machine that can reach the testnet node to read each tx back)");
+} else console.log("  ⚠ tx links were NOT read back from the chain; run with --online before submitting");
 
 console.log(fails ? `\n${fails} check(s) failed` : "\nsubmission checks passed");
 process.exit(fails ? 1 : 0);

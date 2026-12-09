@@ -111,3 +111,35 @@ export async function waitForVerification(
   }
   return last;
 }
+
+/**
+ * Checks that a verified transaction is the payment we expect: from the agent (when known), to
+ * `payTo`, for exactly `amount` atomic units. A finalized, successful tx is not enough on its own:
+ * the hash comes from the store's PAYMENT-RESPONSE header and could name any transfer.
+ * Returns null when it matches, else the reason.
+ */
+export function paymentMismatch(v: TxVerification, want: { payTo: string; amount: string | number | bigint; from?: string | null }): string | null {
+  const d: any = v.detail ?? {};
+  const amount = BigInt(want.amount);
+  const addr = (x: any): string | null => (typeof x === "string" ? x : typeof x?.address === "string" ? x.address : null);
+  if (want.from && addr(d.sender) !== want.from) return `sender ${addr(d.sender) ?? "unknown"} is not the agent ${want.from}`;
+  if (v.summaryType === "transfer" || v.summaryType === "transferWithMemo") {
+    const to = addr(d.transfer?.to);
+    if (to !== want.payTo) return `recipient ${to ?? "unknown"} is not payTo ${want.payTo}`;
+    const got = d.transfer?.amount;
+    if (got == null || !/^\d+$/.test(String(got)) || BigInt(String(got)) !== amount) return `amount ${got ?? "unknown"} is not ${amount}`;
+    return null;
+  }
+  if (v.summaryType === "tokenUpdate") {
+    // PLT transfer: look for a transfer event to payTo carrying exactly the amount (token units).
+    const events: any[] = Array.isArray(d.events) ? d.events : [];
+    const hit = events.some((e) => {
+      const ev = e?.details ?? e;
+      const to = addr(ev?.to) ?? addr(ev?.to?.address);
+      const value = ev?.amount?.value ?? ev?.amount;
+      return to === want.payTo && value != null && /^\d+$/.test(String(value)) && BigInt(String(value)) === amount;
+    });
+    return hit ? null : `no token transfer of ${amount} to ${want.payTo} in the transaction`;
+  }
+  return `transaction type ${v.summaryType ?? "unknown"} is not a payment`;
+}

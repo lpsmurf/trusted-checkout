@@ -80,3 +80,27 @@ describe("validatePassport", () => {
     expect(validatePassport(bad).ok).toBe(false);
   });
 });
+
+describe("validatePassport consistency (shape is not truth)", () => {
+  const base = () => JSON.parse(JSON.stringify(build())) as any;
+  const anchorOf = (p: any, over: Record<string, unknown> = {}) => ({ mode: "REAL", chainHead: p.eventChainHead, txHash: "d".repeat(64), explorerUrl: null, verifiedOnChain: true, network: "ccd:testnet", ...over });
+
+  it("accepts a REAL anchor on this chain's head", () => {
+    const p = base(); p.anchor = anchorOf(p);
+    expect(validatePassport(p)).toEqual({ ok: true });
+  });
+  it("rejects an anchor for another head", () => {
+    const p = base(); p.anchor = anchorOf(p, { chainHead: "e".repeat(64) });
+    expect(validatePassport(p).ok).toBe(false);
+  });
+  it("rejects verifiedOnChain without a REAL tx", () => {
+    const p = base(); p.anchor = anchorOf(p, { mode: "SIMULATED" });
+    expect(validatePassport(p).ok).toBe(false);
+    const q = base(); q.payment = { ...q.payment, mode: "REAL", txHash: null, verifiedOnChain: true };
+    expect(validatePassport(q).ok).toBe(false);
+  });
+  it("rejects a SIMULATED payment that carries a tx hash", () => {
+    const p = base(); p.payment = { ...p.payment, mode: "SIMULATED", txHash: "f".repeat(64), verifiedOnChain: false };
+    expect(validatePassport(p).ok).toBe(false);
+  });
+});
