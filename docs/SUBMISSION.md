@@ -2,25 +2,27 @@
 
 **Project name:** Trusted Checkout
 
-**Tagline:** AI shopping agents buy digital goods only after proving a verified, eligible human stands behind them.
+**Tagline:** The trust and authorization layer for autonomous commerce. Verified. Blocked. Rerouted. Paid. Proven.
 
 **Description**
 
-Agents can now pay for things on their own, but a merchant selling age-restricted or sanctions-sensitive goods (gift cards, mobile top-ups, eSIMs) still can't tell who is behind an agent. Trusted Checkout is a store and a shopping agent that solve this on Concordium.
+An Agent Registry proves that an agent exists, but existence is not authority. Trusted Checkout lets people give AI agents bounded purchasing power and gives merchants proof of who is behind an agent.
 
-Before the store shows an agent any price, it checks two things. First, the agent must carry a *Verified by Concordium* badge that resolves to an active agent in the Concordium Agent Registry (CIS-8004), whose Agent Card hash matches the one pinned on chain. Second, the agent's owner must have proven once, with a Concordium ID zero-knowledge proof, that they are 18 or older and not a national of a sanctioned country. The store keeps only a hash of the proof and an expiry, never the attributes.
+A verified principal (Concordium ID zero-knowledge proof: 18+, nationality not in a sanctions set, nothing stored but a hash) issues a spending mandate: per-purchase cap, total budget, allowed categories, verified sellers only, no quote increases, human approval above a threshold, expiry and revocation. The buyer agent is registered in the Concordium Agent Registry (CIS-8004) with a Verified by Concordium badge.
 
-Then the agent pays over x402 on Concordium testnet. The store answers HTTP 402, the agent signs a transfer, and the store's facilitator sponsors the transaction fee, so the agent never holds gas. Every attempt, allowed or refused, is written to a per-agent spend log with the on-chain transaction hash, and daily spend caps are enforced. That gives the owner and the merchant an audit trail in the spirit of EU AI Act Article 12.
+The agent's trust router asks every seller for a quote, verifies each seller through a registry verifier, runs every quote through a policy firewall with stable reason codes, re-confirms the quote just before paying, and refuses or reroutes. In the demo, CheapSIM (cheapest, unverified) is blocked, DriftMobile (verified, but raises 7 to 11 CCD at confirmation) is rejected and rerouted, and Atlas eSIM is selected. Atlas is our live store: it answers HTTP 402 and is paid over x402 on Concordium testnet with the fee sponsored, so the agent never holds gas.
 
-The shopping agent is built with Mastra and uses the Agent Registry MCP server as tools.
+Every policy decision and state transition is a hash-chained audit event. Each purchase produces an Accountability Passport (JSON, no PII) and the chain head is anchored on testnet with a RegisterData transaction that is read back before it is reported. Seller reputation is a deterministic function of audited outcomes only. A judge dashboard shows the whole flow and labels every integration REAL or SIMULATED.
 
 **Concordium components used**
 
-- Concordium ID zero-knowledge proofs (age ≥ 18, nationality not in a sanctions set), verified server-side against testnet
-- Agent Registry (CIS-8004 on testnet, contract 12802.0) and the Verified by Concordium badge, checked through the hosted Agent Registry API
-- Agent Registry MCP server, used by the agent and by our registration script
-- x402 on Concordium (`@x402/concordium`), with sponsored transactions so users never pay gas
-- Concordium Node SDK (`@concordium/web-sdk`) and the Concordium Wallet for Web
+- Concordium ID zero-knowledge proofs (Verify and Access pattern), verified against testnet; only proof hashes stored
+- Agent Registry (CIS-8004 on testnet, contract 12802.0), Verified by Concordium badge, hosted check-badge API and MCP server
+- x402 on Concordium (`@x402/concordium`) with sponsored transactions
+- RegisterData transactions to anchor the audit-chain head
+- Concordium Node SDK (`@concordium/web-sdk`), Concordium Wallet for Web
+
+**What is real and what is simulated:** see the table in the README. Seller agents other than Atlas are local fixtures (SIMULATED verification); the buyer registration, the store's identity gate, the x402 payment and the anchor are real on testnet.
 
 **Links**
 

@@ -1,0 +1,212 @@
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import type { Quote } from "@trusted-checkout/shared";
+import {
+  IdempotentSettlement, ReplayError, SimulatedSettlement, X402StoreSettlement, compareChallenge, createChallenge,
+  decodeRequirements, makeSettlementFromEnv, type PaymentChallenge, type PaymentOutcome, type SettlementAdapter
+} from "../src/index.js";
+
+const NOW = new Date("2026-12-09T12:00:00.000Z");
+const PAY_TO = "4UC8o4m8AgTxt5VBFMdLwMCwwJQVJwjesNzW7RPXkACynrULmd";
+const TX = "a".repeat(64);
+
+const quote = (over: Partial<Quote> = {}): Quote => ({
+  quoteId: "q-1",
+  sellerAgentId: "seller-1",
+  productId: "esim-eu-5gb",
+  category: "esim",
+  description: "Europe eSIM 5 GB",
+  price: { amount: 5_000_000, asset: "USDR", decimals: 6 },
+  payTo: PAY_TO,
+  expiresAt: "2026-12-09T12:10:00.000Z",
+  ...over
+});
+const ch = (over: Partial<Quote> = {}, purchaseId = "p-1", key = "idem-1") => createChallenge(purchaseId, quote(over), key);
+
+class CountingAdapter implements SettlementAdapter {
+  readonly mode = "SIMULATED" as const;
+  calls = 0;
+  inner = new SimulatedSettlement();
+  async pay(c: PaymentChallenge, now: Date): Promise<PaymentOutcome> { this.calls++; return this.inner.pay(c, now); }
+}
+
+describe("createChallenge binding", () => {
+  const base = ch();
+  it("is deterministic", () => expect(ch().challengeHash).toBe(base.challengeHash));
+  const variants: [string, PaymentChallenge][] = [
+    ["payTo", ch({ payTo: PAY_TO.slice(0, -1) + "x" })],
+    ["amount", ch({ price: { amount: 5_000_001, asset: "USDR", decimals: 6 } })],
+    ["asset", ch({ price: { amount: 5_000_000, asset: "EURR", decimals: 6 } })],
+    ["decimals", ch({ price: { amount: 5_000_000, asset: "USDR", decimals: 2 } })],
+    ["quoteId", ch({ quoteId: "q-2" })],
+    ["productId", ch({ productId: "esim-eu-10gb" })],
+    ["quoteExpiresAt", ch({ expiresAt: "2026-12-09T12:10:01.000Z" })],
+    ["purchaseId", ch({}, "p-2")],
+    ["idempotencyKey", ch({}, "p-1", "idem-2")]
+  ];
+  for (const [field, v] of variants) it(`changes when ${field} changes`, () => expect(v.challengeHash).not.toBe(base.challengeHash));
+  it("rejects non-integer amounts", () => expect(() => ch({ price: { amount: 1.5, asset: "USDR", decimals: 6 } })).toThrow());
+});
+
+describe("IdempotentSettlement", () => {
+  it("replays the stored result and pays once", async () => {
+    const a = new CountingAdapter();
+    const s = new IdempotentSettlement(a);
+    const r1 = await s.pay(ch(), NOW);
+    const r2 = await s.pay(ch(), NOW);
+    expect(a.calls).toBe(1);
+    expect(r2).toEqual(r1);
+    expect(r1.ok).toBe(true);
+  });
+  it("shares one in-flight payment for concurrent calls", async () => {
+    const a = new CountingAdapter();
+    const s = new IdempotentSettlement(a);
+    const [r1, r2] = await Promise.all([s.pay(ch(), NOW), s.pay(ch(), NOW)]);
+    expect(a.calls).toBe(1);
+    expect(r2).toEqual(r1);
+  });
+  it("throws ReplayError for the same key with a different challenge", async () => {
+    const a = new CountingAdapter();
+    const s = new IdempotentSettlement(a);
+    await s.pay(ch(), NOW);
+    await expect(s.pay(ch({ price: { amount: 9_000_000, asset: "USDR", decimals: 6 } }), NOW)).rejects.toBeInstanceOf(ReplayError);
+    expect(a.calls).toBe(1);
+  });
+  it("refuses an expired quote without calling the adapter", async () => {
+    const a = new CountingAdapter();
+    const r = await new IdempotentSettlement(a).pay(ch(), new Date("2026-12-09T12:10:00.001Z"));
+    expect(r).toMatchObject({ ok: false, error: "QUOTE_EXPIRED", txHash: null, verifiedOnChain: false });
+    expect(a.calls).toBe(0);
+  });
+  it("still replays a settled result after the quote expires", async () => {
+    const a = new CountingAdapter();
+    const s = new IdempotentSettlement(a);
+    const r1 = await s.pay(ch(), NOW);
+    expect(await s.pay(ch(), new Date("2026-12-10T00:00:00Z"))).toEqual(r1);
+    expect(a.calls).toBe(1);
+  });
+  it("refuses a challenge edited after hashing", async () => {
+    const a = new CountingAdapter();
+    const r = await new IdempotentSettlement(a).pay({ ...ch(), amount: 1 }, NOW);
+    expect(r).toMatchObject({ ok: false, error: "CHALLENGE_TAMPERED" });
+    expect(a.calls).toBe(0);
+  });
+  it("does not store failures without a tx hash", async () => {
+    let n = 0;
+    const flaky: SettlementAdapter = { mode: "REAL", pay: async (c) => (n++ === 0
+      ? { ok: false, mode: "REAL", purchaseId: c.purchaseId, amount: { amount: c.amount, asset: c.asset, decimals: c.decimals }, payTo: c.payTo, txHash: null, explorerUrl: null, verifiedOnChain: false, error: "STORE_UNREACHABLE" }
+      : new SimulatedSettlement().pay(c, NOW)) };
+    const s = new IdempotentSettlement(flaky);
+    expect((await s.pay(ch(), NOW)).ok).toBe(false);
+    expect((await s.pay(ch(), NOW)).ok).toBe(true);
+    expect(n).toBe(2);
+  });
+  it("persists the ledger to a JSON file and reloads it", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "settle-")), "ledger.json");
+    const a = new CountingAdapter();
+    const r1 = await new IdempotentSettlement(a, path).pay(ch(), NOW);
+    expect(JSON.parse(readFileSync(path, "utf8"))["idem-1"].challengeHash).toBe(ch().challengeHash);
+    const b = new CountingAdapter();
+    const s2 = new IdempotentSettlement(b, path);
+    expect(await s2.pay(ch(), NOW)).toEqual(r1);
+    expect(b.calls).toBe(0);
+    await expect(s2.pay(ch({ quoteId: "q-9" }), NOW)).rejects.toBeInstanceOf(ReplayError);
+  });
+});
+
+describe("SimulatedSettlement", () => {
+  it("is deterministic and clearly simulated", async () => {
+    const c = ch();
+    const r1 = await new SimulatedSettlement().pay(c, NOW);
+    const r2 = await new SimulatedSettlement().pay(c, new Date("2030-01-01T00:00:00Z"));
+    expect(r1).toEqual(r2);
+    expect(r1).toMatchObject({ ok: true, mode: "SIMULATED", txHash: null, explorerUrl: null, verifiedOnChain: false, providerReceipt: null });
+    expect(r1.reference).toBe(`sim-pay-${c.challengeHash.slice(0, 16)}`);
+    expect(r1.amount).toEqual({ amount: 5_000_000, asset: "USDR", decimals: 6 });
+  });
+});
+
+const TESTNET = "ccd:4221332d34e1694168c2a0c0b3fd0f27";
+const required = (accepts: unknown[]) => Buffer.from(JSON.stringify({ x402Version: 2, resource: { url: "x" }, accepts })).toString("base64");
+const fake402 = (accepts: unknown[]) => vi.fn(async () => new Response(JSON.stringify({}), { status: 402, headers: { "PAYMENT-REQUIRED": required(accepts) } })) as unknown as typeof fetch;
+const good = { scheme: "exact", network: TESTNET, asset: "USDR", amount: "5000000", payTo: PAY_TO, maxTimeoutSeconds: 300 };
+
+describe("X402StoreSettlement", () => {
+  const mk = (fetchImpl: typeof fetch, payer = vi.fn(), verify = vi.fn()) =>
+    ({ s: new X402StoreSettlement({ storeUrl: "https://store.test/", badge: "badge-1", fetchImpl, payer, verify }), payer, verify });
+
+  for (const [what, accept] of [
+    ["payTo", { ...good, payTo: "3kBx2h5Y2veb4hZgAJWPrr8RyQESKm5TjzF3ti1QQ4VSYLwK1G" }],
+    ["amount", { ...good, amount: "6000000" }],
+    ["asset", { ...good, asset: "EURR" }],
+    ["network", { ...good, network: "ccd:9dd9ca4d19e9393877d2c44b70f89acb" }]
+  ] as const) {
+    it(`refuses CHALLENGE_MISMATCH on ${what} before signing`, async () => {
+      const { s, payer, verify } = mk(fake402([accept]));
+      const r = await s.pay(ch(), NOW);
+      expect(r).toMatchObject({ ok: false, mode: "REAL", error: "CHALLENGE_MISMATCH", txHash: null, verifiedOnChain: false });
+      expect(payer).not.toHaveBeenCalled();
+      expect(verify).not.toHaveBeenCalled();
+    });
+  }
+
+  it("sends the badge on the 402 probe and pays with a cap equal to the challenge", async () => {
+    const fetchImpl = fake402([good]);
+    const payer = vi.fn(async () => ({ status: 200, body: { fulfilmentCode: "TESTNET-ESIM-ABCD" }, txHash: TX }));
+    const verify = vi.fn(async () => ({ finalized: true, success: true, summaryType: "tokenUpdate" }));
+    const { s } = mk(fetchImpl, payer, verify);
+    const r = await s.pay(ch(), NOW);
+    const [url, init] = (fetchImpl as any).mock.calls[0];
+    expect(url).toBe("https://store.test/orders/esim-eu-5gb");
+    expect(init.method).toBe("POST");
+    expect(init.headers["x-agent-badge"]).toBe("badge-1");
+    expect(payer).toHaveBeenCalledWith({ productId: "esim-eu-5gb", asset: "USDR", maxAmountAtomic: "5000000" });
+    expect(verify).toHaveBeenCalledWith(TX);
+    expect(r).toMatchObject({ ok: true, mode: "REAL", txHash: TX, explorerUrl: `https://ccdexplorer.io/testnet/transaction/${TX}`, verifiedOnChain: true, providerReceipt: "TESTNET-ESIM-ABCD" });
+  });
+
+  it("reports a tx that failed on chain as not ok", async () => {
+    const { s } = mk(fake402([good]), vi.fn(async () => ({ status: 200, body: {}, txHash: TX })), vi.fn(async () => ({ finalized: true, success: false, detail: "rejected" })));
+    const r = await s.pay(ch(), NOW);
+    expect(r.ok).toBe(false);
+    expect(r.verifiedOnChain).toBe(false);
+    expect(r.error).toMatch(/^TX_FAILED_ON_CHAIN/);
+  });
+
+  it("does not claim verification when the tx is not finalized yet", async () => {
+    const { s } = mk(fake402([good]), vi.fn(async () => ({ status: 200, body: {}, txHash: TX })), vi.fn(async () => ({ finalized: false, success: false, detail: "not in a block yet" })));
+    const r = await s.pay(ch(), NOW);
+    expect(r).toMatchObject({ ok: true, verifiedOnChain: false, txHash: TX });
+    expect(r.error).toMatch(/^NOT_YET_VERIFIED/);
+  });
+
+  it("returns STORE_REFUSED when a gate answers 403", async () => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ error: "forbidden", reason: "badge_invalid" }), { status: 403 })) as unknown as typeof fetch;
+    const { s, payer } = mk(fetchImpl);
+    const r = await s.pay(ch(), NOW);
+    expect(r.error).toBe("STORE_REFUSED: HTTP 403 badge_invalid");
+    expect(payer).not.toHaveBeenCalled();
+  });
+
+  it("decodes v1 body accepts and compares strictly", () => {
+    const reqs = decodeRequirements(null, { accepts: [{ ...good, amount: undefined, maxAmountRequired: "5000000" }] });
+    expect(compareChallenge(ch(), reqs)).toBeNull();
+    expect(compareChallenge(ch(), [])).toMatch(/no USDR option/);
+  });
+});
+
+describe("makeSettlementFromEnv", () => {
+  it("falls back to SIMULATED with a reason", () => {
+    expect(makeSettlementFromEnv({}).adapter.mode).toBe("SIMULATED");
+    const r = makeSettlementFromEnv({ SETTLEMENT_MODE: "real", STORE_URL: "https://s" });
+    expect(r.adapter.mode).toBe("SIMULATED");
+    expect(r.why).toMatch(/AGENT_BADGE/);
+  });
+  it("selects REAL when configured", () => {
+    const r = makeSettlementFromEnv({ SETTLEMENT_MODE: "real", STORE_URL: "https://s", AGENT_BADGE: "b", AGENT_WALLET: "/nonexistent.export" });
+    expect(r.adapter).toBeInstanceOf(X402StoreSettlement);
+    expect(r.why).toMatch(/^REAL/);
+  });
+});

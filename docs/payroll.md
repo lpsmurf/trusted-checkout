@@ -1,45 +1,34 @@
-# Verified Payroll extension
+# Mandated payouts (Verified Payroll)
 
-Verified Payroll is a **planning-only** extension for employer agents that prepare PLT payroll disbursements to Concordium accounts. The current implementation validates recipient grants and returns a deterministic preview. It does not broadcast transactions, transfer funds, or persist the request.
+The same trust layer as checkout, in the other direction. Checkout bounds what an agent may **buy**; mandated payouts bound what an employer agent may **pay out**. Same building blocks: a mandate, a policy with stable codes, a hash-chained audit log, a passport, an anchor, and honest REAL/SIMULATED labels.
 
-## Identity and grant flow
+```
+npm run demo:payroll
+```
 
-1. An employer payroll agent is registered and identified by a pseudonymous agent reference.
-2. Each recipient controls a Concordium payout account and supplies a verifiable presentation for the statement required by the employer's payroll policy.
-3. A verifier checks the presentation outside the planner and issues a short-lived grant containing only a pseudonymous `employeeRef`, payout account, amount/asset, satisfied statement, SHA-256 presentation hash, validity window, and optional employment credential reference.
-4. `createPayrollPayoutPlan` validates those grants, policy caps, and Concordium account addresses. It sorts recipients by pseudonymous reference, emits explicit transfer instructions, totals atomic amounts with `bigint`, and hashes a canonical payload into the batch ID.
-5. `POST /payroll/preview` exposes this logic with `previewOnly: true`. It never invokes the checkout paywall and does not write the submitted grants to the store database.
+## Flow
 
-Concordium identity can prove account control and selected attributes through privacy-preserving statements. **Base Concordium identity does not prove that a person works for an employer.** If employment status is required, the policy must require `employmentCredentialRef`, which should refer to a separately verified, issuer-backed Web3 ID employment credential or to an explicit employer application grant. A reference alone is not credential verification; the upstream grant issuer is responsible for validation and revocation checks.
+1. **Employer agent.** The paying agent is the one registered in the Concordium Agent Registry (badge `JyP9Twictrjsu9cE8DdaH`); with `REGISTRY_MODE=real` the badge is checked live, otherwise the check is labelled SIMULATED.
+2. **Payout mandate** (`data/payout-mandate.json`): per-recipient cap, batch cap, human approval above a batch total, the statement every recipient must have proven (default: 18+ and nationality not in the sanctions set, the same Concordium ID statement the store uses), optional employment-credential requirement, expiry, revocation.
+3. **Recipients** are employer-local pseudonyms (`employeeRef`) with a Concordium payout account and a proof. `RecipientVerifier` has two implementations: `PresentationRecipientVerifier` (REAL: verifies a Concordium ID presentation with the same verifier as the store) and `SimulatedRecipientVerifier` (fixtures, labelled SIMULATED). The demo uses fixtures because the demo recipients have no wallets of their own.
+4. **Per-recipient policy** (`tc-payout-policy/1.0.0`): `RECIPIENT_NOT_VERIFIED`, `GRANT_EXPIRED`, `STATEMENT_MISMATCH`, `EMPLOYMENT_CREDENTIAL_REQUIRED`, `INVALID_PAYOUT_ACCOUNT`, `OVER_RECIPIENT_CAP`, `OVER_BATCH_CAP`, `DUPLICATE_RECIPIENT`, plus mandate-level codes. A bad recipient is **blocked and held**, the rest of the batch still pays. The batch cap is applied in `employeeRef` order, so the plan is deterministic; the plan hash does not depend on input order.
+5. **Execution.** `ConcordiumTransferAdapter` (REAL with `PAYOUT_MODE=real`): one CCD transfer per allowed recipient from the employer's account, waited for and read back from the chain. Each recipient is paid at most once per batch; a transfer that throws is recorded as UNCERTAIN and never retried automatically.
+6. **Proof.** Every decision and transfer is an audit event (pseudonyms and hashes only). The batch ends in a **Payout Passport** (`data/runs/payroll/payout-passport.json`); with `ANCHOR_MODE=real` the chain head is anchored with `RegisterData` and read back.
 
-## Policy and validation
+Demo batch: emp-001 and emp-002 are paid; emp-003 (grant expired), emp-004 (proof does not verify), emp-005 (over the per-recipient cap) and emp-006 (invalid account) are blocked with reasons.
 
-The planner requires:
+## What this does not claim
 
-- a registered employer payroll agent;
-- nonempty, unique pseudonymous employee references;
-- valid Concordium account addresses;
-- positive base-10 integer atomic amounts with no signs, decimals, or leading zeroes;
-- exact asset and statement matches;
-- grants issued no later than the policy timestamp and expiring after it;
-- a 64-character hexadecimal SHA-256 presentation hash;
-- an employment credential reference when the policy requires one; and
-- per-recipient and batch-total caps.
+- Base Concordium identity proves account control and selected attributes, **not employment**. If employment matters, set `requireEmploymentCredential` and supply an issuer-backed credential reference; verifying that credential is the issuer's job and is roadmap here.
+- Payouts are push transfers, not x402: there is no priced resource and no paywall.
+- Account addresses and transfers are public on chain; pseudonyms are not anonymity.
+- Payouts are in CCD on testnet; sponsored PLT payouts are the production path (see `docs/mainnet-plan.md`).
 
-The policy timestamp is explicit, rather than read from the system clock, so identical validated inputs produce an identical plan hash. Recipient order does not affect the hash.
+`createPayrollPayoutPlan` (pure, fail-fast preview planner from the first version of this branch) is kept for compatibility; the public `/payroll/preview` store route was removed so the live store only exposes checkout.
 
-## Privacy and audit receipts
+## Real run
 
-Do not put names, dates of birth, nationality, document data, job titles, salary metadata, or raw presentations in payroll grants. `employeeRef` must be an employer-local pseudonym. The preview returns only transfer instructions and verification receipts containing hashes, statements, validity times, and optional credential references.
-
-A future executor should append a tamper-evident audit receipt after each attempted disbursement. A receipt can bind the deterministic plan hash to the employer agent, transfer result, transaction hash, proof hash, policy statement, and timestamp. Account addresses and transaction activity remain visible on chain, so the system must not claim full anonymity.
-
-## Execution roadmap
-
-A separate, explicitly authorized executor can consume an approved plan and submit sponsored Protocol-Level Token transfers on Concordium. It should revalidate grant expiry and credential status immediately before execution, enforce idempotency by plan hash, bind approvals to the exact canonical plan, use least-privilege signing infrastructure, and record transaction receipts. Sponsorship should let the employer or recipient avoid holding CCD for fees.
-
-That executor is roadmap only. The preview endpoint cannot pay anyone.
-
-## Why payroll is not x402
-
-x402 is a request/response purchase flow: a client requests a resource, receives an HTTP 402 payment requirement, pays, and receives the resource. Payroll is the opposite direction: an authorized employer initiates a batch of push disbursements to recipients. There is no priced HTTP resource and recipients do not satisfy a paywall. The existing checkout x402 behavior is therefore intentionally separate and unchanged.
+```
+REGISTRY_MODE=real PAYOUT_MODE=real PAYOUT_WALLET=./owner.export ANCHOR_MODE=real ANCHOR_WALLET=./owner.export npm run demo:payroll
+```
+Pays 2 + 3 CCD from the owner account to the project's own agent and store accounts.

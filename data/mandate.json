@@ -1,0 +1,26 @@
+{
+  "id": "mandate-demo-001",
+  "version": 1,
+  "principalRef": "ccd-account:4d7218sWLK55SJjoiZy9vzcsuM6bxwUi1tbkeZ2VJCAQviMHf6",
+  "principalVerification": {
+    "method": "concordium-id-zk",
+    "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+    "proofHash": null,
+    "mode": "SIMULATED"
+  },
+  "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+  "asset": "CCD",
+  "decimals": 6,
+  "maxPerPurchase": 20000000,
+  "totalBudget": 50000000,
+  "allowedCategories": [
+    "esim",
+    "airtime"
+  ],
+  "requireVerifiedSeller": true,
+  "allowQuoteIncrease": false,
+  "humanApprovalAbove": 15000000,
+  "issuedAt": "2026-12-09T00:00:00.000Z",
+  "expiresAt": "2026-12-31T00:00:00.000Z",
+  "revoked": false
+}

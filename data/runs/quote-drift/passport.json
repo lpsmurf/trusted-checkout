@@ -1,0 +1,84 @@
+{
+  "passportVersion": 1,
+  "purchaseId": "pur-quote-drift-20261209153300",
+  "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+  "sellerAgentId": "seller:atlas-esim",
+  "principalVerification": {
+    "method": "concordium-id-zk",
+    "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+    "proofHash": null,
+    "mode": "SIMULATED"
+  },
+  "mandateHash": "40d0f6c27cc0b8f61fa8e1802782d796a3b7f3848b6adb99e1eab757d3aa90a4",
+  "policyVersion": "tc-policy/1.0.0",
+  "providersConsidered": [
+    {
+      "sellerAgentId": "seller:atlas-esim",
+      "sellerName": "Atlas eSIM",
+      "verified": true,
+      "verificationMode": "SIMULATED",
+      "rejected": false,
+      "code": "ALLOWED",
+      "reason": null
+    },
+    {
+      "sellerAgentId": "seller:driftmobile",
+      "sellerName": "DriftMobile",
+      "verified": true,
+      "verificationMode": "SIMULATED",
+      "rejected": true,
+      "code": "QUOTE_INCREASED",
+      "reason": "QUOTE_INCREASED: Final price 11.00 CCD is higher than the original quote 7.00 CCD (+4.00 CCD) and the mandate does not allow quote increases."
+    }
+  ],
+  "selectedProvider": "seller:atlas-esim",
+  "originalQuote": {
+    "quoteId": "atlas-esim-q-1796830380641",
+    "sellerAgentId": "seller:atlas-esim",
+    "productId": "esim-eu-5gb",
+    "category": "esim",
+    "description": "Europe eSIM 5 GB / 30 days",
+    "price": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "expiresAt": "2026-12-09T15:43:00.641Z"
+  },
+  "finalQuote": {
+    "quoteId": "atlas-esim-q-1796830380641",
+    "sellerAgentId": "seller:atlas-esim",
+    "productId": "esim-eu-5gb",
+    "category": "esim",
+    "description": "Europe eSIM 5 GB / 30 days",
+    "price": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "expiresAt": "2026-12-09T15:43:00.641Z"
+  },
+  "payment": {
+    "ok": true,
+    "mode": "SIMULATED",
+    "purchaseId": "pur-quote-drift-20261209153300",
+    "amount": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "txHash": null,
+    "explorerUrl": null,
+    "verifiedOnChain": false,
+    "reference": "sim-pay-27ffb51f83606588"
+  },
+  "deliveryEvidenceHash": "b60dcf237dbe04f00ec8e355118d7506faf116da37a06e2bf2875c54e11fdb26",
+  "finalState": "completed",
+  "eventChainHead": "9b98e2d575e121d5fa4ead9a4eba3fba77620611cc1fbcac32709891437baff2",
+  "eventCount": 20,
+  "anchor": null,
+  "generatedAt": "2026-12-09T15:33:00.650Z"
+}

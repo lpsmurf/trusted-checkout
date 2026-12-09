@@ -1,0 +1,92 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import type { AgentCard, SellerVerifier } from "@trusted-checkout/shared";
+import { hashCanonical } from "@trusted-checkout/shared";
+import { demoMandate } from "@trusted-checkout/mandates";
+import { createDemoSellers, LocalRegistryVerifier, demoRegistryEntries } from "@trusted-checkout/trust-router";
+import { SimulatedSettlement, SimulatedAnchor } from "@trusted-checkout/settlement";
+import { AuditChain, verifyChain, validatePassport, tamperCopy } from "@trusted-checkout/audit-passport";
+import { runCheckout } from "../src/checkout.js";
+
+const T0 = new Date("2026-12-09T12:00:00.000Z");
+const clock = () => T0;
+const card = JSON.parse(readFileSync(new URL("../../../data/buyer-agent-card.json", import.meta.url), "utf8")) as AgentCard;
+const buyerVerifier = (verified = true): SellerVerifier => ({
+  mode: "SIMULATED",
+  async verify(s) { return { sellerAgentId: s.agentId, verified, mode: "SIMULATED", source: "test", issues: [], cardHash: hashCanonical(s.card) }; }
+});
+
+async function run(opts: { sellers?: string[]; spentBefore?: number; buyerOk?: boolean; seen?: string[]; purchaseId?: string; atlas?: { amount?: number; confirmAmount?: number } } = {}) {
+  const all = createDemoSellers(opts.atlas ? { atlasQuoteOverride: opts.atlas } : undefined);
+  const sellers = opts.sellers ? all.filter((s) => opts.sellers!.includes(s.agentId)) : all;
+  const audit = new AuditChain({ clock });
+  return runCheckout({
+    scenario: "test", purchaseId: opts.purchaseId ?? "pur-test-1", mandate: demoMandate(new Date(T0.getTime() - 60_000)),
+    buyer: { agentId: "buyer", badge: "JyP9Twictrjsu9cE8DdaH", card, verifier: buyerVerifier(opts.buyerOk ?? true) },
+    sellers, sellerVerifier: new LocalRegistryVerifier(demoRegistryEntries()), settlement: new SimulatedSettlement(), settlementWhy: "test",
+    anchor: new SimulatedAnchor(), anchorWhy: "test", spentBefore: opts.spentBefore ?? 0, seenKeys: new Set(opts.seen ?? []),
+    audit, clock, want: "eSIM", category: "esim"
+  });
+}
+
+describe("checkout end to end (simulated rails)", () => {
+  it("blocks CheapSIM, reroutes around DriftMobile, pays Atlas, and proves it", async () => {
+    const { run: r, log } = await run();
+    const byName = Object.fromEntries(r.route.considered.map((p) => [p.sellerName, p]));
+    expect(byName["CheapSIM"].decision.code).toBe("SELLER_NOT_VERIFIED");
+    expect(byName["DriftMobile"].decision.code).toBe("QUOTE_INCREASED");
+    expect(r.route.selected?.sellerName).toBe("Atlas eSIM");
+    expect(r.purchase.state).toBe("completed");
+    expect(r.settlement?.ok).toBe(true);
+    expect(r.settlement?.mode).toBe("SIMULATED");
+    expect(r.chain.ok).toBe(true);
+    expect(validatePassport(r.passport).ok).toBe(true);
+    expect(r.passport.eventChainHead).toBe(r.chain.head);
+    expect(r.remainingAfter).toBe(42_000_000);
+    expect(log.join("\n")).toMatch(/Atlas eSIM selected/);
+  });
+
+  it("never writes the delivery secret into events or the run file", async () => {
+    const { run: r, secret } = await run();
+    expect(secret).toMatch(/^SIM-ESIM-/);
+    expect(JSON.stringify(r)).not.toContain(secret!);
+  });
+
+  it("over budget: everything refused, nothing paid", async () => {
+    const { run: r } = await run({ spentBefore: 45_000_000 });
+    expect(r.route.selected).toBeNull();
+    expect(r.purchase.state).toBe("blocked");
+    expect(r.settlement).toBeNull();
+  });
+
+  it("unverified buyer agent is blocked even with a good seller", async () => {
+    const { run: r } = await run({ buyerOk: false });
+    expect(r.purchase.state).toBe("blocked");
+    expect(r.settlement).toBeNull();
+  });
+
+  it("replayed purchase is refused as DUPLICATE_REQUEST", async () => {
+    const { run: r } = await run({ seen: ["pur-test-1"] });
+    expect(r.route.selected).toBeNull();
+    expect(r.route.considered.every((p) => p.decision.code === "DUPLICATE_REQUEST")).toBe(true);
+  });
+
+  it("price above the approval threshold escalates and is blocked without a human", async () => {
+    const { run: r } = await run({ sellers: ["seller:atlas-esim"], atlas: { amount: 16_000_000, confirmAmount: 16_000_000 } });
+    expect(r.purchase.approval.required).toBe(true);
+    expect(r.purchase.state).toBe("blocked");
+  });
+
+  it("is deterministic with a fixed clock", async () => {
+    const a = await run(); const b = await run();
+    expect(a.run.chain.head).toBe(b.run.chain.head);
+    expect(a.run.passport).toEqual(b.run.passport);
+  });
+
+  it("tampering with the run's events is detected", async () => {
+    const { run: r } = await run();
+    const forged = tamperCopy(r.events, 1, (e) => { (e.payload as any).note = "edited"; });
+    expect(verifyChain(r.events).ok).toBe(true);
+    expect(verifyChain(forged).ok).toBe(false);
+  });
+});

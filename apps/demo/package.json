@@ -1,0 +1,24 @@
+{
+  "name": "@trusted-checkout/demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@trusted-checkout/shared": "workspace:*",
+    "@trusted-checkout/mandates": "workspace:*",
+    "@trusted-checkout/policy-engine": "workspace:*",
+    "@trusted-checkout/trust-router": "workspace:*",
+    "@trusted-checkout/settlement": "workspace:*",
+    "@trusted-checkout/fulfillment": "workspace:*",
+    "@trusted-checkout/audit-passport": "workspace:*",
+    "@trusted-checkout/reputation": "workspace:*",
+    "@trusted-checkout/registry": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.0"
+  }
+}

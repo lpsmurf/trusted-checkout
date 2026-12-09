@@ -11,9 +11,24 @@ importers:
       '@trusted-checkout/agent':
         specifier: workspace:*
         version: link:apps/agent
+      '@trusted-checkout/audit-passport':
+        specifier: workspace:*
+        version: link:packages/audit-passport
+      '@trusted-checkout/demo':
+        specifier: workspace:*
+        version: link:apps/demo
+      '@trusted-checkout/payroll':
+        specifier: workspace:*
+        version: link:packages/payroll
+      '@trusted-checkout/policy-engine':
+        specifier: workspace:*
+        version: link:packages/policy-engine
       '@trusted-checkout/registry':
         specifier: workspace:*
         version: link:packages/registry
+      '@trusted-checkout/settlement':
+        specifier: workspace:*
+        version: link:packages/settlement
       '@trusted-checkout/shared':
         specifier: workspace:*
         version: link:packages/shared
@@ -62,6 +77,42 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/debug@4.1.13)(@types/node@22.20.7)(tsx@4.23.15)(yaml@2.9.1)
 
+  apps/dashboard: {}
+
+  apps/demo:
+    dependencies:
+      '@trusted-checkout/audit-passport':
+        specifier: workspace:*
+        version: link:../../packages/audit-passport
+      '@trusted-checkout/fulfillment':
+        specifier: workspace:*
+        version: link:../../packages/fulfillment
+      '@trusted-checkout/mandates':
+        specifier: workspace:*
+        version: link:../../packages/mandates
+      '@trusted-checkout/policy-engine':
+        specifier: workspace:*
+        version: link:../../packages/policy-engine
+      '@trusted-checkout/registry':
+        specifier: workspace:*
+        version: link:../../packages/registry
+      '@trusted-checkout/reputation':
+        specifier: workspace:*
+        version: link:../../packages/reputation
+      '@trusted-checkout/settlement':
+        specifier: workspace:*
+        version: link:../../packages/settlement
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@trusted-checkout/trust-router':
+        specifier: workspace:*
+        version: link:../../packages/trust-router
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
   apps/store-api:
     dependencies:
       '@concordium/web-sdk':
@@ -76,9 +127,6 @@ importers:
       '@trusted-checkout/payments':
         specifier: workspace:*
         version: link:../../packages/payments
-      '@trusted-checkout/payroll':
-        specifier: workspace:*
-        version: link:../../packages/payroll
       '@trusted-checkout/registry':
         specifier: workspace:*
         version: link:../../packages/registry
@@ -111,11 +159,41 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/audit-passport:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/fulfillment:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/identity:
     dependencies:
       '@concordium/web-sdk':
         specifier: ^12.1.0
         version: 12.1.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/mandates:
+    dependencies:
       '@trusted-checkout/shared':
         specifier: workspace:*
         version: link:../shared
@@ -154,6 +232,31 @@ importers:
       '@concordium/web-sdk':
         specifier: ^12.1.0
         version: 12.1.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@trusted-checkout/audit-passport':
+        specifier: workspace:*
+        version: link:../audit-passport
+      '@trusted-checkout/policy-engine':
+        specifier: workspace:*
+        version: link:../policy-engine
+      '@trusted-checkout/settlement':
+        specifier: workspace:*
+        version: link:../settlement
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/policy-engine:
+    dependencies:
+      '@trusted-checkout/mandates':
+        specifier: workspace:*
+        version: link:../mandates
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       vitest:
         specifier: ^3.2.0
@@ -172,6 +275,32 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/reputation:
+    dependencies:
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/settlement:
+    dependencies:
+      '@concordium/web-sdk':
+        specifier: ^12.1.0
+        version: 12.1.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@trusted-checkout/agent':
+        specifier: workspace:*
+        version: link:../../apps/agent
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/shared: {}
 
   packages/spend-log:
@@ -179,6 +308,22 @@ importers:
       '@libsql/client':
         specifier: ^0.15.0
         version: 0.15.15
+      '@trusted-checkout/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@26.6.11)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/trust-router:
+    dependencies:
+      '@trusted-checkout/mandates':
+        specifier: workspace:*
+        version: link:../mandates
+      '@trusted-checkout/policy-engine':
+        specifier: workspace:*
+        version: link:../policy-engine
       '@trusted-checkout/shared':
         specifier: workspace:*
         version: link:../shared
@@ -2703,7 +2848,7 @@ snapshots:
   '@scure/bip32@1.7.0':
     dependencies:
       '@noble/curves': 1.9.7
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
 
   '@scure/bip39@1.6.0':
@@ -3840,7 +3985,7 @@ snapshots:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)

@@ -1,18 +1,85 @@
-# Architecture
+# Architecture (v2: Mandated Checkout)
 
-See `specs/001-trusted-checkout/plan.md` for the component list and request flow.
+Spec and plan: `specs/002-mandated-checkout/`. v1 store internals (badge gate, eligibility gate,
+spend cap, x402 paywall) are in `specs/001-trusted-checkout/plan.md` and unchanged.
 
-## Order request pipeline (`POST /orders`)
+## Components
 
-1. `badgeGate` — parse `X-Agent-Badge`; trusted CIS-8004 contract; `agent_of` status Active; Agent Card SHA-256 == on-chain `metadata_hash`.
-2. `eligibilityGate` — unexpired grant for that badge (from a verified ZK presentation).
-3. `spendCap` — daily cap per agent.
-4. `x402Paywall` — `@x402/concordium`, scheme `exact`, PLT asset; facilitator verifies, sponsors fee, settles.
-5. Handler — fulfil (mock `TESTNET-` code) and write the order; after settlement, `onAfterSettle` links the transaction hash (matched by payer + nonce) and appends the allowed spend-log row.
+```
+ Principal (verified, Concordium ID ZK proof: 18+, not sanctioned; only proof hash kept)
+     | issues bounded, expiring, revocable mandate
+     v
+ +----------------------------- Buyer side (apps/demo, apps/agent) -----------------------------+
+ |  mandates --> policy-engine <-- trust-router --quote/confirm--> Seller agents                |
+ |                   |                 |                            - Atlas eSIM  (live store)   |
+ |                   |                 +--verify--> registry         - CheapSIM    (fixture)      |
+ |                   |                              seller verifier  - DriftMobile (fixture)      |
+ |                   v                              (hosted check-badge | local fixture)         |
+ |              audit-passport  <-- every decision and state transition                         |
+ |                   ^                                                                           |
+ |  fulfillment (state machine) --> settlement (bound challenge, idempotency)                   |
+ |                                     | X402StoreSettlement           | SimulatedSettlement     |
+ |  reputation (pure fn of audited outcomes)                                                     |
+ +-------------------------------------|---------------------------------------------------------+
+                                       | x402 (HTTP 402, sponsored PLT/CCD transfer)
+                                       v
+            Store API = Atlas (trusted-checkout-store.vercel.app): badge gate -> grant -> 402 -> settle
+                                       |
+                                       v
+ Concordium testnet:  Agent Registry CIS-8004 <12802,0>   x402 transfer tx   RegisterData "TC1:<head>"
+                                       ^
+ apps/dashboard (static) <-- run.json + passport (REAL/SIMULATED label per integration)
+```
 
-Any refusal returns 403 `{ error: "forbidden", reason }` and writes a refused spend-log row.
+## Request flow
+
+1. Load mandate; validate (integers, limits, expiry); compute `mandateHash`.
+2. `trust-router` asks every seller for a quote and the seller verifier for a `SellerVerification`.
+3. `policy-engine` evaluates each (mandate status, category, limits, budget, verified seller,
+   asset, approval threshold, duplicate). Each decision is an audit event.
+4. Router orders eligible sellers by final price then `agentId`, calls `confirm()` on the first.
+   Drift (`QUOTE_INCREASED`) or expiry (`QUOTE_EXPIRED`) rejects it and moves to the next.
+5. `fulfillment`: `requested -> approved -> payment_pending`. Mandate expiry and revocation are
+   re-checked.
+6. `settlement` builds a challenge bound to payTo, amount, asset, purchaseId, quote expiry and the
+   idempotency key; pays via x402 to the store (real) or simulates. Real hashes are read back.
+7. `paid -> delivered -> completed` with a delivery evidence hash, or a failure branch.
+8. `audit-passport` builds the Accountability Passport, anchors the chain head, writes `run.json`.
+
+## Trust boundaries
+
+| Boundary | What crosses it | What we trust / check |
+|---|---|---|
+| Principal -> buyer | mandate | Principal proven by Concordium ID ZK proof; mandate hashed, limits enforced locally |
+| Buyer -> seller agents | purchase request, quotes | Sellers untrusted: verified via registry, quote re-confirmed, challenge bound to quote |
+| Buyer -> Agent Registry | badge lookup | Hosted check-badge result taken as REAL only for badges it validates; outage = unverified |
+| Buyer -> store (Atlas) | x402 payment | Store enforces its own v1 gates; buyer checks 402 requirement matches approved quote |
+| Buyer -> chain | tx submit / read back | Only read-back, finalized, successful txs count (`verifiedOnChain`) |
+| Run artifacts -> auditor | passport, events | Auditor recomputes the chain; head compared to on-chain anchor |
+
+Keys: buyer agent wallet and anchor wallet live only on the machine running the real demo. The
+store's sponsor key lives in Vercel env. No key is in the repo.
+
+## What is enforced where
+
+| Claim | Enforced | Notes |
+|---|---|---|
+| Buyer agent is registered and Active, card hash matches | On-chain (CIS-8004), checked by store | v1, REAL |
+| Principal is 18+ and not sanctioned | Off-chain verification of on-chain-anchored ZK credential | v1, REAL in store flow; mandate stores proof hash only |
+| Payment amount and recipient | On-chain (x402 transfer), off-chain binding to quote | REAL for Atlas in real mode |
+| Fees sponsored | On-chain (sponsored tx) | v1, REAL |
+| Mandate limits, expiry, revocation | Off-chain (policy-engine) | Not on chain; mandate hash in passport |
+| Seller verification for Atlas | Hosted Agent Registry check-badge | REAL |
+| Seller verification for CheapSIM, DriftMobile | Local registry fixture | SIMULATED (registration is P1) |
+| Quote drift detection, routing | Off-chain (trust-router) | Deterministic |
+| Audit log integrity | Off-chain hash chain; head anchored on-chain (RegisterData) | Anchor REAL with `ANCHOR_MODE=real`, else SIMULATED |
+| Delivery / refunds | Off-chain workflow states | Not escrow |
+| Reputation | Off-chain pure function | Local only |
+| Escrow, disputes, delegation, credit lines, global reputation, cross-chain | Not built | Roadmap |
 
 ## Modes
 
-- `testnet` (default): hosted Agent Registry API, Concordium node gRPC for proof verification, in-process x402 facilitator that sponsors fees with the store's key.
-- `MOCK_MODE=1`: the same app with the three chain-facing dependencies simulated (`apps/store-api/src/mock.ts`). `/healthz` reports the mode and the buyer page shows a banner, so a mock run can never be mistaken for testnet.
+- `SETTLEMENT_MODE=real|simulated`, `ANCHOR_MODE=real|simulated` (default simulated).
+- Store `MOCK_MODE=1` (v1) simulates registry, proof and payment for the store itself; `/healthz`
+  and the buyer page report it.
+- Every result object carries `mode: "REAL" | "SIMULATED"`; the dashboard renders it per row.
