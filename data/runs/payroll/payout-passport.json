@@ -1,0 +1,99 @@
+{
+  "passportVersion": 1,
+  "kind": "payout-batch",
+  "batchId": "payout-20261209154523",
+  "planHash": "a7202208e66955c110fbc8bea3510ea0651ef5ffab6b90006788732dec2df5c3",
+  "mandateHash": "14669097329391312bff51f76666863b8e18b2e21dbc247850bc61841d2feba2",
+  "policyVersion": "tc-payout-policy/1.0.0",
+  "employerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+  "employerVerification": {
+    "verified": true,
+    "mode": "SIMULATED",
+    "source": "offline: live check skipped (REGISTRY_MODE=real); badge JyP9Twictrjsu9cE8DdaH registered on testnet in tx 04076fc3a85b…"
+  },
+  "recipients": [
+    {
+      "employeeRef": "emp-001",
+      "amount": 2000000,
+      "code": "ALLOWED",
+      "reason": "Verified recipient, 2.00 CCD within the per-recipient cap of 5.00 CCD.",
+      "verificationMode": "SIMULATED",
+      "proofHash": "0c4691e72ec87c89288974994712f2962128cc90d765d1322a39e5b985b930ec",
+      "paid": true,
+      "txHash": null,
+      "transferMode": "SIMULATED",
+      "verifiedOnChain": false
+    },
+    {
+      "employeeRef": "emp-002",
+      "amount": 3000000,
+      "code": "ALLOWED",
+      "reason": "Verified recipient, 3.00 CCD within the per-recipient cap of 5.00 CCD.",
+      "verificationMode": "SIMULATED",
+      "proofHash": "fe9ce6eaa2703f3fb1393b4563080429f81862554dc13aefdc97ff176049cda4",
+      "paid": true,
+      "txHash": null,
+      "transferMode": "SIMULATED",
+      "verifiedOnChain": false
+    },
+    {
+      "employeeRef": "emp-003",
+      "amount": 2000000,
+      "code": "GRANT_EXPIRED",
+      "reason": "Recipient grant expired at 2026-12-09T13:45:23.037Z; recipient must prove again.",
+      "verificationMode": "SIMULATED",
+      "proofHash": "f53b72fb575b7841012ed2b7681b1a42c773572f3401434841d83e9635cc43d0",
+      "paid": false,
+      "txHash": null,
+      "transferMode": null,
+      "verifiedOnChain": false
+    },
+    {
+      "employeeRef": "emp-004",
+      "amount": 2000000,
+      "code": "RECIPIENT_NOT_VERIFIED",
+      "reason": "Recipient proof did not verify [SIMULATED]: fixture proof does not verify.",
+      "verificationMode": "SIMULATED",
+      "proofHash": "a347dcd23ee52dce2de00d75b3b22e568e6d6a169733a4b8ce83530cfd1b6302",
+      "paid": false,
+      "txHash": null,
+      "transferMode": null,
+      "verifiedOnChain": false
+    },
+    {
+      "employeeRef": "emp-005",
+      "amount": 8000000,
+      "code": "OVER_RECIPIENT_CAP",
+      "reason": "8.00 CCD exceeds the per-recipient cap of 5.00 CCD.",
+      "verificationMode": "SIMULATED",
+      "proofHash": "4b202f6eb6549b79316e8bf351f9995a450cc8c55a938f33d02ba9e2a48461f9",
+      "paid": false,
+      "txHash": null,
+      "transferMode": null,
+      "verifiedOnChain": false
+    },
+    {
+      "employeeRef": "emp-006",
+      "amount": 1000000,
+      "code": "INVALID_PAYOUT_ACCOUNT",
+      "reason": "Payout account is not a valid Concordium account address.",
+      "verificationMode": "SIMULATED",
+      "proofHash": "edd51d9d74c03de5eec5dc47a485b3adab770cfec41d1ddd9896dd1b1768519c",
+      "paid": false,
+      "txHash": null,
+      "transferMode": null,
+      "verifiedOnChain": false
+    }
+  ],
+  "totals": {
+    "requested": 18000000,
+    "approved": 5000000,
+    "paid": 5000000,
+    "blocked": 4,
+    "asset": "CCD"
+  },
+  "eventChainHead": "7316e80e0008a75b154e79f2e709f5c46e114fdf650e95df54af84988101e8ac",
+  "eventCount": 12,
+  "anchor": null,
+  "generatedAt": "2026-12-09T15:45:23.043Z"
+}

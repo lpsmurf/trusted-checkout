@@ -1,0 +1,35 @@
+{
+  "passportVersion": 1,
+  "purchaseId": "pur-unverified-20261209153259",
+  "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+  "sellerAgentId": null,
+  "principalVerification": {
+    "method": "concordium-id-zk",
+    "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+    "proofHash": null,
+    "mode": "SIMULATED"
+  },
+  "mandateHash": "40f5d42ccd4740b78d3d062a6839a6e5fd5d65ed70d197e93fd7b96e5d5db8d9",
+  "policyVersion": "tc-policy/1.0.0",
+  "providersConsidered": [
+    {
+      "sellerAgentId": "seller:cheapsim",
+      "sellerName": "CheapSIM",
+      "verified": false,
+      "verificationMode": "SIMULATED",
+      "rejected": true,
+      "code": "SELLER_NOT_VERIFIED",
+      "reason": "SELLER_NOT_VERIFIED: Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry."
+    }
+  ],
+  "selectedProvider": null,
+  "originalQuote": null,
+  "finalQuote": null,
+  "payment": null,
+  "deliveryEvidenceHash": null,
+  "finalState": "blocked",
+  "eventChainHead": "7d6d5bb7d6b89da51d647a86c0ee87f9a89429224d6f551e229bc0473781bb5a",
+  "eventCount": 9,
+  "anchor": null,
+  "generatedAt": "2026-12-09T15:32:59.773Z"
+}

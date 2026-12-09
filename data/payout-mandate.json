@@ -1,0 +1,16 @@
+{
+  "id": "payout-mandate-demo-001",
+  "version": 1,
+  "principalRef": "ccd-account:4d7218sWLK55SJjoiZy9vzcsuM6bxwUi1tbkeZ2VJCAQviMHf6",
+  "employerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+  "asset": "CCD",
+  "decimals": 6,
+  "maxPerRecipient": 5000000,
+  "batchCap": 10000000,
+  "humanApprovalAbove": 10000000,
+  "requiredStatement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+  "requireEmploymentCredential": false,
+  "issuedAt": "2026-12-09T00:00:00.000Z",
+  "expiresAt": "2026-12-31T00:00:00.000Z",
+  "revoked": false
+}

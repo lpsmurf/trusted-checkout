@@ -9,7 +9,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@concordium/web-sdk": "^12.1.0"
+    "@concordium/web-sdk": "^12.1.0",
+    "@trusted-checkout/shared": "workspace:*",
+    "@trusted-checkout/settlement": "workspace:*",
+    "@trusted-checkout/policy-engine": "workspace:*",
+    "@trusted-checkout/audit-passport": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^3.2.0"

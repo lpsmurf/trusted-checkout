@@ -1,0 +1,8 @@
+{
+  "name": "@trusted-checkout/dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx serve.ts"
+  }
+}

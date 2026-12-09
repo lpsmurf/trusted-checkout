@@ -14,7 +14,6 @@
     "@concordium/web-sdk": "^12.1.0",
     "@libsql/client": "^0.15.0",
     "@trusted-checkout/identity": "workspace:*",
-    "@trusted-checkout/payroll": "workspace:*",
     "@trusted-checkout/payments": "workspace:*",
     "@trusted-checkout/registry": "workspace:*",
     "@trusted-checkout/shared": "workspace:*",

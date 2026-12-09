@@ -8,12 +8,29 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json && node scripts/lint-guard.mjs",
     "test": "pnpm -r test",
+    "card:verify": "tsx scripts/card-verify.ts",
+    "register:dry-run": "tsx scripts/register-dry-run.ts",
     "register-agent": "tsx scripts/register-agent.ts",
-    "demo": "tsx scripts/demo.ts",
+    "demo": "tsx apps/demo/src/cli.ts --scenario=full",
+    "demo:happy": "tsx apps/demo/src/cli.ts --scenario=happy",
+    "demo:unverified": "tsx apps/demo/src/cli.ts --scenario=unverified",
+    "demo:quote-drift": "tsx apps/demo/src/cli.ts --scenario=quote-drift",
+    "demo:over-budget": "tsx apps/demo/src/cli.ts --scenario=over-budget",
+    "demo:all": "npm run -s demo:happy && npm run -s demo:unverified && npm run -s demo:quote-drift && npm run -s demo:over-budget && npm run -s demo",
+    "demo:v1-store": "tsx scripts/demo.ts",
     "mock-demo": "tsx scripts/mock-demo.ts",
-    "mock-store": "tsx scripts/mock-demo.ts --serve"
+    "mock-store": "tsx scripts/mock-demo.ts --serve",
+    "audit:verify": "tsx scripts/audit-verify.ts",
+    "audit:tamper-test": "tsx scripts/audit-verify.ts --tamper",
+    "audit:anchor": "tsx scripts/anchor-audit.ts",
+    "verify-tx": "tsx scripts/verify-tx.ts",
+    "dashboard": "tsx apps/dashboard/serve.ts",
+    "submission:verify": "tsx scripts/submission-verify.ts",
+    "dashboard:publish": "tsx scripts/publish-dashboard.ts",
+    "demo:payroll": "tsx scripts/demo-payroll.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -25,6 +42,11 @@
   "dependencies": {
     "@trusted-checkout/registry": "workspace:*",
     "@trusted-checkout/shared": "workspace:*",
-    "@trusted-checkout/agent": "workspace:*"
+    "@trusted-checkout/agent": "workspace:*",
+    "@trusted-checkout/audit-passport": "workspace:*",
+    "@trusted-checkout/settlement": "workspace:*",
+    "@trusted-checkout/demo": "workspace:*",
+    "@trusted-checkout/policy-engine": "workspace:*",
+    "@trusted-checkout/payroll": "workspace:*"
   }
 }

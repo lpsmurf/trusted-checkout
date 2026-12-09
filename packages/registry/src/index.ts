@@ -65,3 +65,5 @@ export class HostedBadgeChecker implements BadgeChecker {
     return ref;
   }
 }
+export * from "./seller-verifier.js";
+export * from "./card-validate.js";

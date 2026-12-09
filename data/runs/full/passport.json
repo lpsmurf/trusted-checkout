@@ -1,0 +1,93 @@
+{
+  "passportVersion": 1,
+  "purchaseId": "pur-full-20261209153502",
+  "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+  "sellerAgentId": "seller:atlas-esim",
+  "principalVerification": {
+    "method": "concordium-id-zk",
+    "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+    "proofHash": null,
+    "mode": "SIMULATED"
+  },
+  "mandateHash": "feb1e42c06b11e19a1546d84a73fc366ac0bca5283217cf17bdbd4c802c1fa8d",
+  "policyVersion": "tc-policy/1.0.0",
+  "providersConsidered": [
+    {
+      "sellerAgentId": "seller:atlas-esim",
+      "sellerName": "Atlas eSIM",
+      "verified": true,
+      "verificationMode": "SIMULATED",
+      "rejected": false,
+      "code": "ALLOWED",
+      "reason": null
+    },
+    {
+      "sellerAgentId": "seller:cheapsim",
+      "sellerName": "CheapSIM",
+      "verified": false,
+      "verificationMode": "SIMULATED",
+      "rejected": true,
+      "code": "SELLER_NOT_VERIFIED",
+      "reason": "SELLER_NOT_VERIFIED: Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry."
+    },
+    {
+      "sellerAgentId": "seller:driftmobile",
+      "sellerName": "DriftMobile",
+      "verified": true,
+      "verificationMode": "SIMULATED",
+      "rejected": true,
+      "code": "QUOTE_INCREASED",
+      "reason": "QUOTE_INCREASED: Final price 11.00 CCD is higher than the original quote 7.00 CCD (+4.00 CCD) and the mandate does not allow quote increases."
+    }
+  ],
+  "selectedProvider": "seller:atlas-esim",
+  "originalQuote": {
+    "quoteId": "atlas-esim-q-1796830502365",
+    "sellerAgentId": "seller:atlas-esim",
+    "productId": "esim-eu-5gb",
+    "category": "esim",
+    "description": "Europe eSIM 5 GB / 30 days",
+    "price": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "expiresAt": "2026-12-09T15:45:02.365Z"
+  },
+  "finalQuote": {
+    "quoteId": "atlas-esim-q-1796830502365",
+    "sellerAgentId": "seller:atlas-esim",
+    "productId": "esim-eu-5gb",
+    "category": "esim",
+    "description": "Europe eSIM 5 GB / 30 days",
+    "price": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "expiresAt": "2026-12-09T15:45:02.365Z"
+  },
+  "payment": {
+    "ok": true,
+    "mode": "SIMULATED",
+    "purchaseId": "pur-full-20261209153502",
+    "amount": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "txHash": null,
+    "explorerUrl": null,
+    "verifiedOnChain": false,
+    "reference": "sim-pay-8955bcc5364f0d8e"
+  },
+  "deliveryEvidenceHash": "be0ec8e125f3dcdd79d5317a31e0f19788ba5e935dd4307e18a11bd3989bf225",
+  "finalState": "completed",
+  "eventChainHead": "5744f3a3906bc1e5e7cc423d265e4b314f7a70f417ff01b22eac964185ff6828",
+  "eventCount": 24,
+  "anchor": null,
+  "generatedAt": "2026-12-09T15:35:02.372Z"
+}
