@@ -8,6 +8,8 @@
 
 An Agent Registry proves that an agent exists, but existence is not authority. Trusted Checkout lets people give AI agents bounded purchasing power and gives merchants proof of who is behind an agent.
 
+**How it differs from "a shopping agent with a mandate and an ID proof":** that is our first step, not the product. Trusted Checkout adds a trust router that verifies and reroutes sellers, a hash-chained audit log, an Accountability Passport per purchase, an on-chain anchor and an EU AI Act Article 12 record, all on a live x402 store. The ID grant is narrow: one badge, bound to that badge's current on-chain owner and to the exact eligibility policy (by SHA-256 digest), proved against a single-use challenge, valid 24 hours; only the proof hash, the statement and the expiry are stored.
+
 A verified principal (Concordium ID zero-knowledge proof: 18+, nationality not in a sanctions set, nothing stored but a hash) issues a spending mandate: per-purchase cap, total budget, allowed categories, verified sellers only, no quote increases, human approval above a threshold, expiry and revocation. The buyer agent is registered in the Concordium Agent Registry (CIS-8004) with a Verified by Concordium badge.
 
 The agent's trust router asks every seller for a quote, verifies each seller through a registry verifier, runs every quote through a policy firewall with stable reason codes, re-confirms the quote just before paying, and refuses or reroutes. In the demo, CheapSIM (cheapest, unverified) is blocked, DriftMobile (verified, but raises 7 to 11 CCD at confirmation) is rejected and rerouted, and Atlas eSIM is selected. Atlas is our live store: it answers HTTP 402 and is paid over x402 on Concordium testnet with the fee sponsored, so the agent never holds gas.

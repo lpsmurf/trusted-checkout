@@ -4,6 +4,15 @@
 
 *Verified. Blocked. Rerouted. Paid. Proven.*
 
+> **Judges: 3 minutes, nothing to install**
+> 1. **Dashboard of the real testnet run** (verified buyer, CheapSIM refused, DriftMobile rerouted, Atlas paid, chain anchored): https://trusted-checkout-store.vercel.app/dashboard/
+> 2. **Buyer agent badge check** (hosted Concordium Agent Registry, testnet Agent #2051, all checks pass): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH
+> 3. **x402 payment to Atlas**, fee sponsored by the store: [c453a7c4…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54)
+> 4. **Audit-chain anchor** (`TC1:<head>` RegisterData, matches the run's chain head): [bf7d1e10…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace)
+> 5. **Refusals, not just the happy path**: the same run's [events](data/runs/full/events.jsonl) and [Accountability Passport](data/runs/full/passport.json) record the refusal (`SELLER_NOT_VERIFIED`) and the reroute (quote drift 7 → 11 CCD); a mandate block (over budget) is in [data/runs/over-budget](data/runs/over-budget/passport.json).
+>
+> **How it differs from "a shopping agent with a mandate and an ID proof":** that is our first step, not the product. Trusted Checkout adds a trust router that verifies and reroutes sellers, a hash-chained audit log, an Accountability Passport per purchase, an on-chain anchor and an EU AI Act Article 12 record, all on a live x402 store. The ID grant is narrow: one badge, bound to that badge's current on-chain owner and to the exact eligibility policy (by SHA-256 digest), proved against a single-use challenge, valid 24 hours; only the proof hash, the statement and the expiry are stored, never identity attributes.
+
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
 ## Where it fits
