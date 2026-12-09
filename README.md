@@ -6,6 +6,10 @@
 
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
+## Where it fits
+
+Concordium's agent stack answers *who is this agent* (Agent Registry, CIS-8004), *who owns it* (Verified by Concordium Keys, CIS-8) and *what business is behind it* (Verified by Concordium Domain Control). Trusted Checkout answers what a merchant needs next: *what may this agent spend*, *is the seller trustworthy and did it keep its quote*, and *can we prove what happened*.
+
 ## The problem
 
 An Agent Registry proves that an agent exists. Existence is not authority. Before a merchant (or the agent itself) lets money move, someone has to answer: who does this agent represent, what may it buy, how much, is the seller verified, did the seller change its quote, was payment settled, was the product delivered, and can all of that be checked later by someone else?
