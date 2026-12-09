@@ -1,12 +1,14 @@
 /**
  * npm run dashboard:publish : copies the dashboard and the latest run into the store's public
  * folder so the deployed store serves it at /dashboard/. Refuses a run whose chain does not
- * verify. The run file holds no secrets (delivery codes are hashes only). Redeploy after.
+ * verify, or (without --allow-simulated) one with no verified REAL payment. The run file holds no secrets (delivery codes are hashes only). Redeploy after.
  */
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readJsonl, verifyChain, validatePassport } from "@trusted-checkout/audit-passport";
 
-const src = process.argv[2] ?? "data/runs/latest";
+const args = process.argv.slice(2);
+const allowSimulated = args.includes("--allow-simulated");
+const src = args.find((a) => !a.startsWith("--")) ?? "data/runs/latest";
 const v = verifyChain(readJsonl(`${src}/events.jsonl`));
 if (!v.ok) { console.error(`refusing: chain broken at #${v.index}`); process.exit(2); }
 const run = readFileSync(`${src}/run.json`, "utf8");
@@ -21,6 +23,9 @@ if (parsed.anchor && parsed.anchor.chainHead !== v.head) { console.error("refusi
 for (const it of parsed.integrations ?? []) {
   if (it.mode === "REAL" && it.verified === undefined && /settlement|anchor/i.test(it.name)) { console.error(`refusing: integration "${it.name}" says REAL without a verified flag`); process.exit(2); }
 }
+// The deployed dashboard is the judges' evidence: it shows a run whose x402 payment is REAL unless told otherwise.
+const realPayment = (parsed.integrations ?? []).some((i: { name?: string; mode?: string; verified?: boolean }) => /x402 settlement/i.test(i.name ?? "") && i.mode === "REAL" && i.verified !== false);
+if (!realPayment && !allowSimulated) { console.error("refusing: this run has no verified REAL x402 payment (pass --allow-simulated to publish it anyway)"); process.exit(2); }
 if (/SIM-ESIM-|TESTNET-(ESIM|TOPUP|GIFT_CARD)-[0-9A-F]{8}/.test(run)) { console.error("refusing: run.json contains a delivery code"); process.exit(2); }
 const out = "apps/store-api/public/dashboard";
 mkdirSync(out, { recursive: true });

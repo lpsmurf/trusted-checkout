@@ -99,7 +99,7 @@ Node 22, pnpm 9 (`corepack enable`). The workspace uses pnpm; every script below
 pnpm install
 npm run build              # typecheck the whole workspace
 npm run lint               # tsc + guard against float money and key logging
-npm test                   # all packages (406 tests)
+npm test                   # all packages (493 tests)
 npm run demo               # full scenario: Verified. Blocked. Rerouted. Paid. Proven.
 npm run demo:happy         # Atlas only, paid
 npm run demo:unverified    # CheapSIM only, refused, nothing paid
@@ -107,6 +107,8 @@ npm run demo:quote-drift   # DriftMobile drifts 7 → 11, rerouted to Atlas
 npm run demo:over-budget   # 45 of 50 CCD already spent, everything refused
 npm run demo:payroll       # mandated payouts: 2 recipients paid, 4 blocked with reasons, Payout Passport
 npm run audit:verify       # verify data/runs/latest chain + passport
+# data/runs/full and latest hold the committed REAL testnet run; offline runs never replace it
+# and go to data/runs/<scenario>-offline/ and latest-offline/ instead (dashboard: ?run=/runs/latest-offline/run.json)
 npm run audit:tamper-test  # edit an old event in a copy: detected
 npm run audit:anchor       # anchor the latest chain head (SIMULATED unless ANCHOR_MODE=real)
 npm run card:verify        # validate Agent Cards, print canonical and hosted-bytes hashes
@@ -135,7 +137,7 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 
 ## Test results
 
-`pnpm -r test` on a fresh clone, 9 Dec 2026: **406 passed, 0 failed** (fulfillment 132, settlement 60, audit-passport 42, payroll 33, mandates 29, registry 21, store-api 17, policy-engine 16, demo 14, trust-router 13, agent 9, reputation 8, identity 7, spend-log 5). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
+`pnpm -r test` on a fresh clone, 9 Dec 2026: **493 passed, 0 failed** (fulfillment 132, settlement 69, demo 44, audit-passport 42, registry 34, payroll 33, mandates 29, store-api 27, agent 21, policy-engine 18, trust-router 18, spend-log 11, reputation 8, identity 7). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
 
 ## Limitations
 

@@ -15,3 +15,5 @@ wallet.export
 data/runs/**/delivery-secret.local.txt
 data/settlement-ledger.json
 data/events.jsonl
+# offline runs made next to a committed REAL run
+data/runs/*-offline/

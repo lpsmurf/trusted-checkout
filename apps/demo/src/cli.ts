@@ -1,6 +1,7 @@
 /**
  * npm run demo [-- --scenario=full|happy|unverified|quote-drift|over-budget]
  * Writes data/runs/<scenario>/{events.jsonl,passport.json,run.json} and copies to data/runs/latest/.
+ * An offline run never replaces a committed REAL run: it writes <scenario>-offline/ and latest-offline/ instead.
  * Real mode (on a machine with testnet keys): REGISTRY_MODE=real SETTLEMENT_MODE=real ANCHOR_MODE=real + env, see README.
  */
 import { mkdirSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync } from "node:fs";
@@ -71,7 +72,21 @@ const sellerVerifier = registryReal ? new CompositeVerifier(hosted, local) : loc
 const { anchor, why: anchorWhy } = makeAnchorFromEnv(env);
 const doAnchor = (env.ANCHOR_MODE ?? "").toLowerCase() === "real";
 
-const outDir = join(ROOT, "data/runs", scenario);
+// The committed REAL testnet run (data/runs/full and latest) is the submission's evidence: an offline
+// run never replaces a run that holds a REAL x402 payment. It goes to <name>-offline/ instead.
+const holdsRealPayment = (dir: string): boolean => {
+  try {
+    const r = JSON.parse(readFileSync(join(dir, "run.json"), "utf8"));
+    return (r.integrations ?? []).some((i: { name?: string; mode?: string }) => /x402 settlement/i.test(i.name ?? "") && i.mode === "REAL");
+  } catch { return false; }
+};
+const runDirFor = (name: string) => {
+  const dir = join(ROOT, "data/runs", name);
+  return settlement.mode !== "REAL" && holdsRealPayment(dir) ? { dir: `${dir}-offline`, name: `${name}-offline`, kept: true } : { dir, name, kept: false };
+};
+const target = runDirFor(scenario);
+const latestTarget = runDirFor("latest");
+const outDir = target.dir;
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 const audit = new AuditChain({ clock, filePath: join(outDir, "events.jsonl") });
@@ -111,7 +126,7 @@ writeJsonl(join(outDir, "events.jsonl"), audit.events());
 writeFileSync(join(outDir, "passport.json"), JSON.stringify(run.passport, null, 2) + "\n");
 writeFileSync(join(outDir, "run.json"), JSON.stringify(run, null, 2) + "\n");
 if (secret) writeFileSync(join(outDir, "delivery-secret.local.txt"), secret + "\n"); // gitignored
-const latest = join(ROOT, "data/runs/latest");
+const latest = latestTarget.dir;
 rmSync(latest, { recursive: true, force: true });
 cpSync(outDir, latest, { recursive: true });
 
@@ -125,6 +140,7 @@ for (const it of run.integrations) {
   const label = unconfirmed ? "REAL (unconfirmed)" : it.mode;
   console.log(`  ${it.mode === "REAL" && !unconfirmed ? c.g : c.y}${label.padEnd(9)}${c.x} ${it.name}: ${it.evidence}${it.link ? " " + it.link : ""}`);
 }
-console.log(`\nFinal state: ${run.purchase.state}. Files: data/runs/${scenario}/ (also data/runs/latest/). Dashboard: npm run dashboard`);
-if (existsSync(join(outDir, "delivery-secret.local.txt"))) console.log(`${c.d}Delivery code kept locally in data/runs/${scenario}/delivery-secret.local.txt (gitignored, never in the audit log).${c.x}`);
+console.log(`\nFinal state: ${run.purchase.state}. Files: data/runs/${target.name}/ (also data/runs/${latestTarget.name}/). Dashboard: npm run dashboard`);
+if (target.kept || latestTarget.kept) console.log(`${c.y}Kept the committed REAL testnet run in data/runs/${target.kept ? scenario : "latest"}/; this offline run is in data/runs/${target.name}/. View it at http://localhost:4000/?run=/runs/${latestTarget.name}/run.json${c.x}`);
+if (existsSync(join(outDir, "delivery-secret.local.txt"))) console.log(`${c.d}Delivery code kept locally in data/runs/${target.name}/delivery-secret.local.txt (gitignored, never in the audit log).${c.x}`);
 process.exit(0);
