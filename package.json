@@ -30,7 +30,9 @@
     "dashboard": "tsx apps/dashboard/serve.ts",
     "submission:verify": "tsx scripts/submission-verify.ts",
     "dashboard:publish": "tsx scripts/publish-dashboard.ts",
-    "demo:payroll": "tsx scripts/demo-payroll.ts"
+    "demo:payroll": "tsx scripts/demo-payroll.ts",
+    "site:dev": "pnpm --filter site dev",
+    "site:build": "pnpm --filter site build"
   },
   "devDependencies": {
     "@types/node": "^22",
