@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": false, "types": ["node"] },
-  "include": ["packages/*/src", "apps/store-api/src", "apps/agent/src", "scripts"]
+  "include": ["packages/*/src", "apps/store-api/src", "apps/agent/src", "apps/demo/src", "apps/dashboard/*.ts", "scripts"]
 }
