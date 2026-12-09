@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Trusted Checkout: an AI agent buys only inside a signed mandate, from verified sellers, and leaves a proof on Concordium. Verified, Blocked, Rerouted, Paid, Proven.">
+  <style>
+    .t{font:700 60px ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}
+    .s{font:400 22px ui-sans-serif,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#8b98a5}
+    .m{font:500 15px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8b98a5}
+    .v{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+    .h{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8b98a5}
+    .n{opacity:0;animation:in .5s ease-out forwards}
+    .anchor{fill:none;stroke:#6fb2ff;stroke-width:2;stroke-dasharray:6 6;stroke-dashoffset:300;animation:draw 1.6s ease-out 2.7s forwards}
+    @keyframes in{to{opacity:1}}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion:reduce){.n{animation:none;opacity:1}.anchor{animation:none;stroke-dashoffset:0}}
+  </style>
+  <rect width="1200" height="300" rx="16" fill="#0b0f14"/>
+  <text x="60" y="118" class="t">Trusted Checkout</text>
+  <text x="62" y="163" class="s">Your AI agent spends inside a signed mandate,</text>
+  <text x="62" y="195" class="s">only with verified sellers, and proves every cent.</text>
+  <text x="62" y="250" class="m">Concordium · Agent Registry · ID proofs · x402 · testnet</text>
+  <line x1="758" y1="138" x2="787" y2="138" stroke="#2a3542" stroke-width="2"/><line x1="863" y1="138" x2="892" y2="138" stroke="#2a3542" stroke-width="2"/><line x1="968" y1="138" x2="997" y2="138" stroke="#2a3542" stroke-width="2"/><line x1="1073" y1="138" x2="1102" y2="138" stroke="#2a3542" stroke-width="2"/>
+  <g class="n" style="animation-delay:0.35s"><rect x="682" y="118" width="76" height="40" rx="8" fill="#111821" stroke="#3ddc97" stroke-width="1.5"/><text x="720" y="143" class="v" fill="#3ddc97" text-anchor="middle">Verified</text></g><g class="n" style="animation-delay:0.80s"><rect x="787" y="118" width="76" height="40" rx="8" fill="#111821" stroke="#ff7a66" stroke-width="1.5"/><text x="825" y="143" class="v" fill="#ff7a66" text-anchor="middle">Blocked</text></g><g class="n" style="animation-delay:1.25s"><rect x="892" y="118" width="76" height="40" rx="8" fill="#111821" stroke="#6fb2ff" stroke-width="1.5"/><text x="930" y="143" class="v" fill="#6fb2ff" text-anchor="middle">Rerouted</text></g><g class="n" style="animation-delay:1.70s"><rect x="997" y="118" width="76" height="40" rx="8" fill="#111821" stroke="#3ddc97" stroke-width="1.5"/><text x="1035" y="143" class="v" fill="#3ddc97" text-anchor="middle">Paid</text></g><g class="n" style="animation-delay:2.15s"><rect x="1102" y="118" width="76" height="40" rx="8" fill="#111821" stroke="#6fb2ff" stroke-width="1.5"/><text x="1140" y="143" class="v" fill="#6fb2ff" text-anchor="middle">Proven</text></g>
+  <text x="720" y="186" class="h" text-anchor="middle">badge</text><text x="825" y="186" class="h" text-anchor="middle">mandate</text><text x="930" y="186" class="h" text-anchor="middle">quote</text><text x="1035" y="186" class="h" text-anchor="middle">x402</text><text x="1140" y="186" class="h" text-anchor="middle">TC1:head</text>
+  <path class="anchor" d="M720 206 L720 236 L1140 236 L1140 206"/>
+  <text x="930" y="262" class="v" fill="#6fb2ff" text-anchor="middle">audit chain head anchored on chain</text>
+</svg>
