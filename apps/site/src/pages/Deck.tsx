@@ -221,8 +221,14 @@ export default function Deck() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(index + 1) }
-      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(index - 1) }
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault()
+        go(index + 1)
+      }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+        e.preventDefault()
+        go(index - 1)
+      }
       if (e.key === 'Home') go(0)
       if (e.key === 'End') go(total - 1)
     }
@@ -244,7 +250,10 @@ export default function Deck() {
         </div>
       </div>
       <div ref={frame} className="deck-frame absolute left-1/2 top-16" style={{ width: 1280 * scale, height: 720 * scale, transform: 'translateX(-50%)' }}>
-        <div className="deck-stage shadow-[0_0_0_1px_#D0D5DD]" style={{ transform: `scale(${scale})` }} onClick={e => { if ((e.target as HTMLElement).closest('a,button')) return; go(index + 1) }}>
+        <div className="deck-stage shadow-[0_0_0_1px_#D0D5DD]" style={{ transform: `scale(${scale})` }} onClick={e => {
+          if ((e.target as HTMLElement).closest('a,button')) return
+          go(index + 1)
+        }}>
           {list.map((s, i) => (
             <Slide key={s.title} n={i + 1} total={total} current={i === index} title={s.title}>{s.body}</Slide>
           ))}

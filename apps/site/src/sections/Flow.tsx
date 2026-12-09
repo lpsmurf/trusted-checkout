@@ -10,9 +10,9 @@ function StepCard({ step, index }: { step: Step, index: number }) {
     <div className="card p-6 md:p-7">
       <p className="font-mono text-[13px] text-ink-2">Step {index + 1} of 5</p>
       <h3 className="mt-2 text-[24px] font-bold md:text-[28px]">{step.word}. {step.title}</h3>
-      <p className="mt-3 text-ink-2">{step.body}</p>
+      <p className="mt-3 max-w-[60ch] text-ink-2">{step.body}</p>
       <div className="mt-4"><StepModes step={step} /></div>
-      <div className="mt-5 rounded-xl border border-hairline bg-alt px-4 py-2">{step.artefact}</div>
+      <div className="mt-5 rounded-xl bg-alt px-4 py-2">{step.artefact}</div>
     </div>
   )
 }

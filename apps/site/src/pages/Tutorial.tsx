@@ -28,14 +28,14 @@ function Watch() {
         {!done ? (
           <>
             <p className="font-mono text-[13px] text-ink-2">Step {i + 1} of {steps.length}. {sourceLabel(state)}</p>
-            <h3 className="mt-2 text-[26px] font-bold">{step.word}. {step.title}</h3>
-            <p className="mt-3 text-ink-2">{step.body}</p>
+            <h2 className="mt-2 text-[26px] font-bold">{step.word}. {step.title}</h2>
+            <p className="mt-3 max-w-[60ch] text-ink-2">{step.body}</p>
             <div className="mt-4"><StepModes step={step} /></div>
-            <div className="mt-5 rounded-xl border border-hairline bg-alt px-4 py-2">{step.artefact}</div>
+            <div className="mt-5 rounded-xl bg-alt px-4 py-2">{step.artefact}</div>
           </>
         ) : (
           <>
-            <h3 className="text-[26px] font-bold">That was the whole run</h3>
+            <h2 className="text-[26px] font-bold">That was the whole run</h2>
             <p className="mt-3 text-ink-2">Open the same run on the judge dashboard, or check the two transactions yourself.</p>
             <ul className="mt-5 space-y-2">
               <li><a className="link" href={DASHBOARD} target="_blank" rel="noreferrer">Judge dashboard</a></li>

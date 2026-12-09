@@ -14,7 +14,7 @@ export function Hash({ hash, chars = 16, link = true, className = '' }: Props) {
       speed={28}
       characters="0123456789abcdef"
       className="text-inherit"
-      encryptedClassName="text-ink-2/60"
+      encryptedClassName="text-ink-2"
       aria-hidden="true"
     />
   )

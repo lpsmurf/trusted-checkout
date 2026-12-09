@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '../lib/motion'
 
 const Threads = lazy(() => import('../vendor/reactbits/Threads'))
@@ -15,11 +15,31 @@ function StaticLines() {
   )
 }
 
+// The WebGL effect only runs on wide screens, once the page is idle. Small screens and reduced motion get static lines.
+function useDeferredWide(): boolean {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) return
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+    let id = 0
+    const start = () => setOn(true)
+    if (w.requestIdleCallback) id = w.requestIdleCallback(start, { timeout: 2500 })
+    else id = window.setTimeout(start, 1200)
+    return () => {
+      const c = (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback
+      if (c) c(id)
+      clearTimeout(id)
+    }
+  }, [])
+  return on
+}
+
 export function HeroBackground() {
   const reduced = usePrefersReducedMotion()
+  const wide = useDeferredWide()
   return (
     <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
-      {reduced ? <StaticLines /> : (
+      {reduced || !wide ? <StaticLines /> : (
         <Suspense fallback={<StaticLines />}>
           <Threads className="absolute inset-0" color="#2A5BF0" opacity={0.14} amplitude={1.2} distance={0.3} lineCount={40} speed={0.25} brightness={1} enableMouseInteraction={false} />
         </Suspense>

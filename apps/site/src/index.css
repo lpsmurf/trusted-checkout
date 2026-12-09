@@ -33,6 +33,9 @@
   body { font-family: var(--font-sans); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.12; }
   a { color: inherit; }
+  p, li, dd { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+  input::placeholder { color: #667085; opacity: 1; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   code, kbd, pre, .font-mono { font-variant-ligatures: none; }
   ::selection { background: var(--color-tint); }

@@ -68,7 +68,7 @@ export function HowItWorks() {
             </g>
           ))}
           <circle r="6" fill="#2A5BF0" cx={reduced ? c(byId('settle')).x : undefined} cy={reduced ? c(byId('settle')).y - H / 2 - 4 : undefined}>
-            {!reduced && <animateMotion dur="7s" repeatCount="indefinite" path={dotPath} keyPoints="0;1" keyTimes="0;1" calcMode="linear" />}
+            {!reduced && <animateMotion dur="7s" repeatCount="indefinite" path={dotPath} calcMode="linear" />}
           </circle>
         </svg>
       </div>

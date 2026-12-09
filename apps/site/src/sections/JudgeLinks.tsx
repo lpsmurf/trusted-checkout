@@ -21,7 +21,10 @@ export function JudgeLinks() {
             {DEMO_VIDEO && <li><a className="link" href={DEMO_VIDEO} target="_blank" rel="noreferrer">Demo video</a></li>}
           </ul>
         </div>
-        <form className="card p-6 md:p-7" onSubmit={e => { e.preventDefault(); if (valid) window.open(explorer(clean), '_blank', 'noopener') }}>
+        <form className="card p-6 md:p-7" onSubmit={e => {
+          e.preventDefault()
+          if (valid) window.open(explorer(clean), '_blank', 'noopener')
+        }}>
           <label htmlFor="hash" className="font-display text-[18px] font-bold">Check a hash</label>
           <p className="mt-1 text-[15px] text-ink-2">Paste a testnet transaction hash and open it on CCDExplorer. Nothing is sent to us.</p>
           <input id="hash" value={value} onChange={e => setValue(e.target.value)} spellCheck={false} autoComplete="off" placeholder="64 hex characters" className="mt-4 w-full rounded-[12px] border border-hairline px-4 py-3 font-mono text-[14px] outline-none focus:border-accent focus-visible:outline-2 focus-visible:outline-accent" aria-describedby="hash-hint" />

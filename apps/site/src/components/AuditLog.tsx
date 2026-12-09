@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import AnimatedList from '../vendor/reactbits/AnimatedList'
 import type { AuditEvent } from '../lib/run'
 
@@ -18,8 +18,12 @@ const flat = {
 } as CSSProperties
 
 export function AuditLog({ events }: { events: AuditEvent[] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.querySelector('[role=listbox]')?.setAttribute('aria-label', `Audit events, ${events.length} in total`)
+  }, [events.length])
   return (
-    <div aria-label={`Audit log, ${events.length} events`} role="region">
+    <div ref={ref} aria-label={`Audit log, ${events.length} events`} role="region">
       <AnimatedList
         items={events.map(e => ({ id: e.eventId, title: e.type, meta: e.hash.slice(0, 12) }))}
         theme="light"
@@ -29,6 +33,7 @@ export function AuditLog({ events }: { events: AuditEvent[] }) {
         radius={12}
         gap={6}
         animateOnce
+        animation="fade"
         showGradients={false}
         selectOnHover={false}
         enableArrowNavigation={false}

@@ -12,11 +12,11 @@ const faqs: { q: string, a: ReactNode }[] = [
   },
   {
     q: 'What is real on testnet and what is simulated?',
-    a: <>Real on testnet: the buyer agent registration, the store&apos;s identity gate, the x402 payment and the audit anchor. Simulated: seller verification, which uses a local registry fixture because the demo sellers have no testnet badge yet, and the eSIM codes, which are testnet mock codes. The <Link className="link" to="/#real">full table</Link> lists every integration.</>,
+    a: <>Real on testnet: the buyer agent registration, the store’s identity gate, the x402 payment and the audit anchor. Simulated: seller verification, which uses a local registry fixture because the demo sellers have no testnet badge yet, and the eSIM codes, which are testnet mock codes. The <Link className="link" to="/#real">full table</Link> lists every integration.</>,
   },
   {
     q: 'Who pays the network fee?',
-    a: <>The store. Payments use sponsored transactions, so the store&apos;s sponsor account pays the fee and the agent pays 0. You can see this on the <a className="link" href={explorer(PROOF_TXS[2].hash)} target="_blank" rel="noreferrer">payment transaction</a>.</>,
+    a: <>The store. Payments use sponsored transactions, so the store’s sponsor account pays the fee and the agent pays 0. You can see this on the <a className="link" href={explorer(PROOF_TXS[2].hash)} target="_blank" rel="noreferrer">payment transaction</a>.</>,
   },
   {
     q: 'What happens if a seller raises its price?',
@@ -24,7 +24,7 @@ const faqs: { q: string, a: ReactNode }[] = [
   },
   {
     q: 'What if the agent is compromised?',
-    a: <>The mandate still bounds it: 20 CCD per purchase, 50 CCD in total, eSIM and airtime only, verified sellers only, and human approval above 15 CCD. Each payment challenge is bound to the recipient, amount, asset, purchase id and quote expiry, and the agent checks that the store&apos;s 402 request matches the approved quote. The owner can revoke the mandate at any time.</>,
+    a: <>The mandate still bounds it: 20 CCD per purchase, 50 CCD in total, eSIM and airtime only, verified sellers only, and human approval above 15 CCD. Each payment challenge is bound to the recipient, amount, asset, purchase id and quote expiry, and the agent checks that the store’s 402 request matches the approved quote. The owner can revoke the mandate at any time.</>,
   },
   {
     q: 'How do I check a run myself?',
@@ -65,16 +65,19 @@ export default function Faq() {
             </div>
           </div>
         </div>
-        <AccordionRoot defaultValue="faq-0" className="!rounded-[16px] !border-hairline !divide-hairline bg-white">
+        <div>
+          <h2 className="sr-only">Questions and answers</h2>
+          <AccordionRoot defaultValue="faq-0" className="!rounded-[16px] !border-hairline !divide-hairline bg-white">
           {faqs.map((f, i) => (
             <AccordionItem key={f.q} value={`faq-${i}`}>
               <AccordionHeader>
                 <AccordionTrigger className="!px-6 !py-5 !text-[17px] !font-semibold">{f.q}</AccordionTrigger>
               </AccordionHeader>
-              <AccordionPanel className="!text-[16px] !text-ink-2"><div className="px-2 pb-1">{f.a}</div></AccordionPanel>
+              <AccordionPanel className="!text-[16px] !text-ink-2"><div className="max-w-[60ch] px-2 pb-1">{f.a}</div></AccordionPanel>
             </AccordionItem>
           ))}
         </AccordionRoot>
+        </div>
       </div>
     </div>
   )
