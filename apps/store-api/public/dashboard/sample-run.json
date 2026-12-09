@@ -416,7 +416,7 @@
     },
     "deliveryEvidenceHash": "2e310ff1f235e85e8234351531855baf838c7dd12bc4d057a91d994d219c7d61",
     "finalState": "completed",
-    "eventChainHead": "c0679983d78160e5b4bb222388fc603c385fc6621b751b010ccc3978e901524f",
+    "eventChainHead": "d17f141a1fc1b7e9ca5bd557eed7a91aaf6089036f782702d22a0771b77b5e6e",
     "eventCount": 23,
     "anchor": null,
     "generatedAt": "2026-12-09T14:02:51.000Z"
@@ -432,7 +432,7 @@
         "mandateHash": "df91f8d5b4beb3a66ba3d1063181b6b593d9e889a1e7e5b470ae911a602116ee"
       },
       "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "hash": "de4bc8da67f1fdf8c60425f675eca659122f670880af5018d9fe586ada91bd51"
+      "hash": "cbeb4d80860da30f559932aeb9f9dbf13896d0deae3399a949279564885603ad"
     },
     {
       "eventId": "evt_002",
@@ -444,8 +444,8 @@
         "badge": "JyP9Twictrjsu9cE8DdaH",
         "registry": "12802.0"
       },
-      "prevHash": "de4bc8da67f1fdf8c60425f675eca659122f670880af5018d9fe586ada91bd51",
-      "hash": "49b110b86ddca48525c6588b50c4c92c90011f331afe7216879fc7b58df0340d"
+      "prevHash": "cbeb4d80860da30f559932aeb9f9dbf13896d0deae3399a949279564885603ad",
+      "hash": "eeb181f41a14b7b3ee651d03099dbe78dbb45ef495df6b32a9be503ead7ff829"
     },
     {
       "eventId": "evt_003",
@@ -460,8 +460,8 @@
         ],
         "category": "esim"
       },
-      "prevHash": "49b110b86ddca48525c6588b50c4c92c90011f331afe7216879fc7b58df0340d",
-      "hash": "b2e630e8e117552925cf88e638e62d6d72950c0c1fd173d687c8982ab3fbc30a"
+      "prevHash": "eeb181f41a14b7b3ee651d03099dbe78dbb45ef495df6b32a9be503ead7ff829",
+      "hash": "7141ef64631b90a8c9d4a8906718e2171d918b2e44d1a6226fa65d4306c8c32b"
     },
     {
       "eventId": "evt_004",
@@ -475,8 +475,8 @@
           "no badge presented"
         ]
       },
-      "prevHash": "b2e630e8e117552925cf88e638e62d6d72950c0c1fd173d687c8982ab3fbc30a",
-      "hash": "ce19e375ad6d3572932257d932088df114e25d4ac494bfac9ebd9c0f343f78a6"
+      "prevHash": "7141ef64631b90a8c9d4a8906718e2171d918b2e44d1a6226fa65d4306c8c32b",
+      "hash": "2a828aa58a0026602b20733e3335a45a88ef8d7b899520b0418e6f744c488f6a"
     },
     {
       "eventId": "evt_005",
@@ -487,8 +487,8 @@
         "sellerAgentId": "agent:cheapsim",
         "code": "SELLER_NOT_VERIFIED"
       },
-      "prevHash": "ce19e375ad6d3572932257d932088df114e25d4ac494bfac9ebd9c0f343f78a6",
-      "hash": "d8fd4531586334a4c74de4ec4bda217dd36e953959aa15be153e9f86b6c7ddea"
+      "prevHash": "2a828aa58a0026602b20733e3335a45a88ef8d7b899520b0418e6f744c488f6a",
+      "hash": "4baefa744f28d42855930064327e317502716e52738dd593cfe65cd0fafcf84c"
     },
     {
       "eventId": "evt_006",
@@ -499,8 +499,8 @@
         "sellerAgentId": "agent:cheapsim",
         "code": "SELLER_NOT_VERIFIED"
       },
-      "prevHash": "d8fd4531586334a4c74de4ec4bda217dd36e953959aa15be153e9f86b6c7ddea",
-      "hash": "60d022f26d813f6677d86a5562e77cbc1ecc9f6636b1c43dc48a3a83f8002e10"
+      "prevHash": "4baefa744f28d42855930064327e317502716e52738dd593cfe65cd0fafcf84c",
+      "hash": "e0aa91006d77d52b567f9e3d61277f1b428855ec42e08e4d88378358735bf31a"
     },
     {
       "eventId": "evt_007",
@@ -511,8 +511,8 @@
         "sellerAgentId": "agent:driftmobile",
         "badge": "Dm4kR2s8LqTn7wXyZp1Ab"
       },
-      "prevHash": "60d022f26d813f6677d86a5562e77cbc1ecc9f6636b1c43dc48a3a83f8002e10",
-      "hash": "546ce1235cff86a84ca09c3387d4574db9db906989961794c90a2a6d3612555d"
+      "prevHash": "e0aa91006d77d52b567f9e3d61277f1b428855ec42e08e4d88378358735bf31a",
+      "hash": "03547fdca0e4edaa175a1567d293be22ba0fe2cb78434fc61240ba3a30824684"
     },
     {
       "eventId": "evt_008",
@@ -524,8 +524,8 @@
         "quoteId": "q_drift_1",
         "amount": 7000000
       },
-      "prevHash": "546ce1235cff86a84ca09c3387d4574db9db906989961794c90a2a6d3612555d",
-      "hash": "2973f67a9d6ce504d0efeedd51573989533e56c0321da471c6dde8fb15523aea"
+      "prevHash": "03547fdca0e4edaa175a1567d293be22ba0fe2cb78434fc61240ba3a30824684",
+      "hash": "efd5cf7cecfc9e47cbc7169df8488c78a9d17168504e9cb57ec85c8a119d23de"
     },
     {
       "eventId": "evt_009",
@@ -537,8 +537,8 @@
         "originalAmount": 7000000,
         "confirmedAmount": 11000000
       },
-      "prevHash": "2973f67a9d6ce504d0efeedd51573989533e56c0321da471c6dde8fb15523aea",
-      "hash": "8e83341045fc2b0dc21de5e3e0e2f3986fb3d26b49b018dd473462b7799f943d"
+      "prevHash": "efd5cf7cecfc9e47cbc7169df8488c78a9d17168504e9cb57ec85c8a119d23de",
+      "hash": "b3dde279f205bac46298c245f3658911ceb20bf795e093fd04e4652777104495"
     },
     {
       "eventId": "evt_010",
@@ -549,8 +549,8 @@
         "sellerAgentId": "agent:driftmobile",
         "code": "QUOTE_INCREASED"
       },
-      "prevHash": "8e83341045fc2b0dc21de5e3e0e2f3986fb3d26b49b018dd473462b7799f943d",
-      "hash": "c20e26722ff0ee02f3093aaf03cb8d11bd276bdab55e5e361d492d968502b7a4"
+      "prevHash": "b3dde279f205bac46298c245f3658911ceb20bf795e093fd04e4652777104495",
+      "hash": "e2c1dfe5c48dcb729f0afaed33645d5c2bf73569711b69c6260ea2de2bef8652"
     },
     {
       "eventId": "evt_011",
@@ -561,8 +561,8 @@
         "sellerAgentId": "agent:driftmobile",
         "code": "QUOTE_INCREASED"
       },
-      "prevHash": "c20e26722ff0ee02f3093aaf03cb8d11bd276bdab55e5e361d492d968502b7a4",
-      "hash": "8acf2ca7044aea9d6cc132481854054a97d47ec74f509f5cfe1f387584f8f6db"
+      "prevHash": "e2c1dfe5c48dcb729f0afaed33645d5c2bf73569711b69c6260ea2de2bef8652",
+      "hash": "170ebef66a9c036ed083bc30af889cfdb81a52db0c253e3ea936ebacfa3895ed"
     },
     {
       "eventId": "evt_012",
@@ -573,8 +573,8 @@
         "from": "agent:driftmobile",
         "to": "agent:atlas-esim"
       },
-      "prevHash": "8acf2ca7044aea9d6cc132481854054a97d47ec74f509f5cfe1f387584f8f6db",
-      "hash": "93adbb6e04213606e33912fd886500f70acddb7d9cb1adfe6d95f9e9d12885f3"
+      "prevHash": "170ebef66a9c036ed083bc30af889cfdb81a52db0c253e3ea936ebacfa3895ed",
+      "hash": "91bcf1604a71474167901a16237d67bd4272dbdb0d916454281dd46b2c4281fb"
     },
     {
       "eventId": "evt_013",
@@ -585,8 +585,8 @@
         "sellerAgentId": "agent:atlas-esim",
         "badge": "At8sVn3QwE5rY6uI0oP2c"
       },
-      "prevHash": "93adbb6e04213606e33912fd886500f70acddb7d9cb1adfe6d95f9e9d12885f3",
-      "hash": "3a782d30942c1ab5fb4b7f864aab8122ebee87657fce7d174f736a3488772720"
+      "prevHash": "91bcf1604a71474167901a16237d67bd4272dbdb0d916454281dd46b2c4281fb",
+      "hash": "5a051a8d1f2586fa5593fc0e040878cb5f366ba275b1e2dcf8dc56d4b5935d85"
     },
     {
       "eventId": "evt_014",
@@ -598,8 +598,8 @@
         "quoteId": "q_atlas_1",
         "amount": 8000000
       },
-      "prevHash": "3a782d30942c1ab5fb4b7f864aab8122ebee87657fce7d174f736a3488772720",
-      "hash": "e043116c342aece96708da99700ddba8a48dd8155cf4d1a4ad1faa3566779122"
+      "prevHash": "5a051a8d1f2586fa5593fc0e040878cb5f366ba275b1e2dcf8dc56d4b5935d85",
+      "hash": "a5bad2445892d5f29b65da627153bae9b1179ecb820cb0ef40229e390d7e30dd"
     },
     {
       "eventId": "evt_015",
@@ -610,8 +610,8 @@
         "sellerAgentId": "agent:atlas-esim",
         "amount": 8000000
       },
-      "prevHash": "e043116c342aece96708da99700ddba8a48dd8155cf4d1a4ad1faa3566779122",
-      "hash": "e4642719134bee16d8170b103fd7d846b16c6fb435c2ea1c03dec2819ed09e8a"
+      "prevHash": "a5bad2445892d5f29b65da627153bae9b1179ecb820cb0ef40229e390d7e30dd",
+      "hash": "494c4cb15d670c5e714747ed89cec938a975610ad55f152e51881bdfd8aaa7ad"
     },
     {
       "eventId": "evt_016",
@@ -621,8 +621,8 @@
       "payload": {
         "purchaseId": "pur_7f3c2a91"
       },
-      "prevHash": "e4642719134bee16d8170b103fd7d846b16c6fb435c2ea1c03dec2819ed09e8a",
-      "hash": "f7748f177630856d19bea24b9e04c2a39386fd8fb0c6fb48acfc031894a02951"
+      "prevHash": "494c4cb15d670c5e714747ed89cec938a975610ad55f152e51881bdfd8aaa7ad",
+      "hash": "44999180eb0d9c2d63a6b91e11bfd4ea4a138110797bb044a82162376ce65e02"
     },
     {
       "eventId": "evt_017",
@@ -632,8 +632,8 @@
       "payload": {
         "approvedBy": "policy (below human-approval threshold)"
       },
-      "prevHash": "f7748f177630856d19bea24b9e04c2a39386fd8fb0c6fb48acfc031894a02951",
-      "hash": "b28a674912223b9b5bfbd1fdd2c102419ce4965aef3ccd6f6696bfc6ce5f496b"
+      "prevHash": "44999180eb0d9c2d63a6b91e11bfd4ea4a138110797bb044a82162376ce65e02",
+      "hash": "1a8637afbb61c210dfa5d6b8e05b13bb6f64b3ffebfdd1af712e44c905c18a34"
     },
     {
       "eventId": "evt_018",
@@ -644,8 +644,8 @@
         "amount": 8000000,
         "payTo": "3aT1asEsimPayToAddrSAMPLE000000000000000000000"
       },
-      "prevHash": "b28a674912223b9b5bfbd1fdd2c102419ce4965aef3ccd6f6696bfc6ce5f496b",
-      "hash": "0d92fc7d9b8b02f883d70089870aaa796abb382fe7b3c66c66959079f842692c"
+      "prevHash": "1a8637afbb61c210dfa5d6b8e05b13bb6f64b3ffebfdd1af712e44c905c18a34",
+      "hash": "0cfdb376dd52967491c1f7e05d43fb9570fc4e44e6d6a4a85a31b23ea6229e90"
     },
     {
       "eventId": "evt_019",
@@ -656,8 +656,8 @@
         "scheme": "x402",
         "mode": "SIMULATED"
       },
-      "prevHash": "0d92fc7d9b8b02f883d70089870aaa796abb382fe7b3c66c66959079f842692c",
-      "hash": "089c6c46c04ea940e7bca33156bcd20301031b10b917f0e1286e7d38ee651fdb"
+      "prevHash": "0cfdb376dd52967491c1f7e05d43fb9570fc4e44e6d6a4a85a31b23ea6229e90",
+      "hash": "42f881e3960066b11a5833a2ee9a52ae875d7d31ce3c57915cb6a257942a75fb"
     },
     {
       "eventId": "evt_020",
@@ -668,8 +668,8 @@
         "mode": "SIMULATED",
         "txHash": null
       },
-      "prevHash": "089c6c46c04ea940e7bca33156bcd20301031b10b917f0e1286e7d38ee651fdb",
-      "hash": "d4140a61ea8311a5c5e9482957df0edad0c7c6e073a0196c3d71b10569e3eb94"
+      "prevHash": "42f881e3960066b11a5833a2ee9a52ae875d7d31ce3c57915cb6a257942a75fb",
+      "hash": "1479e9bd306e2599009e31008b2f1a51b93542d05a8bc233077229fd3c954dbf"
     },
     {
       "eventId": "evt_021",
@@ -679,8 +679,8 @@
       "payload": {
         "evidenceHash": "2e310ff1f235e85e8234351531855baf838c7dd12bc4d057a91d994d219c7d61"
       },
-      "prevHash": "d4140a61ea8311a5c5e9482957df0edad0c7c6e073a0196c3d71b10569e3eb94",
-      "hash": "396867b5441e3cdedb3a5f4fe9f6024992ad2a57dfc5ed7ca4a9314b4aff25ef"
+      "prevHash": "1479e9bd306e2599009e31008b2f1a51b93542d05a8bc233077229fd3c954dbf",
+      "hash": "4a227e0f62db3a95c57c3416acef065d912e7fa0c335166201393ae8ad099c29"
     },
     {
       "eventId": "evt_022",
@@ -688,8 +688,8 @@
       "type": "state.completed",
       "timestamp": "2026-12-09T14:02:40.400Z",
       "payload": {},
-      "prevHash": "396867b5441e3cdedb3a5f4fe9f6024992ad2a57dfc5ed7ca4a9314b4aff25ef",
-      "hash": "68f87db72c8efd01a98df3309c7d8178ecfcce732daa558c6d7608734c481b20"
+      "prevHash": "4a227e0f62db3a95c57c3416acef065d912e7fa0c335166201393ae8ad099c29",
+      "hash": "3f2736e7ff2fabe77a8cc8953f499de7cf689f6e3f39f76b9b5be14205fe7a0a"
     },
     {
       "eventId": "evt_023",
@@ -699,13 +699,13 @@
       "payload": {
         "purchaseId": "pur_7f3c2a91"
       },
-      "prevHash": "68f87db72c8efd01a98df3309c7d8178ecfcce732daa558c6d7608734c481b20",
-      "hash": "c0679983d78160e5b4bb222388fc603c385fc6621b751b010ccc3978e901524f"
+      "prevHash": "3f2736e7ff2fabe77a8cc8953f499de7cf689f6e3f39f76b9b5be14205fe7a0a",
+      "hash": "d17f141a1fc1b7e9ca5bd557eed7a91aaf6089036f782702d22a0771b77b5e6e"
     }
   ],
   "chain": {
     "ok": true,
-    "head": "c0679983d78160e5b4bb222388fc603c385fc6621b751b010ccc3978e901524f",
+    "head": "d17f141a1fc1b7e9ca5bd557eed7a91aaf6089036f782702d22a0771b77b5e6e",
     "count": 23
   },
   "anchor": null,

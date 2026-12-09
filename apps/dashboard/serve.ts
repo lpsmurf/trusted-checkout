@@ -1,6 +1,7 @@
 /**
  * Zero-dependency static server for the judge dashboard.
  *   /                     -> apps/dashboard/index.html
+ *   /verify-chain.js      -> apps/dashboard/verify-chain.js (audit-chain verifier the page imports)
  *   /sample-run.json      -> apps/dashboard/sample-run.json
  *   /run.json             -> <repo>/data/runs/latest/run.json (404 if missing)
  *   /runs/<name>/run.json -> <repo>/data/runs/<name>/run.json (name: /^[a-z0-9-]+$/)
@@ -16,7 +17,7 @@ const repoRoot = join(here, "..", "..");
 const runsDir = join(repoRoot, "data", "runs");
 const port = Number(process.env.PORT ?? 4000);
 
-const TYPES = { html: "text/html; charset=utf-8", json: "application/json; charset=utf-8" } as const;
+const TYPES = { html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8" } as const;
 
 async function sendFile(res: ServerResponse, path: string, type: keyof typeof TYPES): Promise<void> {
   try {
@@ -41,6 +42,7 @@ const server = createServer((req, res) => {
   }
   const path = new URL(req.url ?? "/", "http://localhost").pathname;
   if (path === "/" || path === "/index.html") return void sendFile(res, join(here, "index.html"), "html");
+  if (path === "/verify-chain.js") return void sendFile(res, join(here, "verify-chain.js"), "js");
   if (path === "/sample-run.json") return void sendFile(res, join(here, "sample-run.json"), "json");
   if (path === "/run.json") return void sendFile(res, join(runsDir, "latest", "run.json"), "json");
   const m = /^\/runs\/([a-z0-9-]+)\/run\.json$/.exec(path);

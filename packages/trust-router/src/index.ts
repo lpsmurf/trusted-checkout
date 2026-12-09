@@ -1,5 +1,6 @@
+import { hashCanonical } from "@trusted-checkout/shared";
 import type {
-  AuditSink, Mandate, PolicyCode, PolicyDecision, ProviderEvaluation, PurchaseRequest, Quote, RouteResult, SellerAgent, SellerVerifier,
+  AgentCard, AuditSink, Mandate, PolicyCode, PolicyDecision, ProviderEvaluation, PurchaseRequest, Quote, RouteResult, SellerAgent, SellerVerification, SellerVerifier,
 } from "@trusted-checkout/shared";
 // Cross-workspace relative import: trust-router has no linked dependency on @trusted-checkout/policy-engine.
 import { PolicyFirewall, POLICY_VERSION, formatMoney, type PolicyInput } from "@trusted-checkout/policy-engine";
@@ -42,7 +43,9 @@ export async function route(input: RouteInput): Promise<RouteResult> {
     const sid = seller.agentId;
     audit.append(pid, "router.discovered", { sellerAgentId: sid, sellerName: seller.name, category: request.category });
 
-    const verification = await verifier.verify({ agentId: sid, card: seller.card, badge: seller.badge ?? null });
+    // Verify a frozen copy and take the payee only from it: the seller object cannot swap its card after verification.
+    const card = structuredClone(seller.card);
+    const verification = await verifier.verify({ agentId: sid, card: structuredClone(card), badge: seller.badge ?? null });
     audit.append(pid, verification.verified ? "seller.verified" : "seller.unverified", {
       sellerAgentId: sid, mode: verification.mode, source: verification.source, badge: verification.badge ?? null,
       registry: verification.registry ?? null, cardHash: verification.cardHash ?? null, issues: verification.issues,
@@ -70,7 +73,7 @@ export async function route(input: RouteInput): Promise<RouteResult> {
       continue;
     }
 
-    const payeeIssue = checkQuoteIdentity(seller, original);
+    const payeeIssue = checkQuoteIdentity(sid, card, verification, original);
     if (payeeIssue) { reject(refusal("SELLER_NOT_VERIFIED", payeeIssue), original, null, "quote"); continue; }
 
     const policyBase = { mandate, verification, spentSoFar, now, seenKeys, humanApproved };
@@ -78,7 +81,7 @@ export async function route(input: RouteInput): Promise<RouteResult> {
     if (!pre.allowed && !pre.escalate) { reject(pre, original, null, "preflight"); continue; }
 
     const final = await seller.confirm(original, now);
-    const finalIssue = checkQuoteIdentity(seller, final, original);
+    const finalIssue = checkQuoteIdentity(sid, card, verification, final, original);
     if (finalIssue) { reject(refusal("SELLER_NOT_VERIFIED", finalIssue), original, final, "final"); continue; }
 
     const decision = runPolicy({ ...policyBase, quote: final, originalQuote: original, idempotencyKey: `${request.idempotencyKey}:${sid}:final` });
@@ -119,12 +122,18 @@ export async function route(input: RouteInput): Promise<RouteResult> {
   return { considered, selected, selectionReason };
 }
 
-/** The quote must come from this seller and pay the account its card declares; a confirm must not swap product or payee. */
-function checkQuoteIdentity(seller: SellerAgent, q: Quote, original?: Quote): string | null {
-  if (q.sellerAgentId !== seller.agentId) return `Quote ${q.quoteId} claims seller ${q.sellerAgentId}, but came from ${seller.agentId}.`;
-  const cardPayTo = seller.card["x-trusted-checkout"]?.payTo;
+/**
+ * The quote must come from this seller and pay the account declared in the card the verifier checked;
+ * a confirm must not swap product or payee.
+ */
+function checkQuoteIdentity(sellerId: string, card: AgentCard, verification: SellerVerification, q: Quote, original?: Quote): string | null {
+  if (q.sellerAgentId !== sellerId) return `Quote ${q.quoteId} claims seller ${q.sellerAgentId}, but came from ${sellerId}.`;
+  // A verifier that reports a card hash must have checked exactly this card, or its verdict says nothing about this payee.
+  if (verification.verified && verification.cardHash && verification.cardHash !== hashCanonical(card))
+    return `Seller ${sellerId}'s verification covers card ${verification.cardHash}, not the card it presented; quote ${q.quoteId} cannot be bound to a verified payee.`;
+  const cardPayTo = card["x-trusted-checkout"]?.payTo;
   // No declared payee means nothing to bind the quote to: refuse rather than pay wherever the quote says.
-  if (!cardPayTo) return `Seller ${seller.agentId}'s agent card declares no payTo account; quote ${q.quoteId} cannot be bound to a payee.`;
+  if (!cardPayTo) return `Seller ${sellerId}'s agent card declares no payTo account; quote ${q.quoteId} cannot be bound to a payee.`;
   if (q.payTo !== cardPayTo) return `Quote ${q.quoteId} pays ${q.payTo}, not the account ${cardPayTo} declared in the verified agent card.`;
   if (original && (q.payTo !== original.payTo || q.productId !== original.productId || q.category !== original.category))
     return `Confirmed quote ${q.quoteId} changed payee, product or category compared with quote ${original.quoteId}.`;

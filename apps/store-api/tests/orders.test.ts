@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import request from "supertest";
 import type { RequestHandler } from "express";
 import { loadConfig, type AgentRef } from "@trusted-checkout/shared";
@@ -11,6 +11,7 @@ import { createApp } from "../src/app.js";
 const GOOD = "GoodBadge111";
 const OWNER = "3psD65ouCpQPFATLbgCbuthkV1d1TKwKVqkkb85XpJeaF35A2s";
 const AGENT = "4cPVgsgrmT5YQsL24eRRCvHRVn1ZVy6kbXc3xG7nq9gQVSdnea";
+let owner = OWNER;
 const agents: Record<string, Partial<AgentRef>> = {
   [GOOD]: { valid: true, status: "Active", cardHashMatches: true },
   Inactive1: { valid: false, status: "Revoked", cardHashMatches: true },
@@ -20,7 +21,7 @@ const agents: Record<string, Partial<AgentRef>> = {
 const badges: BadgeChecker = {
   async check(badge) {
     const a = agents[badge] ?? { valid: false, status: null, cardHashMatches: false };
-    return { badge, network: "testnet", tokenId: 1, ownerAccount: OWNER, agentUri: null, badgePresent: true, issues: [], ...a } as AgentRef;
+    return { badge, network: "testnet", tokenId: 1, ownerAccount: owner, agentUri: null, badgePresent: true, issues: [], ...a } as AgentRef;
   }
 };
 const verifier: PresentationVerifier = {
@@ -52,6 +53,7 @@ async function grant(badge = GOOD, agentWallet: string | null = AGENT, account?:
 }
 
 beforeEach(async () => {
+  owner = OWNER;
   db = StoreDb.open(":memory:");
   await db.migrate();
   app = createApp({ cfg, db, badges, verifier, paywall: fakePaywall });
@@ -175,5 +177,110 @@ describe("paid order", () => {
     await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD);
     const log = await request(app).get(`/agents/${GOOD}/spend`);
     expect(log.body[0]).toMatchObject({ decision: "refused", reason: "eligibility_missing" });
+  });
+});
+
+describe("error handler", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const spies = () => (["error", "log", "warn", "info"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+  const logged = (ss: ReturnType<typeof spies>) => JSON.stringify(ss.flatMap((x) => x.mock.calls), (_k, v) => (typeof v === "bigint" ? String(v) : v));
+
+  it("turns malformed JSON into 400 and never logs the body", async () => {
+    const ss = spies();
+    const r = await request(app).post("/grants").set("content-type", "application/json").send('{"presentation": "SECRET-DOB-19900101", ');
+    expect(r.status).toBe(400);
+    expect(r.body).toEqual({ error: "bad_request" });
+    expect(JSON.stringify(r.body)).not.toContain("SECRET");
+    expect(logged(ss)).not.toContain("SECRET-DOB");
+  });
+
+  it("turns an oversized body into 413", async () => {
+    const ss = spies();
+    const r = await request(app).post("/grants").set("content-type", "application/json").send(JSON.stringify({ presentation: "SECRET-DOB-".repeat(60_000) }));
+    expect(r.status).toBe(413);
+    expect(r.body).toEqual({ error: "payload_too_large" });
+    expect(logged(ss)).not.toContain("SECRET-DOB");
+  });
+});
+
+describe("daily cap under concurrency", () => {
+  it("never accepts more orders than the cap allows", async () => {
+    await grant();
+    const rs = await Promise.all(Array.from({ length: 12 }, (_, i) => request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(100 + i))));
+    const accepted = rs.filter((r) => r.status === 200);
+    expect(accepted.length).toBe(2); // 2 x 8 <= 20 < 3 x 8
+    expect(rs.filter((r) => r.status !== 200).every((r) => r.status === 403 && r.body.reason === "spend_cap_exceeded")).toBe(true);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(await db.spentLast24h(GOOD)).toBe(16000000n);
+  });
+});
+
+describe("duplicate payments", () => {
+  it("refuses a second order with the same payer and nonce with 409, settling once", async () => {
+    await grant();
+    expect((await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(42))).status).toBe(200);
+    await new Promise((r) => setTimeout(r, 30));
+    const dup = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(42));
+    expect(dup.status).toBe(409);
+    expect(dup.body.reason).toBe("duplicate_payment");
+    await new Promise((r) => setTimeout(r, 30));
+    const allowed = (await request(app).get(`/agents/${GOOD}/spend`)).body.filter((e: any) => e.decision === "allowed");
+    expect(allowed).toHaveLength(1);
+  });
+
+  it("settlement bookkeeping failures are caught and logged without bodies", async () => {
+    await grant();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(db, "settleOrder").mockRejectedValue(new Error("db down SECRET"));
+    const r = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(43));
+    expect(r.status).toBe(200);
+    await new Promise((x) => setTimeout(x, 30));
+    expect(err).toHaveBeenCalled();
+    expect(JSON.stringify(err.mock.calls)).not.toContain("SECRET");
+    vi.restoreAllMocks();
+  });
+});
+
+describe("grant binding", () => {
+  it("a fresh grant works", async () => {
+    expect((await grant()).status).toBe(201);
+    expect((await request(app).get(`/grants/${GOOD}`)).body.valid).toBe(true);
+    expect((await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD)).status).toBe(402);
+  });
+
+  it("refuses once the badge owner changes", async () => {
+    await grant();
+    owner = AGENT;
+    const r = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD);
+    expect(r.status).toBe(403);
+    expect(r.body.reason).toBe("grant_stale");
+    expect((await request(app).get(`/grants/${GOOD}`)).body.valid).toBe(false);
+  });
+
+  it("refuses once the eligibility policy changes", async () => {
+    await grant();
+    const app2 = createApp({ cfg: { ...cfg, sanctions: [...cfg.sanctions, "ZZ"] }, db, badges, verifier, paywall: fakePaywall });
+    const r = await request(app2).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD);
+    expect(r.status).toBe(403);
+    expect(r.body.reason).toBe("grant_stale");
+    expect((await request(app2).get(`/grants/${GOOD}`)).body.valid).toBe(false);
+  });
+});
+
+describe("badge input", () => {
+  const long = "A".repeat(65);
+  it("rejects over-long or malformed badges with 400 and logs nothing", async () => {
+    for (const b of [long, "bad badge<x>"]) {
+      const r = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", b);
+      expect(r.status).toBe(400);
+      expect(r.body.error).toBe("bad_request");
+      expect((await request(app).get("/grants/challenge").set("x-agent-badge", b)).status).toBe(400);
+    }
+    expect(await db.dumpAll()).not.toContain(long);
+  });
+
+  it("still accepts a CAIP-19 badge", async () => {
+    const r = await request(app).get("/grants/challenge").set("x-agent-badge", `ccd:testnet/cis-2:${GOOD}`);
+    expect(r.status).toBe(200);
   });
 });

@@ -24,6 +24,44 @@ export interface TxVerification {
   blockHash?: string;
   /** JSON-safe summary details (reject reason for failures, data hex for registerData, ...) */
   detail?: unknown;
+  /** sender and nonce from the transaction header (read from the block), when available */
+  header?: { sender: string; nonce: string };
+}
+
+/** Reads one transaction's header (sender + nonce) from the block it was finalized in. */
+export type TxHeaderReader = (blockHash: string, txHash: string) => Promise<{ sender: string; nonce: string } | null>;
+
+/**
+ * Header reader over the node's GetBlockItems stream. The SDK has no translated wrapper for it,
+ * so this uses the generated gRPC client the SDK holds internally.
+ */
+export function grpcTxHeaderReader(client: ConcordiumGRPCNodeClient): TxHeaderReader {
+  return async (blockHash, txHash) => {
+    const raw: any = (client as any).client;
+    if (!raw?.getBlockItems) throw new Error("gRPC client has no getBlockItems");
+    const call = raw.getBlockItems({ blockHashInput: { oneofKind: "given", given: { value: Buffer.from(blockHash, "hex") } } });
+    for await (const item of call.responses as AsyncIterable<any>) {
+      if (Buffer.from(item?.hash?.value ?? []).toString("hex") !== txHash.toLowerCase()) continue;
+      const bi = item.blockItem;
+      const tx = bi?.oneofKind === "accountTransaction" ? bi.accountTransaction : bi?.oneofKind === "accountTransactionV1" ? bi.accountTransactionV1 : null;
+      const senderBytes = tx?.header?.sender?.value;
+      const nonce = tx?.header?.sequenceNumber?.value;
+      if (!senderBytes || nonce == null) return null;
+      return { sender: AccountAddress.fromBuffer(new Uint8Array(senderBytes).buffer).address, nonce: String(nonce) };
+    }
+    return null;
+  };
+}
+
+/** Adds the header (sender + nonce) to a finalized verification; read errors leave it absent (fail closed downstream). */
+export async function withTxHeader(v: TxVerification, txHash: string, read: TxHeaderReader): Promise<TxVerification> {
+  if (!v.finalized || !v.blockHash) return v;
+  try {
+    const header = await read(v.blockHash, txHash);
+    return header ? { ...v, header } : v;
+  } catch {
+    return v;
+  }
 }
 
 /** Testnet gRPC client over TLS. nodeUrl is "host:port" (CONCORDIUM_NODE_URL). */
@@ -112,34 +150,53 @@ export async function waitForVerification(
   return last;
 }
 
+const isNativeCcd = (asset: string) => asset === "" || asset.toUpperCase() === "CCD";
+const addr = (x: any): string | null => (typeof x === "string" ? x : typeof x?.address === "string" ? x.address : null);
+const tokenIdOf = (x: any): string | null => (typeof x === "string" ? x : typeof x?.value === "string" ? x.value : null);
+
 /**
  * Checks that a verified transaction is the payment we expect: from the agent (when known), to
- * `payTo`, for exactly `amount` atomic units. A finalized, successful tx is not enough on its own:
- * the hash comes from the store's PAYMENT-RESPONSE header and could name any transfer.
- * Returns null when it matches, else the reason.
+ * `payTo`, for exactly `amount` atomic units of `asset`. A finalized, successful tx is not enough
+ * on its own: the hash comes from the store's PAYMENT-RESPONSE header and could name any transfer.
+ * Native CCD is only a transfer/transferWithMemo; a token is only a tokenUpdate whose transfer
+ * event carries that token id. Returns null when it matches, else the reason.
  */
-export function paymentMismatch(v: TxVerification, want: { payTo: string; amount: string | number | bigint; from?: string | null }): string | null {
+export function paymentMismatch(v: TxVerification, want: { payTo: string; amount: string | number | bigint; asset: string; from?: string | null }): string | null {
   const d: any = v.detail ?? {};
   const amount = BigInt(want.amount);
-  const addr = (x: any): string | null => (typeof x === "string" ? x : typeof x?.address === "string" ? x.address : null);
   if (want.from && addr(d.sender) !== want.from) return `sender ${addr(d.sender) ?? "unknown"} is not the agent ${want.from}`;
-  if (v.summaryType === "transfer" || v.summaryType === "transferWithMemo") {
+  if (isNativeCcd(want.asset)) {
+    if (v.summaryType !== "transfer" && v.summaryType !== "transferWithMemo") return `transaction type ${v.summaryType ?? "unknown"} is not a CCD transfer`;
     const to = addr(d.transfer?.to);
     if (to !== want.payTo) return `recipient ${to ?? "unknown"} is not payTo ${want.payTo}`;
     const got = d.transfer?.amount;
     if (got == null || !/^\d+$/.test(String(got)) || BigInt(String(got)) !== amount) return `amount ${got ?? "unknown"} is not ${amount}`;
     return null;
   }
-  if (v.summaryType === "tokenUpdate") {
-    // PLT transfer: look for a transfer event to payTo carrying exactly the amount (token units).
-    const events: any[] = Array.isArray(d.events) ? d.events : [];
-    const hit = events.some((e) => {
-      const ev = e?.details ?? e;
-      const to = addr(ev?.to) ?? addr(ev?.to?.address);
-      const value = ev?.amount?.value ?? ev?.amount;
-      return to === want.payTo && value != null && /^\d+$/.test(String(value)) && BigInt(String(value)) === amount;
-    });
-    return hit ? null : `no token transfer of ${amount} to ${want.payTo} in the transaction`;
-  }
-  return `transaction type ${v.summaryType ?? "unknown"} is not a payment`;
+  if (v.summaryType !== "tokenUpdate") return `transaction type ${v.summaryType ?? "unknown"} is not a ${want.asset} token transfer`;
+  // PLT transfer: look for a transfer event of this token to payTo carrying exactly the amount (token units).
+  const events: any[] = Array.isArray(d.events) ? d.events : [];
+  const hit = events.some((e) => {
+    const ev = e?.details ?? e;
+    const tokenId = tokenIdOf(ev?.tokenId ?? e?.tokenId);
+    if (tokenId === null || tokenId.toLowerCase() !== want.asset.toLowerCase()) return false;
+    const to = addr(ev?.to) ?? addr(ev?.to?.address);
+    const value = ev?.amount?.value ?? ev?.amount;
+    return to === want.payTo && value != null && /^\d+$/.test(String(value)) && BigInt(String(value)) === amount;
+  });
+  return hit ? null : `no ${want.asset} transfer of ${amount} to ${want.payTo} in the transaction`;
+}
+
+/**
+ * Checks that a verified transaction is the very one the agent signed: same sender and same
+ * account nonce (sender + nonce identify exactly one transaction on chain). The tx hash itself
+ * cannot be recomputed client-side because the fee sponsor's signature is part of it.
+ * Returns null when it is ours, else the reason.
+ */
+export function paymentNotOurs(v: TxVerification, signed: { sender: string; nonce: string } | null | undefined): string | null {
+  if (!signed) return "the payer did not report the signed payment (sender + nonce)";
+  if (!v.header) return "could not read the transaction header (sender + nonce) back from the chain";
+  if (v.header.sender !== signed.sender) return `on-chain sender ${v.header.sender} is not the signer ${signed.sender}`;
+  if (String(v.header.nonce) !== String(signed.nonce)) return `on-chain nonce ${v.header.nonce} is not the signed nonce ${signed.nonce}`;
+  return null;
 }

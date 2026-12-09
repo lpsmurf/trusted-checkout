@@ -6,7 +6,7 @@ import { demoMandate } from "@trusted-checkout/mandates";
 import { createDemoSellers, LocalRegistryVerifier, demoRegistryEntries } from "@trusted-checkout/trust-router";
 import { SimulatedSettlement, SimulatedAnchor, type SettlementAdapter } from "@trusted-checkout/settlement";
 import { AuditChain, verifyChain, validatePassport, tamperCopy } from "@trusted-checkout/audit-passport";
-import { runCheckout, summarySteps, type PrincipalCheck } from "../src/checkout.js";
+import { runCheckout, summarySteps, principalIntegration, type PrincipalCheck } from "../src/checkout.js";
 
 const T0 = new Date("2026-12-09T12:00:00.000Z");
 const clock = () => T0;
@@ -124,6 +124,45 @@ describe("checkout end to end (simulated rails)", () => {
     const { run: r } = await run({ sellers: ["seller:atlas-esim"], atlas: { amount: 16_000_000, confirmAmount: 16_000_000 } });
     expect(r.purchase.approval.required).toBe(true);
     expect(r.purchase.state).toBe("blocked");
+  });
+
+  const bigAtlas = { sellers: ["seller:atlas-esim"], atlas: { amount: 16_000_000, confirmAmount: 16_000_000 } };
+
+  it("a human-approved purchase above the threshold is recorded as approved by the human, not the policy", async () => {
+    const all = createDemoSellers({ atlasQuoteOverride: bigAtlas.atlas });
+    const audit = new AuditChain({ clock });
+    const { run: r } = await runCheckout({
+      scenario: "test", purchaseId: "pur-human", mandate: demoMandate(new Date(T0.getTime() - 60_000)),
+      buyer: { agentId: "buyer", badge: "JyP9Twictrjsu9cE8DdaH", card, verifier: buyerVerifier(true) },
+      sellers: all.filter((x) => x.agentId === "seller:atlas-esim"), sellerVerifier: new LocalRegistryVerifier(demoRegistryEntries()),
+      settlement: new SimulatedSettlement(), settlementWhy: "test", anchor: new SimulatedAnchor(), anchorWhy: "test",
+      spentBefore: 0, humanApproved: true, audit, clock, want: "eSIM", category: "esim"
+    });
+    expect(r.purchase.approval).toEqual({ required: true, approvedBy: "human" });
+    const approved = r.events.find((e) => e.type === "state.approved")!;
+    expect(approved.payload).toMatchObject({ approvedBy: "human", humanApproved: true });
+    expect(r.events.find((e) => e.type === "policy.allowed")!.payload).toMatchObject({ humanApprovalRequired: true, humanApproved: true });
+  });
+
+  it("a purchase under the threshold stays approved by the policy", async () => {
+    const { run: r } = await run();
+    expect(r.purchase.approval).toEqual({ required: false, approvedBy: "policy" });
+  });
+
+  it("a failed buyer-registry check or a self-declared REAL principal is never an unqualified REAL label", async () => {
+    const realBuyer: SellerVerifier = { mode: "REAL", async verify(s) { return { sellerAgentId: s.agentId, verified: false, mode: "REAL", source: "registry", issues: ["no badge"], cardHash: hashCanonical(s.card) }; } };
+    const all = createDemoSellers();
+    const { run: r } = await runCheckout({
+      scenario: "test", purchaseId: "pur-badbuyer", mandate: demoMandate(new Date(T0.getTime() - 60_000)),
+      buyer: { agentId: "buyer", badge: "x", card, verifier: realBuyer }, sellers: all,
+      sellerVerifier: new LocalRegistryVerifier(demoRegistryEntries()), settlement: new SimulatedSettlement(), settlementWhy: "test",
+      anchor: null, anchorWhy: "test", spentBefore: 0, audit: new AuditChain({ clock }), clock, want: "eSIM", category: "esim"
+    });
+    expect(integ(r, "Agent Registry")).toMatchObject({ mode: "REAL", verified: false });
+    const m = demoMandate(T0);
+    const selfReal = { ...m, principalVerification: { ...m.principalVerification, mode: "REAL" as const } };
+    expect(principalIntegration(selfReal, null, null)).toMatchObject({ mode: "REAL", verified: false });
+    expect(principalIntegration(selfReal, null, { valid: false, source: "t" })).toMatchObject({ mode: "REAL", verified: false });
   });
 
   it("is deterministic with a fixed clock", async () => {
