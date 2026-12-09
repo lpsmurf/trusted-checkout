@@ -4,12 +4,23 @@
  * verify. The run file holds no secrets (delivery codes are hashes only). Redeploy after.
  */
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { readJsonl, verifyChain } from "@trusted-checkout/audit-passport";
+import { readJsonl, verifyChain, validatePassport } from "@trusted-checkout/audit-passport";
 
 const src = process.argv[2] ?? "data/runs/latest";
 const v = verifyChain(readJsonl(`${src}/events.jsonl`));
 if (!v.ok) { console.error(`refusing: chain broken at #${v.index}`); process.exit(2); }
 const run = readFileSync(`${src}/run.json`, "utf8");
+// run.json is what the dashboard shows: its own events, passport and anchor must agree with the verified chain.
+const parsed = JSON.parse(run);
+const rv = verifyChain(parsed.events ?? []);
+if (!rv.ok || rv.head !== v.head || rv.count !== v.count) { console.error("refusing: run.json events differ from events.jsonl"); process.exit(2); }
+const pv = validatePassport(parsed.passport);
+if (!pv.ok) { console.error("refusing: run.json passport invalid:", pv.errors); process.exit(2); }
+if (parsed.passport.eventChainHead !== v.head) { console.error("refusing: passport head does not match the chain"); process.exit(2); }
+if (parsed.anchor && parsed.anchor.chainHead !== v.head) { console.error("refusing: anchor head does not match the chain"); process.exit(2); }
+for (const it of parsed.integrations ?? []) {
+  if (it.mode === "REAL" && it.verified === undefined && /settlement|anchor/i.test(it.name)) { console.error(`refusing: integration "${it.name}" says REAL without a verified flag`); process.exit(2); }
+}
 if (/SIM-ESIM-|TESTNET-(ESIM|TOPUP|GIFT_CARD)-[0-9A-F]{8}/.test(run)) { console.error("refusing: run.json contains a delivery code"); process.exit(2); }
 const out = "apps/store-api/public/dashboard";
 mkdirSync(out, { recursive: true });

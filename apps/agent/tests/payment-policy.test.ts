@@ -8,7 +8,7 @@ const scheme = {
   findDefaultAsset: (asset: string) => (asset === "USDR" ? { symbol: "USDR", decimals: 6, address: "USDR" } : undefined),
   createPaymentPayload: async () => ({})
 };
-const req = (asset: string, amount: string, network = TESTNET) => ({ scheme: "exact", network, asset, amount, payTo: "store", maxTimeoutSeconds: 60, extra: {} });
+const req = (asset: string, amount: string, network = TESTNET, payTo = "store") => ({ scheme: "exact", network, asset, amount, payTo, maxTimeoutSeconds: 60, extra: {} });
 const client = () => x402Client.fromConfig(agentX402Config(scheme, "CCD", "50000000"));
 
 describe("agent x402 payment policy", () => {
@@ -35,5 +35,21 @@ describe("agent x402 payment policy", () => {
 
   it("rejects a non-integer cap", () => {
     expect(() => agentPaymentPolicy("CCD", "50.0")).toThrow(/integer atomic/);
+  });
+  it("with a payTo pin, refuses a 402 that names another account", () => {
+    const pinned = x402Client.fromConfig(agentX402Config(scheme, "CCD", "8000000", { payTo: "store", exactAmountAtomic: "8000000" }));
+    expect(pinned.selectPaymentRequirements(2, [req("CCD", "8000000")] as any)).toMatchObject({ payTo: "store" });
+    expect(() => pinned.selectPaymentRequirements(2, [req("CCD", "8000000", TESTNET, "attacker")] as any)).toThrow(/filtered out by policies/);
+  });
+
+  it("with an exact-amount pin, refuses a lower or higher amount", () => {
+    const policy = agentPaymentPolicy("CCD", "8000000", { exactAmountAtomic: "8000000" });
+    expect(policy(2, [req("CCD", "7999999"), req("CCD", "8000001")])).toEqual([]);
+    expect(policy(2, [req("CCD", "8000000")])).toHaveLength(1);
+  });
+
+  it("rejects empty or malformed pins", () => {
+    expect(() => agentPaymentPolicy("CCD", "1", { payTo: "" })).toThrow(/payTo/);
+    expect(() => agentPaymentPolicy("CCD", "1", { exactAmountAtomic: "1.0" })).toThrow(/integer atomic/);
   });
 });

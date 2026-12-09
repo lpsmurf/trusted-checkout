@@ -61,6 +61,7 @@
   .mode { display: inline-block; font-weight: 800; font-size: 12px; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; color: #fff; white-space: nowrap; }
   .mode.REAL { background: var(--good); }
   .mode.SIMULATED { background: var(--warn); color: #1b1300; }
+  .mode.UNCONFIRMED { background: transparent; color: var(--bad-ink, #8a1c1c); box-shadow: inset 0 0 0 2px currentColor; }
   .mode.big { font-size: 13px; padding: 4px 11px; }
 
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
@@ -204,7 +205,13 @@ function fmtMinor(amount, decimals) {
 const fmtMoney = (m) => m && typeof m === "object" ? `${fmtMinor(m.amount, m.decimals)} ${m.asset}` : "—";
 const fmtTime = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toISOString().slice(11, 19) + "Z"; };
 const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toISOString().replace("T", " ").slice(0, 19) + " UTC"; };
-const modeTag = (m, big) => h("span", { class: `mode ${m === "REAL" ? "REAL" : "SIMULATED"}${big ? " big" : ""}`, title: m === "REAL" ? "Touched Concordium testnet" : "Simulated locally" }, m === "REAL" ? "REAL" : "SIMULATED");
+// `verified === false` means a REAL integration was attempted but nothing was read back from the chain:
+// it gets its own UNCONFIRMED tag, never the green REAL one.
+const modeTag = (m, big, verified) => {
+  const k = m === "REAL" ? (verified === false ? "UNCONFIRMED" : "REAL") : "SIMULATED";
+  const title = { REAL: "Touched Concordium testnet", UNCONFIRMED: "Attempted on testnet, not confirmed on chain", SIMULATED: "Simulated locally" }[k];
+  return h("span", { class: `mode ${k}${big ? " big" : ""}`, title }, k === "UNCONFIRMED" ? "REAL · UNCONFIRMED" : k);
+};
 const badge = (kind, text) => h("span", { class: `badge ${kind}` }, text);
 const yes = (ok, tYes, tNo) => ok ? badge("good", "✓ " + tYes) : badge("bad", "✕ " + tNo);
 const hashEl = (s, n = 10) => h("span", { class: "mono", title: s ?? "" }, short(s, n));
@@ -224,8 +231,9 @@ async function fetchJson(url) {
 async function load() {
   const param = new URLSearchParams(location.search).get("run");
   if (param) {
+    // Same-origin only: a run file from another site must not be shown under this domain.
     const url = safeUrl(param);
-    if (!url) throw new Error("?run must be an http(s) or relative URL");
+    if (!url || new URL(url).origin !== location.origin) throw new Error("?run must be a run file on this site");
     return { run: await fetchJson(url), source: url, sample: /sample-run\.json$/.test(url) };
   }
   try { return { run: await fetchJson("./run.json"), source: "run.json (data/runs/latest)", sample: false }; }
@@ -295,7 +303,7 @@ function integrations(run) {
   if (!list.length) return null;
   return h("div", { class: "integrations", "aria-label": "Integrations" },
     list.map((it) => h("div", { class: "pill" },
-      modeTag(it.mode, true),
+      modeTag(it.mode, true, it.verified),
       h("span", { class: "name" }, it.name),
       h("span", { class: "evd" }, it.evidence ?? ""),
       it.link && safeUrl(it.link) ? h("a", { href: it.link, target: "_blank", rel: "noopener", class: "small" }, "evidence ↗") : null)));
@@ -398,7 +406,7 @@ function timelineCard(run) {
   const detail = {
     approved: ap.required ? `Human approval required · approved by ${ap.approvedBy ?? "—"}` : `No human approval needed${ap.approvedBy ? " · " + ap.approvedBy : ""}`,
     payment_pending: run.settlement ? `${fmtMoney(run.settlement.amount)} to ${short(run.settlement.payTo, 6)}` : null,
-    paid: run.settlement?.ok ? `${run.settlement.mode} settlement${run.settlement.txHash ? " · tx " + short(run.settlement.txHash, 6) : ""}` : null,
+    paid: run.settlement?.ok ? `${run.settlement.mode === "REAL" && !run.settlement.verifiedOnChain ? "REAL (unconfirmed)" : run.settlement.mode} settlement${run.settlement.txHash ? " · tx " + short(run.settlement.txHash, 6) : ""}` : null,
     delivered: run.delivery?.ok ? `${run.delivery.mode} · ref ${run.delivery.reference}` : null,
   };
   const items = [];
@@ -424,7 +432,7 @@ function settlementCard(run) {
   const s = run.settlement;
   const dl = run.delivery;
   if (!s) return card("c6", "Settlement", null, h("p", { class: "muted" }, "No payment was attempted. The policy firewall stopped this purchase before any money moved."));
-  return card("c6", "Settlement", modeTag(s.mode, true),
+  return card("c6", "Settlement", modeTag(s.mode, true, s.mode === "REAL" ? !!(s.ok && s.txHash && s.verifiedOnChain) : undefined),
     h("div", { class: "big-amount" }, fmtMinor(s.amount?.amount, s.amount?.decimals), h("small", {}, s.amount?.asset ?? "")),
     h("div", { style: "margin:6px 0 12px" }, s.ok ? badge("good", "✓ settled") : badge("bad", "✕ failed" + (s.error ? ": " + s.error : ""))),
     kv([
@@ -463,7 +471,7 @@ function auditCard(run, d) {
 
 function anchorCard(run, d) {
   const a = run.anchor;
-  return card("c12", "Anchor", a ? modeTag(a.mode) : null,
+  return card("c12", "Anchor", a ? modeTag(a.mode, false, a.mode === "REAL" ? !!(a.txHash && a.verifiedOnChain) : undefined) : null,
     a ? kv([
       ["Network", a.network ?? "—"],
       ["Chain head", hashEl(a.chainHead, 10)],

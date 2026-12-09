@@ -18,7 +18,14 @@ import { PurchaseStateMachine, deliverProtected, SimulatedFulfilment, StoreRecei
 import { AuditChain, buildPassport, verifyChain } from "@trusted-checkout/audit-passport";
 import { computeReputation, outcomesFromEvents } from "@trusted-checkout/reputation";
 
-export interface Integration { name: string; mode: IntegrationMode; evidence: string; link?: string }
+/**
+ * One integration's label. `verified` is false when a REAL integration was attempted but nothing was
+ * read back from the chain (or it was not exercised): show it as REAL (unconfirmed), never plain REAL.
+ */
+export interface Integration { name: string; mode: IntegrationMode; evidence: string; link?: string; verified?: boolean }
+
+/** Live check of the store's identity grant for the buyer badge (GET /grants/:badge). */
+export interface PrincipalCheck { valid: boolean; expiresAt?: string | null; statement?: unknown; agentWallet?: string | null; source: string }
 
 export interface BuyerContext {
   agentId: string;
@@ -46,6 +53,8 @@ export interface CheckoutInput {
   ledgerPath?: string;
   want: string;
   category: "esim" | "airtime";
+  /** Result of reading the store's grant for this badge, when the run talks to the live store. */
+  principalCheck?: PrincipalCheck | null;
 }
 
 export interface RunFile {
@@ -152,7 +161,8 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
         say(`Paid ${fm(q.price.amount)} to ${q.payTo} [${payment.mode}]${payment.txHash ? ` tx ${payment.txHash} (verified on chain: ${payment.verifiedOnChain ? "yes" : "no"})` : ` (${(payment as any).reference ?? "no tx"})`}.`);
 
         // 5. Delivery
-        const adapter = payment.mode === "REAL" && payment.providerReceipt ? new StoreReceiptFulfilment() : new SimulatedFulfilment();
+        // After a REAL payment only the store's receipt counts; never fall back to a simulated code.
+        const adapter = payment.mode === "REAL" ? new StoreReceiptFulfilment() : new SimulatedFulfilment();
         delivery = await deliverProtected(sm, adapter, { purchaseId: i.purchaseId, quote: q, paymentTxHash: payment.txHash, providerReceipt: payment.providerReceipt ?? null });
         say(delivery.ok ? `Delivered [${delivery.mode}], evidence ${delivery.evidenceHash.slice(0, 16)}…` : `Delivery failed [${delivery.mode}]: ${delivery.error}. Refund pending (manual); no automatic retry of a paid order.`);
       } else {
@@ -189,10 +199,15 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
   const integrations: Integration[] = [
     { name: "Agent Registry: buyer badge", mode: buyerVerification.mode, evidence: buyerVerification.source },
     { name: "Seller verification", mode: sellerMode, evidence: sellerMode === "REAL" ? "hosted Agent Registry check-badge for every seller" : "local registry fixture (the demo sellers have no testnet badge yet)" },
-    { name: "Principal: Concordium ID ZK proof", mode: payment?.mode === "REAL" && payment.ok ? "REAL" : m.principalVerification.mode, evidence: payment?.mode === "REAL" && payment.ok ? "the live store only sells to badges whose on-chain owner proved 18+ and non-sanctioned nationality" : `statement ${m.principalVerification.statement}` },
-    { name: "x402 settlement", mode: i.settlement.mode, evidence: i.settlementWhy, ...(payment?.explorerUrl ? { link: payment.explorerUrl } : {}) },
+    principalIntegration(m, payment, i.principalCheck ?? null),
+    {
+      name: "x402 settlement", mode: i.settlement.mode,
+      evidence: payment ? (payment.ok || i.settlement.mode !== "REAL" ? i.settlementWhy : `attempted, not settled: ${payment.error ?? "unknown"}`) : `${i.settlementWhy}; no payment attempted`,
+      ...(i.settlement.mode === "REAL" ? { verified: !!payment?.verifiedOnChain } : {}),
+      ...(payment?.explorerUrl ? { link: payment.explorerUrl } : {})
+    },
     { name: "Delivery", mode: delivery?.mode ?? "SIMULATED", evidence: delivery ? (delivery.mode === "REAL" ? "fulfilment receipt from the live store (testnet mock code, hash only here)" : "simulated eSIM code, hash only") : "no delivery" },
-    { name: "Audit anchor", mode: anchor?.mode ?? "SIMULATED", evidence: anchor ? (anchor.mode === "REAL" ? `RegisterData TC1:<head> read back: ${anchor.verifiedOnChain ? "match" : "not verified"}` : i.anchorWhy) : i.anchorWhy, ...(anchor?.explorerUrl ? { link: anchor.explorerUrl } : {}) }
+    { name: "Audit anchor", mode: anchor?.mode ?? "SIMULATED", evidence: anchor ? (anchor.mode === "REAL" ? `RegisterData TC1:<head> read back: ${anchor.verifiedOnChain ? "match" : "not verified"}` : i.anchorWhy) : i.anchorWhy, ...(anchor?.mode === "REAL" ? { verified: !!anchor.verifiedOnChain } : {}), ...(anchor?.explorerUrl ? { link: anchor.explorerUrl } : {}) }
   ];
 
   const run: RunFile = {
@@ -236,4 +251,17 @@ export function summarySteps(run: RunFile): { name: string; status: StepStatus }
     { name: "Paid", status: run.settlement ? (run.settlement.ok ? "done" : "failed") : "skipped" },
     { name: "Proven", status: run.chain.ok ? "done" : "failed" },
   ];
+}
+
+/**
+ * The principal's ID proof is REAL only when this run read the live store's grant for the badge and
+ * it was valid, and a REAL payment then went through the store's identity gate. Otherwise the
+ * mandate's own (SIMULATED) statement is shown.
+ */
+export function principalIntegration(m: Mandate, payment: PaymentOutcome | null, pc: PrincipalCheck | null): Integration {
+  const name = "Principal: Concordium ID ZK proof";
+  if (payment?.mode === "REAL" && payment.ok && pc?.valid) {
+    return { name, mode: "REAL", verified: true, evidence: `store grant for this badge valid until ${pc.expiresAt ?? "?"} (owner's ID proof verified by the store against testnet; paying wallet bound to the grant), read live via ${pc.source}` };
+  }
+  return { name, mode: m.principalVerification.mode, evidence: `statement ${m.principalVerification.statement}${pc && !pc.valid ? `; live store grant not valid (${pc.source})` : ""}` };
 }

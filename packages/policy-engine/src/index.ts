@@ -59,8 +59,10 @@ export function evaluate(input: PolicyInput): PolicyDecision {
   const price = quote.price;
   if (price.asset !== m.asset || price.decimals !== m.decimals)
     return decide("ASSET_MISMATCH", `Quote is priced in ${price.asset} (${price.decimals} decimals) but the mandate only allows ${m.asset} (${m.decimals} decimals).`);
-  if (!Number.isSafeInteger(price.amount) || price.amount < 0)
-    return decide("ASSET_MISMATCH", `Quote amount is not a non-negative integer of minor units.`);
+  if (!Number.isSafeInteger(price.amount) || price.amount <= 0)
+    return decide("ASSET_MISMATCH", `Quote amount must be a positive integer of minor units, got ${String(price.amount)}.`);
+  if (!Number.isSafeInteger(spentSoFar) || spentSoFar < 0)
+    return decide("OVER_TOTAL_BUDGET", `Amount already spent is unknown or invalid (${String(spentSoFar)}); refusing rather than guessing the remaining budget.`);
 
   if (!m.allowedCategories.includes(quote.category))
     return decide("CATEGORY_NOT_ALLOWED", `Category "${quote.category}" is not allowed by the mandate (allowed: ${m.allowedCategories.join(", ")}).`);
