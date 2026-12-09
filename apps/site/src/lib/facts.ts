@@ -8,8 +8,8 @@ export const CONCORDIUM = 'https://www.concordium.com'
 export const CONTACT = 'info@hfsp.xyz'
 export const HFSP = 'https://hfsp.xyz'
 
-// The repository is private at build time. Flip this when the owner makes it public.
-export const REPO_PUBLIC = false
+// The repository is public since 9 Dec 2026.
+export const REPO_PUBLIC = true
 export const REPO = 'https://github.com/lpsmurf/trusted-checkout'
 export const repoDoc = (path: string) => `${REPO}/blob/main/${path}`
 
