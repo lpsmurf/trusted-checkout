@@ -11,7 +11,7 @@ import { readJsonl, verifyChain, validatePassport } from "@trusted-checkout/audi
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log(`${c ? "✓" : "✗"} ${msg}`); if (!c) fails++; };
 
-for (const f of ["README.md", "docs/architecture.md", "docs/mainnet-plan.md", "docs/demo-script.md", "docs/SUBMISSION.md", ".env.example", "LICENSE", "specs/002-mandated-checkout/spec.md", "specs/002-mandated-checkout/tasks.md", "data/mandate.json", "data/buyer-agent-card.json", "data/seller-agent-cards.json"])
+for (const f of ["README.md", "docs/architecture.md", "docs/mainnet-plan.md", "docs/eu-ai-act-article-12.md", "docs/payroll.md", "docs/demo-script.md", "docs/SUBMISSION.md", ".env.example", "LICENSE", "specs/002-mandated-checkout/spec.md", "specs/002-mandated-checkout/tasks.md", "data/mandate.json", "data/buyer-agent-card.json", "data/seller-agent-cards.json"])
   ok(existsSync(f), `exists: ${f}`);
 
 for (const run of ["full", "happy", "unverified", "quote-drift", "over-budget"]) {
