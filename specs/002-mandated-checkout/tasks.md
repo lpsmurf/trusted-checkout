@@ -59,7 +59,7 @@ run and submission (due 22:00 UTC), **P2** roadmap only (not built in the hackat
 - [x] T122 [US5] Real anchor: RegisterData `TC1:<head>`, read back payload, in `packages/audit-passport/src/anchor.ts` (implemented in `packages/settlement/src/anchor.ts`; real run pending T125)
 - [x] T123 [P] [US1] Atlas seller adapter wrapping `STORE_URL` catalogue + `HostedSellerVerifier` for `AGENT_BADGE`, in `apps/demo/src/sellers.ts` (Atlas = live store via X402StoreSettlement; HostedRegistryVerifier used with REGISTRY_MODE=real)
 - [x] T124 [P] Scripts `card:verify`, `register:dry-run`, `submission:verify` in `scripts/`
-- [ ] T125 Run `demo:happy` with `SETTLEMENT_MODE=real ANCHOR_MODE=real`; record payment and anchor hashes only after read-back
+- [x] T125 Run `demo:happy` with `SETTLEMENT_MODE=real ANCHOR_MODE=real`; record payment and anchor hashes only after read-back
 - [ ] T126 [P] Register CheapSIM and DriftMobile on the testnet registry so their verification is REAL (optional if time)
 - [x] T127 [P] README v2 section, `docs/SUBMISSION.md`, demo video (<= 3 min) with real hashes and mode labels
 - [ ] T128 Run `submission:verify`; submit by 22:00 UTC
