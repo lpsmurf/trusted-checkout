@@ -31,7 +31,9 @@
     "submission:verify": "tsx scripts/submission-verify.ts",
     "dashboard:publish": "tsx scripts/publish-dashboard.ts",
     "demo:payroll": "tsx scripts/demo-payroll.ts",
-    "set-agent-wallet": "tsx scripts/set-agent-wallet.ts"
+    "set-agent-wallet": "tsx scripts/set-agent-wallet.ts",
+    "site:dev": "pnpm --filter site dev",
+    "site:build": "pnpm --filter site build"
   },
   "devDependencies": {
     "@types/node": "^22",
