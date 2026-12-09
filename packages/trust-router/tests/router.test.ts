@@ -52,7 +52,7 @@ describe("route: demo scenario", () => {
     const { result, audit } = await run();
     expect(result.selected?.sellerAgentId).toBe("seller:atlas-esim");
     expect(result.selected?.finalQuote?.price.amount).toBe(8 * CCD);
-    expect(result.selected?.finalQuote?.payTo).toBe("4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm");
+    expect(result.selected?.finalQuote?.payTo).toBe("37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE");
     expect(byId(result, "seller:cheapsim")).toMatchObject({ rejected: true, decision: { code: "SELLER_NOT_VERIFIED" } });
     const drift = byId(result, "seller:driftmobile");
     expect(drift).toMatchObject({ rejected: true, decision: { code: "QUOTE_INCREASED" } });

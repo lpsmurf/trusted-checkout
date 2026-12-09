@@ -5,7 +5,7 @@
   "entries": [
     {
       "agentId": "seller:atlas-esim",
-      "cardHash": "8cc0de9738b913fa436fe5d21976cf2b830a29187ecbf5a50f665a2fe30b6e6d",
+      "cardHash": "af2ecb8b2017cfc022f6ad2e0b303a3cfa009f1db7ecfc7c35b58dd3b0753504",
       "status": "Active",
       "badge": null,
       "registry": "local-fixture"

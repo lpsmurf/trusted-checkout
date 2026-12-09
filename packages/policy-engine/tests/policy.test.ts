@@ -13,7 +13,7 @@ const quote = (amount: number, over: Partial<Quote> = {}): Quote => ({
   category: "esim",
   description: "Europe eSIM 5 GB / 30 days",
   price: { amount, asset: "CCD", decimals: 6 },
-  payTo: "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+  payTo: "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
   expiresAt: "2026-12-09T12:10:00.000Z",
   ...over,
 });

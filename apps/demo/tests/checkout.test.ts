@@ -16,14 +16,14 @@ const buyerVerifier = (verified = true): SellerVerifier => ({
   async verify(s) { return { sellerAgentId: s.agentId, verified, mode: "SIMULATED", source: "test", issues: [], cardHash: hashCanonical(s.card) }; }
 });
 
-async function run(opts: { sellers?: string[]; spentBefore?: number; buyerOk?: boolean; seen?: string[]; purchaseId?: string; atlas?: { amount?: number; confirmAmount?: number } } = {}) {
+async function run(opts: { sellers?: string[]; spentBefore?: number; buyerOk?: boolean; seen?: string[]; purchaseId?: string; atlas?: { amount?: number; confirmAmount?: number }; sellerVerifier?: SellerVerifier } = {}) {
   const all = createDemoSellers(opts.atlas ? { atlasQuoteOverride: opts.atlas } : undefined);
   const sellers = opts.sellers ? all.filter((s) => opts.sellers!.includes(s.agentId)) : all;
   const audit = new AuditChain({ clock });
   return runCheckout({
     scenario: "test", purchaseId: opts.purchaseId ?? "pur-test-1", mandate: demoMandate(new Date(T0.getTime() - 60_000)),
     buyer: { agentId: "buyer", badge: "JyP9Twictrjsu9cE8DdaH", card, verifier: buyerVerifier(opts.buyerOk ?? true) },
-    sellers, sellerVerifier: new LocalRegistryVerifier(demoRegistryEntries()), settlement: new SimulatedSettlement(), settlementWhy: "test",
+    sellers, sellerVerifier: opts.sellerVerifier ?? new LocalRegistryVerifier(demoRegistryEntries()), settlement: new SimulatedSettlement(), settlementWhy: "test",
     anchor: new SimulatedAnchor(), anchorWhy: "test", spentBefore: opts.spentBefore ?? 0, seenKeys: new Set(opts.seen ?? []),
     audit, clock, want: "eSIM", category: "esim"
   });
@@ -44,6 +44,14 @@ describe("checkout end to end (simulated rails)", () => {
     expect(r.passport.eventChainHead).toBe(r.chain.head);
     expect(r.remainingAfter).toBe(42_000_000);
     expect(log.join("\n")).toMatch(/Atlas eSIM selected/);
+  });
+
+  it("labels seller verification by the checks that ran, not by the verifier's primary mode", async () => {
+    // A composite verifier reports REAL even when every badgeless demo seller fell back to the local fixture.
+    const local = new LocalRegistryVerifier(demoRegistryEntries());
+    const composite: SellerVerifier = { mode: "REAL", verify: (s) => local.verify(s) };
+    const { run: r } = await run({ sellerVerifier: composite });
+    expect(r.integrations.find((x) => x.name === "Seller verification")?.mode).toBe("SIMULATED");
   });
 
   it("never writes the delivery secret into events or the run file", async () => {

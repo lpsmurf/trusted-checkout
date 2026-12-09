@@ -197,6 +197,29 @@ describe("X402StoreSettlement", () => {
   });
 });
 
+describe("compareChallenge against the live store's 402", () => {
+  // PAYMENT-REQUIRED captured from https://trusted-checkout-store.vercel.app/orders/esim-eu-5gb on 2026-12-09.
+  const STORE = "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE";
+  const live = Buffer.from(JSON.stringify({
+    x402Version: 2,
+    accepts: [{ scheme: "exact", network: "ccd:4221332d34e1694168c2a0c0b3fd0f27", amount: "8000000", asset: "CCD", payTo: STORE, maxTimeoutSeconds: 300, extra: { feePayer: STORE } }]
+  })).toString("base64");
+  const atlas = (over: Partial<Quote> = {}) => ch({ price: { amount: 8_000_000, asset: "CCD", decimals: 6 }, payTo: STORE, ...over });
+
+  it("matches a CCD challenge to the store account for 8 CCD", () => {
+    expect(compareChallenge(atlas(), decodeRequirements(live, null))).toBeNull();
+  });
+  it("matches CCD case-insensitively", () => {
+    expect(compareChallenge(atlas({ price: { amount: 8_000_000, asset: "ccd", decimals: 6 } }), decodeRequirements(live, null))).toBeNull();
+  });
+  it("still refuses a challenge for another payTo (the old v2 Atlas fixture)", () => {
+    expect(compareChallenge(atlas({ payTo: "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm" }), decodeRequirements(live, null))).toMatch(/payTo/);
+  });
+  it("still refuses a different amount", () => {
+    expect(compareChallenge(atlas({ price: { amount: 7_000_000, asset: "CCD", decimals: 6 } }), decodeRequirements(live, null))).toMatch(/amount/);
+  });
+});
+
 describe("makeSettlementFromEnv", () => {
   it("falls back to SIMULATED with a reason", () => {
     expect(makeSettlementFromEnv({}).adapter.mode).toBe("SIMULATED");
