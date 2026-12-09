@@ -9,6 +9,8 @@ import type { SettlementEvent } from "@trusted-checkout/payments";
 import { createApp } from "../src/app.js";
 
 const GOOD = "GoodBadge111";
+const OWNER = "3psD65ouCpQPFATLbgCbuthkV1d1TKwKVqkkb85XpJeaF35A2s";
+const AGENT = "4cPVgsgrmT5YQsL24eRRCvHRVn1ZVy6kbXc3xG7nq9gQVSdnea";
 const agents: Record<string, Partial<AgentRef>> = {
   [GOOD]: { valid: true, status: "Active", cardHashMatches: true },
   Inactive1: { valid: false, status: "Revoked", cardHashMatches: true },
@@ -18,13 +20,13 @@ const agents: Record<string, Partial<AgentRef>> = {
 const badges: BadgeChecker = {
   async check(badge) {
     const a = agents[badge] ?? { valid: false, status: null, cardHashMatches: false };
-    return { badge, network: "testnet", tokenId: 1, ownerAccount: "owner", agentUri: null, badgePresent: true, issues: [], ...a } as AgentRef;
+    return { badge, network: "testnet", tokenId: 1, ownerAccount: OWNER, agentUri: null, badgePresent: true, issues: [], ...a } as AgentRef;
   }
 };
 const verifier: PresentationVerifier = {
   async verify(json, challenge) {
     const p = JSON.parse(json);
-    return p.ok && p.challenge === challenge ? { ok: true, presentationHash: "hash-" + challenge.slice(0, 6) } : { ok: false, reason: "bad", presentationHash: "x" };
+    return p.ok && p.challenge === challenge ? { ok: true, presentationHash: "hash-" + challenge.slice(0, 6), accounts: [p.account ?? OWNER] } : { ok: false, reason: "bad", presentationHash: "x" };
   }
 };
 
@@ -38,15 +40,15 @@ const fakePaywall = (priceFor: (id: string) => string | null, onSettled: (e: Set
     next();
   };
 
-const payment = (nonce: number) => Buffer.from(JSON.stringify({ payload: { sender: "agentAcct", signedTransaction: { header: { sender: "agentAcct", nonce } } } })).toString("base64");
+const payment = (nonce: number, sender = AGENT) => Buffer.from(JSON.stringify({ payload: { sender, signedTransaction: { header: { sender, nonce } } } })).toString("base64");
 
 let db: StoreDb;
 let app: ReturnType<typeof createApp>;
 const cfg = { ...loadConfig({}), spendCapDaily: 20, payTo: "store" };
 
-async function grant(badge = GOOD) {
+async function grant(badge = GOOD, agentWallet: string | null = AGENT, account?: string) {
   const c = await request(app).get("/grants/challenge").set("x-agent-badge", badge);
-  return request(app).post("/grants").set("x-agent-badge", badge).send({ challenge: c.body.challenge, presentation: { ok: true, challenge: c.body.challenge } });
+  return request(app).post("/grants").set("x-agent-badge", badge).send({ challenge: c.body.challenge, agentWallet, presentation: { ok: true, challenge: c.body.challenge, account } });
 }
 
 beforeEach(async () => {
@@ -101,6 +103,42 @@ describe("eligibility grants", () => {
     const c = await request(app).get("/grants/challenge").set("x-agent-badge", GOOD);
     const r = await request(app).post("/grants").set("x-agent-badge", GOOD).send({ challenge: c.body.challenge, presentation: { ok: false } });
     expect(r.body.reason).toBe("proof_invalid");
+  });
+});
+
+describe("owner and payer binding", () => {
+  it("refuses a proof from an account that is not the badge owner", async () => {
+    const r = await grant(GOOD, AGENT, "3someoneElse");
+    expect(r.status).toBe(403);
+    expect(r.body.reason).toBe("owner_mismatch");
+    expect((await request(app).get(`/grants/${GOOD}`)).body.valid).toBe(false);
+  });
+
+  it("rejects an invalid agentWallet with 400", async () => {
+    const r = await grant(GOOD, "not-an-address");
+    expect(r.status).toBe(400);
+  });
+
+  it("returns agentWallet on the grant", async () => {
+    await grant();
+    expect((await request(app).get(`/grants/${GOOD}`)).body.agentWallet).toBe(AGENT);
+  });
+
+  it("refuses a payer that is not the agent wallet, and does not settle", async () => {
+    await grant();
+    const r = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(3, OWNER));
+    expect(r.status).toBe(403);
+    expect(r.body.reason).toBe("payer_mismatch");
+    await new Promise((x) => setTimeout(x, 30));
+    expect((await request(app).get(`/agents/${GOOD}/spend`)).body.some((e: any) => e.decision === "allowed")).toBe(false);
+  });
+
+  it("falls back to the owner account when no agentWallet was set", async () => {
+    await grant(GOOD, null);
+    const bad = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(4, AGENT));
+    expect(bad.body.reason).toBe("payer_mismatch");
+    const ok = await request(app).post("/orders/esim-eu-5gb").set("x-agent-badge", GOOD).set("payment-signature", payment(5, OWNER));
+    expect(ok.status).toBe(200);
   });
 });
 

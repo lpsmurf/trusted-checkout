@@ -31,7 +31,7 @@ export const mockVerifier: PresentationVerifier = {
     try { p = JSON.parse(json); } catch { return { ok: false, reason: "proof_invalid", presentationHash: hash }; }
     if (!p.mock || p.challenge !== challenge) return { ok: false, reason: "proof_invalid", presentationHash: hash };
     if (p.adult === false || p.sanctioned === true) return { ok: false, reason: "statement not satisfied", presentationHash: hash };
-    return { ok: true, presentationHash: hash };
+    return { ok: true, presentationHash: hash, accounts: ["mock-owner"] };
   }
 };
 

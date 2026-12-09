@@ -1,8 +1,9 @@
 import express, { type Express, type Request, type Response, type NextFunction, type RequestHandler } from "express";
 import cors from "cors";
+import { AccountAddress } from "@concordium/web-sdk";
 import { randomUUID, randomBytes } from "node:crypto";
 import { CATALOG, findProduct, toAtomic, Refusal, type ReasonCode, type StoreConfig } from "@trusted-checkout/shared";
-import type { BadgeChecker } from "@trusted-checkout/registry";
+import { normaliseBadge, type BadgeChecker } from "@trusted-checkout/registry";
 import { buildStatement, newChallenge, statementLabel, type PresentationVerifier, type EligibilityPolicy } from "@trusted-checkout/identity";
 import { decodePaymentHeader, payerAndNonce, type SettlementEvent } from "@trusted-checkout/payments";
 import type { StoreDb } from "@trusted-checkout/spend-log";
@@ -22,7 +23,7 @@ export interface AppDeps {
   paywall: (priceFor: (productId: string) => string | null, onSettled: (e: SettlementEvent) => Promise<void>) => RequestHandler;
 }
 
-type Locals = { badge: string; proofHash: string | null };
+type Locals = { badge: string; proofHash: string | null; ownerAccount: string | null; agentWallet: string | null };
 
 export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publicDir, mode = "testnet" }: AppDeps): Express {
   const app = express();
@@ -40,7 +41,9 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
   };
 
   const refuse = async (res: Response, badge: string, reason: ReasonCode, status = 403, extra: Record<string, unknown> = {}) => {
-    await db.append({ badge: badge || "(none)", orderId: null, productId: (res.locals.productId as string) ?? null, decision: "refused", reason, amount: null, asset: null, txHash: null, proofHash: null, ts: Date.now() });
+    const pid = res.locals.productId as string | undefined;
+    // Only log catalogue product ids: request paths are attacker-controlled.
+    await db.append({ badge: badge || "(none)", orderId: null, productId: pid && findProduct(pid) ? pid : null, decision: "refused", reason, amount: null, asset: null, txHash: null, proofHash: null, ts: Date.now() });
     res.status(status).json({ error: "forbidden", reason, ...extra });
   };
 
@@ -56,6 +59,7 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
         return refuse(res, ref.badge, reason, 403, { issues: ref.issues });
       }
       (res.locals as Locals).badge = ref.badge;
+      (res.locals as Locals).ownerAccount = ref.ownerAccount;
       next();
     } catch (e) {
       return refuse(res, badge, "badge_invalid", 403, { issues: [(e as Error).message] });
@@ -68,6 +72,7 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
     if (!g) return refuse(res, badge, "eligibility_missing");
     if (g.expiresAt < Date.now()) return refuse(res, badge, "eligibility_expired");
     (res.locals as Locals).proofHash = g.presentationHash;
+    (res.locals as Locals).agentWallet = g.agentWallet ?? null;
     next();
   };
 
@@ -109,7 +114,7 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
 
   /** Proof request for the owner's wallet, bound to one agent badge. */
   app.get("/grants/challenge", async (req, res) => {
-    const badge = req.header("x-agent-badge")?.trim() ?? String(req.query.badge ?? "");
+    const badge = normaliseBadge(req.header("x-agent-badge")?.trim() ?? String(req.query.badge ?? ""));
     if (!badge) { res.status(400).json({ error: "bad_request", reason: "badge_missing" }); return; }
     const challenge = newChallenge();
     await db.saveChallenge(challenge, badge);
@@ -118,22 +123,32 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
 
   /** Owner submits the verifiable presentation; store keeps only its hash. */
   app.post("/grants", async (req, res) => {
-    const badge = req.header("x-agent-badge")?.trim() ?? String(req.body?.badge ?? "");
+    const badge = normaliseBadge(req.header("x-agent-badge")?.trim() ?? String(req.body?.badge ?? ""));
     const { challenge, presentation } = req.body ?? {};
     if (!badge || !challenge || !presentation) { res.status(400).json({ error: "bad_request" }); return; }
+    let agentWallet: string | null = null;
+    if (req.body?.agentWallet != null && req.body.agentWallet !== "") {
+      try { agentWallet = AccountAddress.fromBase58(String(req.body.agentWallet)).address; }
+      catch { res.status(400).json({ error: "bad_request", detail: "agentWallet is not a valid account address" }); return; }
+    }
     if (!(await db.consumeChallenge(String(challenge), badge))) return refuse(res, badge, "challenge_unknown");
     const json = typeof presentation === "string" ? presentation : JSON.stringify(presentation);
     const v = await verifier.verify(json, String(challenge), policy);
     if (!v.ok) return refuse(res, badge, "proof_invalid", 403, { detail: v.reason });
+    // The proof must come from the badge's on-chain owner account, not just any identity.
+    const ref = await badges.check(badge).catch(() => null);
+    const owner = ref?.valid ? ref.ownerAccount : null;
+    if (!owner || !v.accounts?.length || !v.accounts.every((a) => a === owner)) return refuse(res, badge, "owner_mismatch");
     const now = Date.now();
-    const grant = { id: randomUUID(), badge, statement: statementLabel(policy), presentationHash: v.presentationHash, challenge: String(challenge), createdAt: now, expiresAt: now + cfg.grantTtlHours * 3600_000 };
+    const grant = { id: randomUUID(), badge, statement: statementLabel(policy), presentationHash: v.presentationHash, challenge: String(challenge), createdAt: now, expiresAt: now + cfg.grantTtlHours * 3600_000, agentWallet };
     await db.saveGrant(grant);
-    res.status(201).json({ id: grant.id, badge, statement: grant.statement, expiresAt: new Date(grant.expiresAt).toISOString() });
+    res.status(201).json({ id: grant.id, badge, agentWallet, statement: grant.statement, expiresAt: new Date(grant.expiresAt).toISOString() });
   });
 
   app.get("/grants/:badge", async (req, res) => {
-    const g = await db.latestGrant(req.params.badge);
-    res.json(g ? { badge: g.badge, statement: g.statement, expiresAt: new Date(g.expiresAt).toISOString(), valid: g.expiresAt > Date.now() } : { badge: req.params.badge, valid: false });
+    const b = normaliseBadge(String(req.params.badge));
+    const g = await db.latestGrant(b);
+    res.json(g ? { badge: g.badge, agentWallet: g.agentWallet ?? null, statement: g.statement, expiresAt: new Date(g.expiresAt).toISOString(), valid: g.expiresAt > Date.now() } : { badge: b, valid: false });
   });
 
   app.post(
@@ -148,6 +163,11 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
       const p = findProduct(String(req.params.productId))!;
       const payment = decodePaymentHeader(req.header("payment-signature") ?? req.header("x-payment"));
       const { payer, nonce } = payerAndNonce(payment);
+      // A non-2xx here makes the x402 middleware skip settlement, so nothing is charged.
+      const { ownerAccount, agentWallet } = res.locals as Locals;
+      const expectedPayer = agentWallet ?? ownerAccount;
+      // Mock mode has no real accounts, so payer binding applies to testnet only.
+      if (mode !== "mock" && (!payer || !expectedPayer || payer !== expectedPayer)) return refuse(res, badge, "payer_mismatch");
       const orderId = randomUUID();
       const code = `TESTNET-${p.category.toUpperCase()}-${randomBytes(4).toString("hex").toUpperCase()}`;
       await db.createOrder({ id: orderId, badge, productId: p.id, amount: priceFor(p.id)!, asset: cfg.asset, payer, nonce, fulfilmentCode: code });
@@ -156,7 +176,7 @@ export function createApp({ cfg, db, badges, verifier, paywall, agentCard, publi
   );
 
   app.get("/agents/:badge/spend", async (req, res) => {
-    res.json(await db.spendFor(req.params.badge));
+    res.json(await db.spendFor(normaliseBadge(String(req.params.badge))));
   });
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

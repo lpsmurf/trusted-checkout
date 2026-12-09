@@ -4,7 +4,7 @@
 
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
-> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (22 tests). Testnet registration and payment links are added below once the run is done. Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
+> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (32 tests), deployed at https://trusted-checkout-store.vercel.app, and run end to end on Concordium testnet (links below). Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
 
 ## What it does
 
@@ -64,7 +64,9 @@ pnpm test               # 22 tests
 ## Submission links
 
 - Demo video: _TBD_
-- CCDExplorer (agent / payment): _TBD_
+- Live store (testnet): https://trusted-checkout-store.vercel.app
+- CCDExplorer, agent registration: [04076fc3a85b…](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), Agent Card hash pin: [6dabed282102…](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94)
+- CCDExplorer, sponsored payment (8 CCD, agent paid 0 fee): [d396c8b4ec78…](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75)
 - Path to production: [`docs/path-to-production.md`](docs/path-to-production.md)
 
 ## Spec-driven development

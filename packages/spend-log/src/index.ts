@@ -31,6 +31,12 @@ export class StoreDb {
       ],
       "write"
     );
+    // Production tables predate agent_wallet: add it idempotently.
+    try {
+      await this.db.execute("ALTER TABLE eligibility_grants ADD COLUMN agent_wallet TEXT");
+    } catch (e) {
+      if (!/duplicate column/i.test((e as Error).message)) throw e;
+    }
   }
 
   // --- challenges -------------------------------------------------------
@@ -50,8 +56,8 @@ export class StoreDb {
   // --- grants -----------------------------------------------------------
   async saveGrant(g: EligibilityGrant): Promise<void> {
     await this.db.execute({
-      sql: "INSERT INTO eligibility_grants VALUES (?, ?, ?, ?, ?, ?, ?)",
-      args: [g.id, g.badge, g.statement, g.presentationHash, g.challenge, g.createdAt, g.expiresAt]
+      sql: "INSERT INTO eligibility_grants (id, badge, statement, presentation_hash, challenge, created_at, expires_at, agent_wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      args: [g.id, g.badge, g.statement, g.presentationHash, g.challenge, g.createdAt, g.expiresAt, g.agentWallet ?? null]
     });
   }
 
@@ -69,7 +75,8 @@ export class StoreDb {
       presentationHash: String(row.presentation_hash),
       challenge: String(row.challenge),
       createdAt: Number(row.created_at),
-      expiresAt: Number(row.expires_at)
+      expiresAt: Number(row.expires_at),
+      agentWallet: row.agent_wallet ? String(row.agent_wallet) : null
     };
   }
 

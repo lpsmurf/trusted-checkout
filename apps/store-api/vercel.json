@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile=false",
-  "buildCommand": "echo no build step"
+  "buildCommand": "node vercel-build.mjs",
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
