@@ -13,7 +13,7 @@ import { createDemoSellers, LocalRegistryVerifier, CompositeVerifier, demoRegist
 import { HostedBadgeChecker, HostedRegistryVerifier } from "@trusted-checkout/registry";
 import { makeSettlementFromEnv, makeAnchorFromEnv } from "@trusted-checkout/settlement";
 import { AuditChain, writeJsonl } from "@trusted-checkout/audit-passport";
-import { runCheckout } from "./checkout.js";
+import { runCheckout, summarySteps } from "./checkout.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -89,14 +89,7 @@ cpSync(outDir, latest, { recursive: true });
 const c = { g: "\x1b[32m", r: "\x1b[31m", y: "\x1b[33m", b: "\x1b[1m", d: "\x1b[2m", x: "\x1b[0m" };
 console.log(`\n${c.b}Trusted Checkout · scenario ${scenario}${c.x}  ${c.d}${purchaseId}${c.x}\n`);
 for (const l of log) console.log(l.startsWith("  ✗") ? c.r + l + c.x : l.startsWith("  ✓") ? c.g + l + c.x : l);
-const steps = {
-  Verified: run.buyer.verification.verified,
-  Blocked: run.route.considered.some((p) => p.rejected),
-  Rerouted: run.route.considered.some((p) => p.decision.code === "QUOTE_INCREASED") && !!run.route.selected,
-  Paid: !!run.settlement?.ok,
-  Proven: run.chain.ok
-};
-console.log("\n" + Object.entries(steps).map(([k, v]) => (v ? c.g + k + "." : c.d + k + ".") + c.x).join(" "));
+console.log("\n" + summarySteps(run).map((s) => (s.status === "done" ? `${c.g}✓ ${s.name}` : s.status === "failed" ? `${c.r}✗ ${s.name}` : `${c.d}– ${s.name}`) + c.x).join("  "));
 console.log(`\nIntegrations:`);
 for (const it of run.integrations) console.log(`  ${it.mode === "REAL" ? c.g : c.y}${it.mode.padEnd(9)}${c.x} ${it.name}: ${it.evidence}${it.link ? " " + it.link : ""}`);
 console.log(`\nFinal state: ${run.purchase.state}. Files: data/runs/${scenario}/ (also data/runs/latest/). Dashboard: npm run dashboard`);

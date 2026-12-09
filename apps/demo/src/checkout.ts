@@ -218,3 +218,22 @@ function stripPayment(p: PaymentOutcome): PaymentOutcome {
   const { providerReceipt, detail, ...rest } = p as any;
   return { ...rest, ...(providerReceipt ? { providerReceiptHash: hashCanonical(providerReceipt) } : {}) };
 }
+
+export type StepStatus = "done" | "failed" | "skipped";
+
+/**
+ * The one-line story of a run. Each step says done, failed or skipped explicitly, so the summary
+ * stays truthful when colours are stripped (logs, recordings): a failed payment never reads "Paid".
+ */
+export function summarySteps(run: RunFile): { name: string; status: StepStatus }[] {
+  const verified = run.buyer.verification.verified;
+  const refused = run.route.considered.some((p) => p.rejected);
+  const drifted = run.route.considered.some((p) => p.decision.code === "QUOTE_INCREASED");
+  return [
+    { name: "Verified", status: verified ? "done" : "failed" },
+    { name: "Blocked", status: refused ? "done" : "skipped" },
+    { name: "Rerouted", status: drifted ? (run.route.selected ? "done" : "failed") : "skipped" },
+    { name: "Paid", status: run.settlement ? (run.settlement.ok ? "done" : "failed") : "skipped" },
+    { name: "Proven", status: run.chain.ok ? "done" : "failed" },
+  ];
+}
