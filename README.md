@@ -4,7 +4,7 @@
 
 Built by HFSP Labs for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026). Runs on **Concordium testnet**.
 
-> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (32 tests), deployed at https://trusted-checkout-store.vercel.app, and run end to end on Concordium testnet (links below). Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
+> Status: store, gates, x402 payments, spend log, agent registration and Mastra agent are built and tested (43 tests), deployed at https://trusted-checkout-store.vercel.app, and run end to end on Concordium testnet (links below). Spec, plan and tasks: [`specs/001-trusted-checkout`](specs/001-trusted-checkout).
 
 ## What it does
 

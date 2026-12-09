@@ -5,6 +5,12 @@ import type { EligibilityGrant, SpendLogEntry } from "@trusted-checkout/shared";
  * Store database. Holds NO identity attributes (constitution principle II):
  * grants keep only a presentation hash, the statement text and expiry.
  */
+/**
+ * Version of the checks a grant was issued under. 2 = proof bound to the badge's on-chain
+ * owner and to active credentials. Grants from older versions (NULL) are never used.
+ */
+export const GRANT_VERIFICATION_VERSION = 2;
+
 export class StoreDb {
   constructor(private db: Client) {}
 
@@ -31,11 +37,13 @@ export class StoreDb {
       ],
       "write"
     );
-    // Production tables predate agent_wallet: add it idempotently.
-    try {
-      await this.db.execute("ALTER TABLE eligibility_grants ADD COLUMN agent_wallet TEXT");
-    } catch (e) {
-      if (!/duplicate column/i.test((e as Error).message)) throw e;
+    // Production tables predate these columns: add them idempotently.
+    for (const col of ["agent_wallet TEXT", "verification_version INTEGER"]) {
+      try {
+        await this.db.execute(`ALTER TABLE eligibility_grants ADD COLUMN ${col}`);
+      } catch (e) {
+        if (!/duplicate column/i.test((e as Error).message)) throw e;
+      }
     }
   }
 
@@ -56,15 +64,16 @@ export class StoreDb {
   // --- grants -----------------------------------------------------------
   async saveGrant(g: EligibilityGrant): Promise<void> {
     await this.db.execute({
-      sql: "INSERT INTO eligibility_grants (id, badge, statement, presentation_hash, challenge, created_at, expires_at, agent_wallet) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      args: [g.id, g.badge, g.statement, g.presentationHash, g.challenge, g.createdAt, g.expiresAt, g.agentWallet ?? null]
+      sql: "INSERT INTO eligibility_grants (id, badge, statement, presentation_hash, challenge, created_at, expires_at, agent_wallet, verification_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      args: [g.id, g.badge, g.statement, g.presentationHash, g.challenge, g.createdAt, g.expiresAt, g.agentWallet ?? null, GRANT_VERIFICATION_VERSION]
     });
   }
 
+  /** Latest grant issued under the current checks; grants from before owner/credential binding are ignored. */
   async latestGrant(badge: string): Promise<EligibilityGrant | null> {
     const r = await this.db.execute({
-      sql: "SELECT * FROM eligibility_grants WHERE badge = ? ORDER BY expires_at DESC LIMIT 1",
-      args: [badge]
+      sql: "SELECT * FROM eligibility_grants WHERE badge = ? AND verification_version >= ? ORDER BY expires_at DESC LIMIT 1",
+      args: [badge, GRANT_VERIFICATION_VERSION]
     });
     const row = r.rows[0];
     if (!row) return null;

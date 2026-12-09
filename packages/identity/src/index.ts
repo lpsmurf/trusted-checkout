@@ -5,6 +5,7 @@ import {
   verifyPresentation,
   getPublicData,
   CredentialRegistrationId,
+  CIS4,
   type CredentialStatements,
   type ConcordiumGRPCClient
 } from "@concordium/web-sdk";
@@ -56,7 +57,7 @@ export interface PresentationVerifier {
 
 /**
  * Verifies a Concordium verifiable presentation against the chain:
- * fetches the credentials' public data (also checks they are active), verifies the
+ * fetches the credentials' public data and requires every credential to be Active, verifies the
  * ZK proofs with the global cryptographic parameters, then checks the challenge and
  * that the proven statements are exactly the ones we asked for.
  */
@@ -68,6 +69,11 @@ export class ConcordiumPresentationVerifier implements PresentationVerifier {
     try {
       const presentation = VerifiablePresentation.fromString(presentationJson);
       const publicData = await getPublicData(this.grpc, this.network, presentation);
+      // getPublicData reports each credential's status but does not reject expired,
+      // revoked or not-yet-active credentials: a cryptographically valid proof is not enough.
+      if (!publicData.length || publicData.some((d) => d.status !== CIS4.CredentialStatus.Active)) {
+        return { ok: false, reason: "credential_not_active", presentationHash: hash };
+      }
       const global = await this.grpc.getCryptographicParameters();
       const request = verifyPresentation(presentation, global, publicData.map((d) => d.inputs));
 

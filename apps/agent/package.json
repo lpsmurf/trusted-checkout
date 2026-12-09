@@ -6,7 +6,7 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc -p .",
-    "test": "echo \"no tests yet\"",
+    "test": "vitest run",
     "start": "tsx src/index.ts"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
     "zod": "^4.2.0"
   },
   "devDependencies": {
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "vitest": "^3.2.0"
   }
 }
