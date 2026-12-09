@@ -14,13 +14,30 @@ The agent's trust router asks every seller for a quote, verifies each seller thr
 
 Every policy decision and state transition is a hash-chained audit event. Each purchase produces an Accountability Passport (JSON, no PII) and the chain head is anchored on testnet with a RegisterData transaction that is read back before it is reported. Seller reputation is a deterministic function of audited outcomes only. A judge dashboard shows the whole flow and labels every integration REAL or SIMULATED.
 
+**How it answers the brief**
+
+- *Make an agent accountable:* our Mastra shopping agent is registered in the Agent Registry with an ERC-8004 Agent Card and a Verified by Concordium badge, buys only under a bounded mandate, pays over x402, and leaves a hash-chained, anchored record of every decision.
+- *Verified human behind it:* the store sells only to a badge whose on-chain owner proved 18+ and a non-sanctioned nationality with Concordium ID (Verify and Access pattern). No personal data is stored, only a proof hash and an expiry.
+- *Pay and get paid on its own:* the agent pays the store over x402 with sponsored fees. With mandated payouts, the same registered agent pays verified recipients under a payout mandate (`npm run demo:payroll`).
+- *Check other agents before dealing with them:* the agent checks badges through the Agent Registry MCP server (`check_badge`, `verify_agent_card` tools in Mastra) and the store checks them through the hosted check-badge API before showing a price.
+- *Leave a record (EU AI Act Article 12):* automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner through the badge, the owner account and Concordium's identity disclosure process. See `docs/eu-ai-act-article-12.md`.
+
 **Concordium components used**
 
-- Concordium ID zero-knowledge proofs (Verify and Access pattern), verified against testnet; only proof hashes stored
-- Agent Registry (CIS-8004 on testnet, contract 12802.0), Verified by Concordium badge, hosted check-badge API and MCP server
-- x402 on Concordium (`@x402/concordium`) with sponsored transactions
-- RegisterData transactions to anchor the audit-chain head
+- Concordium ID zero-knowledge proofs (Verify and Access pattern), verified server-side against testnet; only proof hashes stored
+- Agent Registry (CIS-8004 on testnet, contract 12802.0) with an ERC-8004 Agent Card and the Verified by Concordium badge, registered from our own script
+- Agent Registry MCP server (used by the agent and by the registration script) and the hosted check-badge API
+- x402 on Concordium (`@x402/concordium`) with sponsored transactions: the agent pays no fees
+- RegisterData transactions to anchor the audit-chain head; plain CCD transfers for mandated payouts
 - Concordium Node SDK (`@concordium/web-sdk`), Concordium Wallet for Web
+- Payments are in CCD on testnet; the same x402 code accepts Protocol-Level Tokens, which is the production plan
+
+**Judging criteria**
+
+1. *Depth of integration:* identity (ZK proof gate bound to the badge owner), registry (registration, card hash pinning, badge checks over MCP and REST), payments (x402 with sponsored transactions), plus on-chain anchoring. Each is used in the main flow, not as a side demo.
+2. *Path to production:* below, with dated milestones, key custody, sponsorship abuse controls and fee economics measured on testnet in `docs/mainnet-plan.md`.
+3. *It works:* the live store, the real testnet transactions below, a dashboard of the real run, `npm run demo` end to end, and 493 passing tests. Every integration is labelled REAL or SIMULATED.
+4. *Usefulness:* merchants selling age-restricted or sanctions-sensitive digital goods (eSIMs, top-ups, gift cards) cannot serve agents today without knowing who is behind them; owners cannot hand agents money without limits; employers need auditable agent payouts.
 
 **What is real and what is simulated:** see the table in the README. The seller agents, Atlas included, are verified against a local registry fixture (SIMULATED) because they have no testnet badge yet; the buyer registration, the store's identity gate, the x402 payment and the anchor are real on testnet.
 
@@ -34,12 +51,13 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 - CCDExplorer, v2 payment to Atlas: [c453a7c4f87e…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) (8 CCD x402 payment to the store account from the mandated checkout run, verified on chain)
 - CCDExplorer, v2 audit anchor: [bf7d1e10cc7a…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) (RegisterData of that run's audit-chain head, read back and matched)
 
-**Path to production**
+**Path to production** (full plan: `docs/mainnet-plan.md`)
 
-1. Mainnet Agent Registry (CIS-8004 10082.0) and a production agent registered and hosted by HFSP Labs.
-2. Price in a regulated mainnet PLT stablecoin; run a production x402 facilitator that sponsors fees, with a managed signer for the sponsor key.
-3. Replace the mock catalogue with the live HFSP Labs store and real gift card, top-up and eSIM fulfilment partners.
-4. A maintained sanctions list, residence checks next to nationality, legal review per market, and a retention policy for the spend log.
-5. Hosted database with backups, rate limiting, and alerts on refusals and failed settlements.
+1. Q1 2027: mainnet Agent Registry (CIS-8004 10082.0); register the production agent and the first real seller agents so seller checks are live; replace the mock catalogue with the HFSP Labs store and real eSIM, top-up and gift card fulfilment partners; sponsor keys in a KMS.
+2. Price in a regulated mainnet PLT stablecoin; run a production x402 facilitator with sponsorship caps per agent and per day. Fees measured on testnet (6.27 CCD sponsored on an 8 CCD sale, 5.24 CCD per anchor) mean fees are priced into orders and anchors are batched.
+3. Compliance: a maintained sanctions list, residence checks next to nationality, legal review per market, a DPIA, and a retention policy for audit logs and passports.
+4. Q2 2027: merchant SDK (seller card, quote and confirm endpoints, registry onboarding), 5 merchants live, one agent platform integrated, monitoring and alerts on refusals and failed settlements.
+5. Q3 2027: audited escrow for larger orders, delegated mandates, mandated payouts with sponsored PLT transfers.
+6. Business model: a small fee per checked transaction for merchants, and a subscription for agent platforms that need mandates and passports.
 
 **Team:** HFSP Labs (solo).

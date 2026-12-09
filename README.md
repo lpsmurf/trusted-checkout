@@ -99,7 +99,7 @@ Node 22, pnpm 9 (`corepack enable`). The workspace uses pnpm; every script below
 pnpm install
 npm run build              # typecheck the whole workspace
 npm run lint               # tsc + guard against float money and key logging
-npm test                   # all packages (406 tests)
+npm test                   # all packages (493 tests)
 npm run demo               # full scenario: Verified. Blocked. Rerouted. Paid. Proven.
 npm run demo:happy         # Atlas only, paid
 npm run demo:unverified    # CheapSIM only, refused, nothing paid
@@ -135,7 +135,7 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 
 ## Test results
 
-`pnpm -r test` on a fresh clone, 9 Dec 2026: **406 passed, 0 failed** (fulfillment 132, settlement 60, audit-passport 42, payroll 33, mandates 29, registry 21, store-api 17, policy-engine 16, demo 14, trust-router 13, agent 9, reputation 8, identity 7, spend-log 5). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
+`pnpm -r test` on a fresh clone, 9 Dec 2026: **493 passed, 0 failed** (fulfillment 132, settlement 69, demo 44, audit-passport 42, registry 34, payroll 33, mandates 29, store-api 27, agent 21, trust-router 18, policy-engine 18, spend-log 11, reputation 8, identity 7). Covered: canonical Agent Card hashing, invalid card rejection, mandate expiry, per-purchase and total-budget limits, disallowed category, unverified seller, quote drift, approval threshold, deterministic selection, valid and invalid state transitions, idempotent purchase processing, valid and tampered audit chains, deterministic reputation, passport schema.
 
 ## Limitations
 
@@ -143,6 +143,10 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 - Settlement is a conditional workflow, not escrow; refunds after a delivery failure are manual.
 - The eSIM codes are testnet mock codes, not redeemable.
 - Payment uses CCD on testnet; a PLT stablecoin is the production asset.
+
+## Record keeping (EU AI Act Article 12)
+
+Automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner (badge → on-chain owner account → Concordium identity, disclosed only through Concordium's regulated process). No personal data in logs. Details: [`docs/eu-ai-act-article-12.md`](docs/eu-ai-act-article-12.md).
 
 ## Mainnet plan
 
