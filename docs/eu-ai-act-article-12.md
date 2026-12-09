@@ -27,9 +27,9 @@ Each event has a timestamp, an ID, the previous event's hash and its own hash ov
 
 1. The agent carries a **Verified by Concordium badge**, which resolves to a CIS-8004 entry in the Agent Registry. That entry names the **owner account** on chain.
 2. The store only sells to a badge whose **on-chain owner** has proven, with a **Concordium ID** zero-knowledge proof, that they are 18+ and not a national of a sanctioned country. The paying wallet is bound to that grant.
-3. Every Concordium account belongs to an identity issued by an identity provider. Concordium's identity layer is pseudonymous by default and can be de-anonymised only through its regulated disclosure process (identity provider plus anonymity revokers, on a legal request).
+3. On Concordium every account is opened from a Concordium ID (Base ID) issued by an approved Identity Provider. The link between an account and its owner's Identity Credential is encrypted on chain (the Public Holder Identifier) and can only be opened through Concordium's **Identity Disclosure Process**: an Authority with court orders (in the Privacy Guardians' and the Identity Provider's jurisdictions) asks the Privacy Guardians and the Identity Provider to disclose who holds a given account.
 
-So a regulator or court can go from an audit record to the badge, to the owner account, to a real person, through due process. Neither the merchant nor Trusted Checkout ever holds that person's identity data.
+So a regulator or court can go from an audit record to the badge, to the owner account, to a real person, through Concordium's Identity Disclosure Process. Neither the merchant nor Trusted Checkout ever holds that person's identity data.
 
 ## Data minimisation
 

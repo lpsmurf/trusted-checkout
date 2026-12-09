@@ -20,12 +20,12 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 - *Verified human behind it:* the store sells only to a badge whose on-chain owner proved 18+ and a non-sanctioned nationality with Concordium ID (Verify and Access pattern). No personal data is stored, only a proof hash and an expiry.
 - *Pay and get paid on its own:* the agent pays the store over x402 with sponsored fees. With mandated payouts, the same registered agent pays verified recipients under a payout mandate (`npm run demo:payroll`).
 - *Check other agents before dealing with them:* the agent checks badges through the Agent Registry MCP server (`check_badge`, `verify_agent_card` tools in Mastra) and the store checks them through the hosted check-badge API before showing a price.
-- *Leave a record (EU AI Act Article 12):* automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner through the badge, the owner account and Concordium's identity disclosure process. See `docs/eu-ai-act-article-12.md`.
+- *Leave a record (EU AI Act Article 12):* automatic, tamper-evident event logs, an Accountability Passport per purchase, the chain head anchored on testnet, and a lawful route from agent to accountable owner through the badge, the owner account and Concordium's Identity Disclosure Process (Identity Provider plus Privacy Guardians, on court order). See `docs/eu-ai-act-article-12.md`.
 
 **Concordium components used**
 
-- Concordium ID zero-knowledge proofs (Verify and Access pattern), verified server-side against testnet; only proof hashes stored
-- Agent Registry (CIS-8004 on testnet, contract 12802.0) with an ERC-8004 Agent Card and the Verified by Concordium badge, registered from our own script
+- Concordium ID (Verify and Access): zero-knowledge proofs of age and nationality from the owner's Concordium Wallet, verified server-side against testnet; only proof hashes stored
+- Agent Registry: our agent is minted as a CIS-8004 agent (a CIS-2 token, testnet contract 12802.0) whose Agent Card (ERC-8004 format) is protected by its on-chain SHA-256 hash, with the Verified by Concordium badge; registered from our own script
 - Agent Registry MCP server (used by the agent and by the registration script) and the hosted check-badge API
 - x402 on Concordium (`@x402/concordium`) with sponsored transactions: the agent pays no fees
 - RegisterData transactions to anchor the audit-chain head; plain CCD transfers for mandated payouts
@@ -54,7 +54,7 @@ Every policy decision and state transition is a hash-chained audit event. Each p
 **Path to production** (full plan: `docs/mainnet-plan.md`)
 
 1. Q1 2027: mainnet Agent Registry (CIS-8004 10082.0); register the production agent and the first real seller agents so seller checks are live; replace the mock catalogue with the HFSP Labs store and real eSIM, top-up and gift card fulfilment partners; sponsor keys in a KMS.
-2. Price in a regulated mainnet PLT stablecoin; run a production x402 facilitator with sponsorship caps per agent and per day. Fees measured on testnet (6.27 CCD sponsored on an 8 CCD sale, 5.24 CCD per anchor) mean fees are priced into orders and anchors are batched.
+2. Price in a regulated mainnet PLT stablecoin; run a production x402 facilitator with sponsorship caps per agent and per day. Fees are energy-based and euro-pegged (cents on mainnet); sponsorship is priced into orders, capped per agent, and anchors are batched.
 3. Compliance: a maintained sanctions list, residence checks next to nationality, legal review per market, a DPIA, and a retention policy for audit logs and passports.
 4. Q2 2027: merchant SDK (seller card, quote and confirm endpoints, registry onboarding), 5 merchants live, one agent platform integrated, monitoring and alerts on refusals and failed settlements.
 5. Q3 2027: audited escrow for larger orders, delegated mandates, mandated payouts with sponsored PLT transfers.
