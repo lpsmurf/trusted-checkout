@@ -105,7 +105,7 @@ function slides(run: Run): { title: string, body: ReactNode }[] {
               <p className="mt-6 font-mono text-[17px] text-real">ALLOWED</p>
             </div>
           </div>
-          <p className="mt-8 text-[19px] text-ink-2">Payment <span className="font-mono text-ink">{pay.hash.slice(0, 24)}…</span> on CCDExplorer testnet. Seller verification in this demo uses a local registry fixture <Tag kind="SIMULATED" /></p>
+          <p className="mt-8 text-[19px] text-ink-2">Payment <span className="font-mono text-ink">{pay.hash.slice(0, 24)}…</span> on CCDExplorer testnet. Sellers are checked against the live Agent Registry <Tag kind="REAL" /></p>
         </>
       ),
     },

@@ -69,8 +69,9 @@ store's sponsor key lives in Vercel env. No key is in the repo.
 | Payment amount and recipient | On-chain (x402 transfer), off-chain binding to quote | REAL for Atlas in real mode |
 | Fees sponsored | On-chain (sponsored tx) | v1, REAL |
 | Mandate limits, expiry, revocation | Off-chain (policy-engine) | Not on chain; mandate hash in passport |
-| Seller verification for Atlas | Hosted Agent Registry check-badge | REAL |
-| Seller verification for CheapSIM, DriftMobile | Local registry fixture | SIMULATED (registration is P1) |
+| Seller verification for Atlas, DriftMobile | Hosted Agent Registry check-badge (testnet badges, cards served by the store) | REAL with `REGISTRY_MODE=real` |
+| Seller verification for CheapSIM | Hosted check: no badge presented, refused | REAL with `REGISTRY_MODE=real` |
+| Seller verification, offline runs | Local registry fixture | SIMULATED |
 | Quote drift detection, routing | Off-chain (trust-router) | Deterministic |
 | Audit log integrity | Off-chain hash chain; head anchored on-chain (RegisterData) | Anchor REAL with `ANCHOR_MODE=real`, else SIMULATED |
 | Delivery / refunds | Off-chain workflow states | Not escrow |

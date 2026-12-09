@@ -84,6 +84,21 @@ describe("ConcordiumDataAnchor with a fake client", () => {
     expect(tx.header.nonce).toBe(7n);
     expect(r).toMatchObject({ mode: "REAL", chainHead: HEAD, txHash: TX, explorerUrl: `https://ccdexplorer.io/testnet/transaction/${TX}`, verifiedOnChain: true });
   });
+  it("retries transient node errors before sending, and sends once", async () => {
+    const client = mkClient(dataTx(hex(`TC1:${HEAD}`)));
+    let fails = 2;
+    client.getNextAccountNonce = vi.fn(async () => { if (fails-- > 0) throw Object.assign(new Error("Received HTTP status code 502"), { code: "UNAVAILABLE" }); return { nonce: 7n, allFinal: true }; });
+    const r = await new ConcordiumDataAnchor({ client: client as any, signer, sign: vi.fn(async () => ({}) as any), sleep: async () => {} }).anchor(HEAD, "p-1");
+    expect(client.getNextAccountNonce).toHaveBeenCalledTimes(3);
+    expect(client.sendAccountTransaction).toHaveBeenCalledTimes(1);
+    expect(r.verifiedOnChain).toBe(true);
+  });
+  it("does not retry non-transient errors", async () => {
+    const client = mkClient(dataTx(hex(`TC1:${HEAD}`)));
+    client.getNextAccountNonce = vi.fn(async () => { throw new Error("account does not exist"); });
+    await expect(new ConcordiumDataAnchor({ client: client as any, signer, sign: vi.fn(async () => ({}) as any), sleep: async () => {} }).anchor(HEAD, "p-1")).rejects.toThrow("account does not exist");
+    expect(client.getNextAccountNonce).toHaveBeenCalledTimes(1);
+  });
   it("is not verified when the chain holds other data", async () => {
     expect((await run(dataTx(hex("TC1:other")))).r.verifiedOnChain).toBe(false);
   });

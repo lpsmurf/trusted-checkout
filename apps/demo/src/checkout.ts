@@ -179,8 +179,14 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
   if (!chainCheck.ok) throw new Error(`audit chain broken at ${chainCheck.index}: ${chainCheck.reason}`);
   let anchor: AnchorResult | null = null;
   if (i.anchor) {
-    anchor = await i.anchor.anchor(chainCheck.head, i.purchaseId);
-    say(`Audit head ${chainCheck.head.slice(0, 16)}… anchored [${anchor.mode}]${anchor.txHash ? ` tx ${anchor.txHash} (verified on chain: ${anchor.verifiedOnChain ? "yes" : "no"})` : ""}.`);
+    try {
+      anchor = await i.anchor.anchor(chainCheck.head, i.purchaseId);
+    } catch (e) {
+      // Never lose the run record because the node is down: keep the passport, mark it unanchored.
+      say(`Audit anchor FAILED (${e instanceof Error ? e.message.slice(0, 120) : String(e)}); passport written without an anchor.`);
+      anchor = null;
+    }
+    if (anchor) say(`Audit head ${chainCheck.head.slice(0, 16)}… anchored [${anchor.mode}]${anchor.txHash ? ` tx ${anchor.txHash} (verified on chain: ${anchor.verifiedOnChain ? "yes" : "no"})` : ""}.`);
   }
   const passport = buildPassport({
     purchaseId: i.purchaseId, mandate: m, mandateHash: mHash, policyVersion: POLICY_VERSION, route: routeResult,

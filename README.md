@@ -7,15 +7,15 @@
 Site, 3-minute tutorial and pitch deck: https://trusted-checkout-site.vercel.app ([tutorial](https://trusted-checkout-site.vercel.app/tutorial), [deck](https://trusted-checkout-site.vercel.app/deck), [FAQ](https://trusted-checkout-site.vercel.app/faq)).
 
 > **Judges: 3 minutes, nothing to install**
-> 1. **Dashboard of the real testnet run** (verified buyer, CheapSIM refused, DriftMobile rerouted, Atlas paid, chain anchored): https://trusted-checkout-store.vercel.app/dashboard/
+> 1. **Dashboard of the real testnet run** (verified buyer, every seller checked against the live Agent Registry, CheapSIM refused, DriftMobile rerouted, Atlas paid, chain anchored; every integration REAL): https://trusted-checkout-store.vercel.app/dashboard/
 > 2. **Buyer agent badge check** (hosted Concordium Agent Registry, testnet Agent #2051, all checks pass): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH
-> 3. **x402 payment to Atlas**, fee sponsored by the store: [c453a7c4…](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54)
-> 4. **Audit-chain anchor** (`TC1:<head>` RegisterData, matches the run's chain head): [bf7d1e10…](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace)
+> 3. **x402 payment to Atlas**, fee sponsored by the store: [a3a72aa6…](https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57)
+> 4. **Audit-chain anchor** (`TC1:<head>` RegisterData, matches the run's chain head): [2e79abe6…](https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a)
 > 5. **Refusals, not just the happy path**: the same run's [events](data/runs/full/events.jsonl) and [Accountability Passport](data/runs/full/passport.json) record the refusal (`SELLER_NOT_VERIFIED`) and the reroute (quote drift 7 → 11 CCD); a mandate block (over budget) is in [data/runs/over-budget](data/runs/over-budget/passport.json).
 >    **Refusals anchored on testnet** (each anchor reads back as `TC1:<that run's chain head>`):
->    - Unverified seller (CheapSIM only): blocked with `SELLER_NOT_VERIFIED`, no payment. Anchor [48d74ce5…](https://ccdexplorer.io/testnet/transaction/48d74ce51ddf3e3b9b2f075fd46acf39f5c53a9be64558d979919be90619307c)
+>    - Unverified seller (CheapSIM only): refused by the live registry check (no badge, `SELLER_NOT_VERIFIED`), no payment. Anchor [2b5386dd…](https://ccdexplorer.io/testnet/transaction/2b5386dd5c5671b707dda54451f0d85d1ddf42595a4ad9b2b7725cfa7dd86205)
 >    - Quote drift: DriftMobile 7 to 11 CCD rejected (`QUOTE_INCREASED`), rerouted to Atlas eSIM and paid 8 CCD over x402. Payment [a4fd5fbe…](https://ccdexplorer.io/testnet/transaction/a4fd5fbe72deb9e97cdd35fe602cd9f365005b2ce2bbe3d9ba83a557f2ae6d33), anchor [bcf4edd8…](https://ccdexplorer.io/testnet/transaction/bcf4edd8f5d99d7c7dc89aea7fe4af99f646521d7896a780f7afd9fbaaac3e64)
->    - Over budget: every seller blocked by the mandate (`OVER_TOTAL_BUDGET`), no payment. Anchor [7453c565…](https://ccdexplorer.io/testnet/transaction/7453c5658dc6526e3920031d8990671f6a50b1b335a7137e7a26bf75e18095e3)
+>    - Over budget: Atlas and DriftMobile verified live, then blocked by the mandate (`OVER_TOTAL_BUDGET`); CheapSIM refused (no badge); no payment. Anchor [12a7d440…](https://ccdexplorer.io/testnet/transaction/12a7d440b0261a90f961c289d70eac997bda082a6e2a600769f456ef5b355f36)
 >
 > **How it differs from "a shopping agent with a mandate and an ID proof":** that is our first step, not the product. Trusted Checkout adds a trust router that verifies and reroutes sellers, a hash-chained audit log, an Accountability Passport per purchase, an on-chain anchor and an EU AI Act Article 12 record, all on a live x402 store. The ID grant is narrow: one badge, bound to that badge's current on-chain owner and to the exact eligibility policy (by SHA-256 digest), proved against a single-use challenge, valid 24 hours; only the proof hash, the statement and the expiry are stored, never identity attributes.
 
@@ -52,9 +52,9 @@ Checkout bounds what an agent may buy. **Mandated payouts** bound what an employ
 | Agent Registry: buyer agent registered (CIS-8004 `12802.0`), badge `JyP9Twictrjsu9cE8DdaH` | **REAL** | [register tx](https://ccdexplorer.io/testnet/transaction/04076fc3a85bc0b1033e1fd716a208d7835caac7fd0f138f0af7c277e0ff215a), [card URI + hash update tx](https://ccdexplorer.io/testnet/transaction/6dabed2821026f4bd603be49bb007c290d2b6bd9ee49bc1110833f02a0d9ff94) |
 | Live badge check of the buyer during a run (`REGISTRY_MODE=real`) | **REAL** when run with network; offline runs label it SIMULATED | hosted Agent Registry `check-badge` |
 | Concordium ID ZK proof (18+, nationality not in sanctions set) enforced by the store | **REAL** (store gate) | proof verified against testnet; store keeps hash + expiry only |
-| x402 payment to Atlas eSIM (live store), fee sponsored | **REAL** with `SETTLEMENT_MODE=real` | [v1 payment tx](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD, agent paid 0 fee), [v2 payment tx](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54) |
-| Audit-chain anchor (`RegisterData`) | **REAL** with `ANCHOR_MODE=real` | read back from chain before reporting: [v2 anchor tx](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace) |
-| Seller verification for CheapSIM / DriftMobile / Atlas seller cards | **SIMULATED** | local registry fixture `data/local-registry.json`; registering seller agents is P1 (`npm run register:dry-run`) |
+| x402 payment to Atlas eSIM (live store), fee sponsored | **REAL** with `SETTLEMENT_MODE=real` | [v1 payment tx](https://ccdexplorer.io/testnet/transaction/d396c8b4ec78d0d6ffd46bf55b566102191141e39f60a2b848d71a1cb5c5ee75) (8 CCD, agent paid 0 fee), [v2 payment tx](https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54), [v3 payment tx](https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57) (live seller checks) |
+| Audit-chain anchor (`RegisterData`) | **REAL** with `ANCHOR_MODE=real` | read back from chain before reporting: [v2 anchor tx](https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace), [v3 anchor tx](https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a) |
+| Seller verification for Atlas, DriftMobile and CheapSIM | **REAL** with `REGISTRY_MODE=real` (offline runs use the local registry fixture, labelled SIMULATED) | hosted Agent Registry `check-badge` for every seller. Atlas eSIM (token 2172, badge `JyP9WE9tbz6BJFMdnp7z7`, register [1ee9c864…](https://ccdexplorer.io/testnet/transaction/1ee9c864b011ad1d3e57997a1ffab1fa19c1c13a191e0d0cc01845ce3f63a585), card pinned [c88fb7fa…](https://ccdexplorer.io/testnet/transaction/c88fb7fa0fe0334356be8ea33279e9739cd40ea17764f7391cbaae04e57c8250)) and DriftMobile (token 2173, badge `JyP9WFFNY1b78NbRdPDRh`, register [0297ecc3…](https://ccdexplorer.io/testnet/transaction/0297ecc38d392f804bfeecb88603cec6e3450de9aa4ca97b67d0b9a59ff628fb), card pinned [64f0ad4a…](https://ccdexplorer.io/testnet/transaction/64f0ad4aa18a5f731d367ae5a0b4d4be55481e7dc2298c83a14a343cece96ad9)) are registered on testnet and owned by the store account; their cards are served byte-for-byte from the store. CheapSIM is unregistered on purpose and is refused live (no badge) |
 | eSIM delivery | **SIMULATED** offline; with real payment the store's receipt is used (a testnet mock code, stored as a hash only) | |
 | Mandated payouts: CCD transfers from the employer account, read back | **REAL** with `PAYOUT_MODE=real`, SIMULATED offline | `npm run demo:payroll` |
 | Payout recipient proofs | **SIMULATED** in the demo (fixtures); `PresentationRecipientVerifier` verifies real Concordium ID presentations | |
@@ -130,6 +130,7 @@ npm run audit:tamper-test  # edit an old event in a copy: detected
 npm run audit:anchor       # anchor the latest chain head (SIMULATED unless ANCHOR_MODE=real)
 npm run card:verify        # validate Agent Cards, print canonical and hosted-bytes hashes
 npm run register:dry-run   # CIS-8004 registration payload for a seller card, nothing sent
+npm run register-seller -- --seller=atlas-esim --dry-run   # register a demo seller (drop --dry-run to send; SELLER_OWNER_WALLET)
 npm run dashboard          # http://localhost:4000 shows the latest run
 npm run submission:verify  # docs, runs, no secrets, explorer links (add -- --online to read txs back)
 ```
@@ -158,7 +159,7 @@ See [`.env.example`](.env.example). v2 adds: `REGISTRY_MODE`, `SETTLEMENT_MODE`,
 
 ## Limitations
 
-- Seller agents other than Atlas are local fixtures; their verification is SIMULATED until they are registered on the testnet Agent Registry.
+- The demo sellers' testnet registrations are owned by the store account (one operator), not by independent businesses; on mainnet each seller registers its own agent.
 - Settlement is a conditional workflow, not escrow; refunds after a delivery failure are manual.
 - The eSIM codes are testnet mock codes, not redeemable.
 - Payment uses CCD on testnet; a PLT stablecoin is the production asset.

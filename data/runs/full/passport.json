@@ -1,6 +1,6 @@
 {
   "passportVersion": 1,
-  "purchaseId": "pur-full-20261209155434",
+  "purchaseId": "pur-full-20261209212949",
   "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
   "sellerAgentId": "seller:atlas-esim",
   "principalVerification": {
@@ -9,14 +9,14 @@
     "proofHash": null,
     "mode": "SIMULATED"
   },
-  "mandateHash": "bfab5d44eb175004d13c2907a21df5b28266061c0555d1d7c8b5c63e5447dcee",
+  "mandateHash": "3c66acb7c1b0ebb37954e2495144437700031ae254d7d116803e9d54f63085fd",
   "policyVersion": "tc-policy/1.0.0",
   "providersConsidered": [
     {
       "sellerAgentId": "seller:atlas-esim",
       "sellerName": "Atlas eSIM",
       "verified": true,
-      "verificationMode": "SIMULATED",
+      "verificationMode": "REAL",
       "rejected": false,
       "code": "ALLOWED",
       "reason": null
@@ -25,16 +25,16 @@
       "sellerAgentId": "seller:cheapsim",
       "sellerName": "CheapSIM",
       "verified": false,
-      "verificationMode": "SIMULATED",
+      "verificationMode": "REAL",
       "rejected": true,
       "code": "SELLER_NOT_VERIFIED",
-      "reason": "SELLER_NOT_VERIFIED: Seller seller:cheapsim is not verified (SIMULATED, local registry fixture (SIMULATED)) and the mandate requires a verified seller. Issues: seller:cheapsim is not registered in the local registry."
+      "reason": "SELLER_NOT_VERIFIED: Seller seller:cheapsim is not verified (REAL, hosted check-badge: no badge presented) and the mandate requires a verified seller. Issues: no Verified by Concordium badge."
     },
     {
       "sellerAgentId": "seller:driftmobile",
       "sellerName": "DriftMobile",
       "verified": true,
-      "verificationMode": "SIMULATED",
+      "verificationMode": "REAL",
       "rejected": true,
       "code": "QUOTE_INCREASED",
       "reason": "QUOTE_INCREASED: Final price 11.00 CCD is higher than the original quote 7.00 CCD (+4.00 CCD) and the mandate does not allow quote increases."
@@ -42,7 +42,7 @@
   ],
   "selectedProvider": "seller:atlas-esim",
   "originalQuote": {
-    "quoteId": "atlas-esim-q-1796831675305",
+    "quoteId": "atlas-esim-q-1796851790961",
     "sellerAgentId": "seller:atlas-esim",
     "productId": "esim-eu-5gb",
     "category": "esim",
@@ -53,10 +53,10 @@
       "decimals": 6
     },
     "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-    "expiresAt": "2026-12-09T16:04:35.305Z"
+    "expiresAt": "2026-12-09T21:39:50.961Z"
   },
   "finalQuote": {
-    "quoteId": "atlas-esim-q-1796831675305",
+    "quoteId": "atlas-esim-q-1796851790961",
     "sellerAgentId": "seller:atlas-esim",
     "productId": "esim-eu-5gb",
     "category": "esim",
@@ -67,34 +67,34 @@
       "decimals": 6
     },
     "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-    "expiresAt": "2026-12-09T16:04:35.305Z"
+    "expiresAt": "2026-12-09T21:39:50.961Z"
   },
   "payment": {
     "ok": true,
     "mode": "REAL",
-    "purchaseId": "pur-full-20261209155434",
+    "purchaseId": "pur-full-20261209212949",
     "amount": {
       "amount": 8000000,
       "asset": "CCD",
       "decimals": 6
     },
     "payTo": "37rqyzsRiXyfyeUGzSEo4S7aZ3ekTkddY14HnquqZdD6PydnHE",
-    "txHash": "c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54",
-    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/c453a7c4f87e7019d720844fe1c6d167662014ceb819045fe13c1399846d6c54",
+    "txHash": "a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57",
+    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57",
     "verifiedOnChain": true,
-    "providerReceiptHash": "95dcf616a162c74add6935cace84065dae6c317e0efb1f38ec343c365ac8e62b"
+    "providerReceiptHash": "18d16bcd4877c3284c2ce904e02bbe0b97cf8268a2a0373dcc6b87d7346994b6"
   },
-  "deliveryEvidenceHash": "3c63bebe441c09a0c2624ea74a23138c571982d2696e4e7f6ffd0b3b44b840dd",
+  "deliveryEvidenceHash": "a8c2a57ef046bd31ab0925fe12f7b25b2ca1ae3f5df13adec0b909a548469312",
   "finalState": "completed",
-  "eventChainHead": "adc0c4ac6a78e590dc77a9ef764162b12bc2a3d416ca09334ab87ed27fea40fd",
+  "eventChainHead": "e4a133dc6389ed024cf042aedd84fc49a87ad78d7d8f636d754f8f5617db9806",
   "eventCount": 24,
   "anchor": {
     "mode": "REAL",
-    "chainHead": "adc0c4ac6a78e590dc77a9ef764162b12bc2a3d416ca09334ab87ed27fea40fd",
-    "txHash": "bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace",
-    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/bf7d1e10cc7ae3751258603a1b37d01033986576a08e4c324ad79dfd0e047ace",
+    "chainHead": "e4a133dc6389ed024cf042aedd84fc49a87ad78d7d8f636d754f8f5617db9806",
+    "txHash": "2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a",
+    "explorerUrl": "https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a",
     "verifiedOnChain": true,
     "network": "ccd:4221332d34e1694168c2a0c0b3fd0f27"
   },
-  "generatedAt": "2026-12-09T15:54:50.739Z"
+  "generatedAt": "2026-12-09T21:31:19.132Z"
 }
