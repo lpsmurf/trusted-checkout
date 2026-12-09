@@ -50,6 +50,7 @@ Concordium positions itself as accountability infrastructure for the agent econo
 **Links**
 
 - Repo: https://github.com/lpsmurf/trusted-checkout
+- Site: https://trusted-checkout-site.vercel.app (tutorial https://trusted-checkout-site.vercel.app/tutorial, pitch deck https://trusted-checkout-site.vercel.app/deck with PDF https://trusted-checkout-site.vercel.app/trusted-checkout-deck.pdf, FAQ https://trusted-checkout-site.vercel.app/faq)
 - Live store (testnet): https://trusted-checkout-store.vercel.app (badge `JyP9Twictrjsu9cE8DdaH`: open https://trusted-checkout-store.vercel.app/?badge=JyP9Twictrjsu9cE8DdaH for the eligibility page and spend log)
 - Demo video: _fill after upload_
 - Agent Registry (testnet), our agent: **Agent #2051**, badge `JyP9Twictrjsu9cE8DdaH`, active, native, Verified by Concordium, listed at https://testnet-agent-registry.concordium.com/dashboard; checked with the Agent Registry MCP server, see `docs/registry-verification.md` (switch the network to Testnet). Hosted badge check, every check passing (card fetched, on-chain hash matches, owner and contracts match): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH

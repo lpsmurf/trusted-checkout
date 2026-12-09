@@ -4,6 +4,8 @@
 
 *Verified. Blocked. Rerouted. Paid. Proven.*
 
+Site, 3-minute tutorial and pitch deck: https://trusted-checkout-site.vercel.app ([tutorial](https://trusted-checkout-site.vercel.app/tutorial), [deck](https://trusted-checkout-site.vercel.app/deck), [FAQ](https://trusted-checkout-site.vercel.app/faq)).
+
 > **Judges: 3 minutes, nothing to install**
 > 1. **Dashboard of the real testnet run** (verified buyer, CheapSIM refused, DriftMobile rerouted, Atlas paid, chain anchored): https://trusted-checkout-store.vercel.app/dashboard/
 > 2. **Buyer agent badge check** (hosted Concordium Agent Registry, testnet Agent #2051, all checks pass): https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH
