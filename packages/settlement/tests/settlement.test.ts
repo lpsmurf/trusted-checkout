@@ -24,6 +24,12 @@ const quote = (over: Partial<Quote> = {}): Quote => ({
   ...over
 });
 const ch = (over: Partial<Quote> = {}, purchaseId = "p-1", key = "idem-1") => createChallenge(purchaseId, quote(over), key);
+const SIGNED = { sender: "agent-acc", nonce: "7" };
+/** A finalized PLT transfer of 5 USDR (or `tokenId`) from agent-acc nonce 7 to PAY_TO. */
+const usdrTransfer = (tokenId: string | null = "USDR") => ({
+  finalized: true, success: true, summaryType: "tokenUpdate", blockHash: "d".repeat(64), header: SIGNED,
+  detail: { sender: "agent-acc", events: [{ tag: "TokenTransfer", ...(tokenId ? { tokenId } : {}), to: { type: "account", address: PAY_TO }, amount: { value: "5000000", decimals: 6 } }] }
+});
 
 class CountingAdapter implements SettlementAdapter {
   readonly mode = "SIMULATED" as const;
@@ -154,8 +160,8 @@ describe("X402StoreSettlement", () => {
 
   it("sends the badge on the 402 probe and pays with a cap equal to the challenge", async () => {
     const fetchImpl = fake402([good]);
-    const payer = vi.fn(async () => ({ status: 200, body: { fulfilmentCode: "TESTNET-ESIM-ABCD" }, txHash: TX }));
-    const verify = vi.fn(async () => ({ finalized: true, success: true, summaryType: "tokenUpdate", detail: { events: [{ tag: "TokenTransfer", to: { type: "account", address: PAY_TO }, amount: { value: "5000000", decimals: 6 } }] } }));
+    const payer = vi.fn(async () => ({ status: 200, body: { fulfilmentCode: "TESTNET-ESIM-ABCD" }, txHash: TX, signed: SIGNED }));
+    const verify = vi.fn(async () => usdrTransfer());
     const { s } = mk(fetchImpl, payer, verify);
     const r = await s.pay(ch(), NOW);
     const [url, init] = (fetchImpl as any).mock.calls[0];
@@ -182,13 +188,49 @@ describe("X402StoreSettlement", () => {
     expect(r.error).toMatch(/^NOT_YET_VERIFIED/);
   });
 
-  const transferTo = (to: string, amount: string, sender = "agent-acc") =>
-    vi.fn(async () => ({ finalized: true, success: true, summaryType: "transfer", detail: { sender, transfer: { amount, to } } }));
-  const paidFrom = (from: string) => vi.fn(async () => ({ status: 200, body: {}, txHash: TX, from }));
+  const ccdCh = ch({ price: { amount: 5_000_000, asset: "CCD", decimals: 6 } });
+  const ccdOffer = { ...good, asset: "CCD" };
+  const transferTo = (to: string, amount: string, sender = "agent-acc", nonce = "7") =>
+    vi.fn(async () => ({ finalized: true, success: true, summaryType: "transfer", blockHash: "d".repeat(64), header: { sender, nonce }, detail: { sender, transfer: { amount, to } } }));
+  const paidFrom = (from: string, signed: { sender: string; nonce: string } | null = { sender: from, nonce: "7" }) =>
+    vi.fn(async () => ({ status: 200, body: {}, txHash: TX, from, signed }));
 
   it("accepts a finalized CCD transfer from the agent to payTo for the exact amount", async () => {
-    const { s } = mk(fake402([good]), paidFrom("agent-acc"), transferTo(PAY_TO, "5000000"));
-    expect(await s.pay(ch(), NOW)).toMatchObject({ ok: true, verifiedOnChain: true });
+    const { s } = mk(fake402([ccdOffer]), paidFrom("agent-acc"), transferTo(PAY_TO, "5000000"));
+    expect(await s.pay(ccdCh, NOW)).toMatchObject({ ok: true, verifiedOnChain: true });
+  });
+
+  it("refuses PAYMENT_NOT_OURS for an older matching transfer (same sender/recipient/amount, other nonce)", async () => {
+    const { s } = mk(fake402([ccdOffer]), paidFrom("agent-acc", { sender: "agent-acc", nonce: "8" }), transferTo(PAY_TO, "5000000", "agent-acc", "7"));
+    const r = await s.pay(ccdCh, NOW);
+    expect(r).toMatchObject({ ok: false, verifiedOnChain: false, txHash: TX });
+    expect(r.error).toMatch(/^PAYMENT_NOT_OURS: on-chain nonce 7 is not the signed nonce 8/);
+  });
+
+  it("refuses PAYMENT_NOT_OURS when the payer reports no signed payment, or the header is unreadable", async () => {
+    const a = await mk(fake402([ccdOffer]), paidFrom("agent-acc", null), transferTo(PAY_TO, "5000000")).s.pay(ccdCh, NOW);
+    expect(a.error).toMatch(/^PAYMENT_NOT_OURS: the payer did not report/);
+    const noHeader = vi.fn(async () => ({ finalized: true, success: true, summaryType: "transfer", detail: { sender: "agent-acc", transfer: { amount: "5000000", to: PAY_TO } } }));
+    const b = await mk(fake402([ccdOffer]), paidFrom("agent-acc"), noHeader).s.pay(ccdCh, NOW);
+    expect(b).toMatchObject({ ok: false, verifiedOnChain: false });
+    expect(b.error).toMatch(/^PAYMENT_NOT_OURS: could not read the transaction header/);
+  });
+
+  it("asset identity: a token transfer of another token, or a CCD transfer, does not pay a USDR challenge", async () => {
+    const usdr = ch(); // USDR challenge
+    const eurr = await mk(fake402([good]), paidFrom("agent-acc"), vi.fn(async () => usdrTransfer("EURR"))).s.pay(usdr, NOW);
+    expect(eurr.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN: no USDR transfer/);
+    const noId = await mk(fake402([good]), paidFrom("agent-acc"), vi.fn(async () => usdrTransfer(null))).s.pay(usdr, NOW);
+    expect(noId.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN/);
+    const ccdTx = await mk(fake402([good]), paidFrom("agent-acc"), transferTo(PAY_TO, "5000000")).s.pay(usdr, NOW);
+    expect(ccdTx.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN: transaction type transfer is not a USDR token transfer/);
+  });
+
+  it("asset identity: a CCD challenge only accepts transfer/transferWithMemo, never a tokenUpdate", async () => {
+    const tok = await mk(fake402([ccdOffer]), paidFrom("agent-acc"), vi.fn(async () => usdrTransfer())).s.pay(ccdCh, NOW);
+    expect(tok.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN: transaction type tokenUpdate is not a CCD transfer/);
+    const ok = await mk(fake402([ccdOffer]), paidFrom("agent-acc"), transferTo(PAY_TO, "5000000")).s.pay(ccdCh, NOW);
+    expect(ok).toMatchObject({ ok: true, verifiedOnChain: true });
   });
 
   for (const [name, verify, from] of [
@@ -197,10 +239,10 @@ describe("X402StoreSettlement", () => {
     ["another sender", transferTo(PAY_TO, "5000000", "stranger"), "agent-acc"],
   ] as const) {
     it(`refuses a tx hash for ${name} (the store could name any finalized transfer)`, async () => {
-      const { s } = mk(fake402([good]), paidFrom(from), verify);
-      const r = await s.pay(ch(), NOW);
+      const { s } = mk(fake402([ccdOffer]), paidFrom(from), verify);
+      const r = await s.pay(ccdCh, NOW);
       expect(r).toMatchObject({ ok: false, verifiedOnChain: false });
-      expect(r.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN/);
+      expect(r.error).toMatch(/^PAYMENT_MISMATCH_ON_CHAIN: (recipient|amount|sender) /);
     });
   }
 
@@ -267,6 +309,48 @@ describe("ledger state across runs", () => {
     expect(ledgerSpent(path, { mode: "REAL", asset: "CCD", since: new Date(NOW.getTime() + 1) })).toBe(0);
     expect(ledgerSpent(path, { mode: "SIMULATED", asset: "CCD", since: new Date(0) })).toBe(0);
     expect([...ledgerKeys(path)].sort()).toEqual(["k-1", "k-2"]);
+  });
+
+  const outcome = (c: PaymentChallenge, over: Partial<PaymentOutcome>): PaymentOutcome =>
+    ({ ok: false, mode: "REAL", purchaseId: c.purchaseId, amount: { amount: c.amount, asset: c.asset, decimals: 6 }, payTo: c.payTo, txHash: null, explorerUrl: null, verifiedOnChain: false, ...over }) as PaymentOutcome;
+  const fixed = (over: Partial<PaymentOutcome>) => ({ mode: "REAL" as const, pay: async (c: PaymentChallenge) => outcome(c, over) }) as unknown as SettlementAdapter;
+  const ccd = (a: number) => ({ price: { amount: a, asset: "CCD", decimals: 6 } });
+  const since = new Date(0);
+
+  it("reserves uncertain payments (tx hash, not confirmed) and frees only chain-confirmed failures", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "ledger-")), "ledger.json");
+    const tx = (n: number) => String(n).repeat(64);
+    await new IdempotentSettlement(fixed({ txHash: tx(1), error: "NOT_YET_VERIFIED: not in a block yet" }), path).pay(ch(ccd(3_000_000), "p-1", "k-1"), NOW);
+    await new IdempotentSettlement(fixed({ txHash: tx(2), error: "STORE_HTTP_500" }), path).pay(ch(ccd(4_000_000), "p-2", "k-2"), NOW);
+    await new IdempotentSettlement(fixed({ txHash: tx(3), error: "TX_FAILED_ON_CHAIN: {}" }), path).pay(ch(ccd(5_000_000), "p-3", "k-3"), NOW);
+    await new IdempotentSettlement(fixed({ txHash: null, error: "STORE_REFUSED: HTTP 403" }), path).pay(ch(ccd(6_000_000), "p-4", "k-4"), NOW);
+    expect(ledgerSpent(path, { mode: "REAL", asset: "CCD", since })).toBe(7_000_000);
+    const stored = JSON.parse(readFileSync(path, "utf8"));
+    expect(stored["k-1"].settlement).toBe("uncertain");
+    expect(stored["k-3"].settlement).toBe("failed_on_chain");
+    expect(stored["k-4"]).toBeUndefined();
+  });
+
+  it("derives the state for entries written before it was recorded", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "ledger-")), "ledger.json");
+    const c = ch(ccd(2_000_000), "p-1", "k-1");
+    const legacy = { "k-1": { challengeHash: c.challengeHash, result: outcome(c, { txHash: TX, error: "NOT_YET_VERIFIED: x" }), recordedAt: NOW.toISOString() } };
+    (await import("node:fs")).writeFileSync(path, JSON.stringify(legacy));
+    expect(ledgerSpent(path, { mode: "REAL", asset: "CCD", since })).toBe(2_000_000);
+  });
+
+  it("refuses TX_HASH_REUSED when a second purchase is reported with an already-recorded tx hash", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "ledger-")), "ledger.json");
+    const paid = fixed({ ok: true, txHash: TX, verifiedOnChain: true });
+    const s = new IdempotentSettlement(paid, path);
+    expect((await s.pay(ch(ccd(1_000_000), "p-1", "k-1"), NOW)).ok).toBe(true);
+    const r2 = await s.pay(ch(ccd(1_000_000), "p-2", "k-2"), NOW);
+    expect(r2).toMatchObject({ ok: false, verifiedOnChain: false, txHash: TX });
+    expect(r2.error).toMatch(/^TX_HASH_REUSED: .* already recorded for k-1/);
+    // also across runs (fresh instance reading the file), and the hash's money stays reserved
+    const r3 = await new IdempotentSettlement(paid, path).pay(ch(ccd(1_000_000), "p-3", "k-3"), NOW);
+    expect(r3.error).toMatch(/^TX_HASH_REUSED/);
+    expect(new IdempotentSettlement(paid, path).lookup("k-1")?.ok).toBe(true);
   });
 
   it("an empty or missing ledger means nothing spent", () => {

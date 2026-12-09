@@ -1,15 +1,28 @@
 import { createClient, type Client } from "@libsql/client";
 import type { EligibilityGrant, SpendLogEntry } from "@trusted-checkout/shared";
 
+/** A grant plus what it was bound to when issued: the badge owner account and the eligibility policy digest. */
+export type StoredGrant = EligibilityGrant & { ownerAccount?: string | null; policyDigest?: string | null };
+
+/** Unpaid reservations stop counting towards the daily cap after this long (settlement never came). */
+export const RESERVATION_TTL_MS = 15 * 60_000;
+const DAY_MS = 24 * 3600_000;
+const UNIQUE_PAYMENT_INDEX = "orders_payer_nonce_unique";
+
+/** Reserved (recent, awaiting settlement) plus settled order amounts for one badge in the last 24 h. */
+const COMMITTED_SQL = `SELECT COALESCE(SUM(CAST(amount AS INTEGER)), 0) FROM orders
+  WHERE badge = ? AND created_at > ? AND (status = 'fulfilled' OR (status = 'awaiting_settlement' AND created_at > ?))`;
+
 /**
  * Store database. Holds NO identity attributes (constitution principle II):
  * grants keep only a presentation hash, the statement text and expiry.
  */
 /**
  * Version of the checks a grant was issued under. 2 = proof bound to the badge's on-chain
- * owner and to active credentials. Grants from older versions (NULL) are never used.
+ * owner and to active credentials. 3 = grant also records that owner account and the
+ * eligibility policy digest. Grants from older versions (NULL) are never used.
  */
-export const GRANT_VERIFICATION_VERSION = 2;
+export const GRANT_VERIFICATION_VERSION = 3;
 
 export class StoreDb {
   constructor(private db: Client) {}
@@ -38,12 +51,20 @@ export class StoreDb {
       "write"
     );
     // Production tables predate these columns: add them idempotently.
-    for (const col of ["agent_wallet TEXT", "verification_version INTEGER"]) {
+    for (const col of ["agent_wallet TEXT", "verification_version INTEGER", "owner_account TEXT", "policy_digest TEXT"]) {
       try {
         await this.db.execute(`ALTER TABLE eligibility_grants ADD COLUMN ${col}`);
       } catch (e) {
         if (!/duplicate column/i.test((e as Error).message)) throw e;
       }
+    }
+    // One order per payment (payer, nonce). Existing duplicates must not take the store down.
+    try {
+      await this.db.execute(
+        `CREATE UNIQUE INDEX IF NOT EXISTS ${UNIQUE_PAYMENT_INDEX} ON orders(payer, nonce) WHERE payer IS NOT NULL AND nonce IS NOT NULL`
+      );
+    } catch (e) {
+      console.warn(`spend-log: could not create unique index ${UNIQUE_PAYMENT_INDEX} (existing duplicate payments?): ${(e as Error).name}`);
     }
   }
 
@@ -62,15 +83,15 @@ export class StoreDb {
   }
 
   // --- grants -----------------------------------------------------------
-  async saveGrant(g: EligibilityGrant): Promise<void> {
+  async saveGrant(g: StoredGrant): Promise<void> {
     await this.db.execute({
-      sql: "INSERT INTO eligibility_grants (id, badge, statement, presentation_hash, challenge, created_at, expires_at, agent_wallet, verification_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      args: [g.id, g.badge, g.statement, g.presentationHash, g.challenge, g.createdAt, g.expiresAt, g.agentWallet ?? null, GRANT_VERIFICATION_VERSION]
+      sql: "INSERT INTO eligibility_grants (id, badge, statement, presentation_hash, challenge, created_at, expires_at, agent_wallet, verification_version, owner_account, policy_digest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      args: [g.id, g.badge, g.statement, g.presentationHash, g.challenge, g.createdAt, g.expiresAt, g.agentWallet ?? null, GRANT_VERIFICATION_VERSION, g.ownerAccount ?? null, g.policyDigest ?? null]
     });
   }
 
   /** Latest grant issued under the current checks; grants from before owner/credential binding are ignored. */
-  async latestGrant(badge: string): Promise<EligibilityGrant | null> {
+  async latestGrant(badge: string): Promise<StoredGrant | null> {
     const r = await this.db.execute({
       sql: "SELECT * FROM eligibility_grants WHERE badge = ? AND verification_version >= ? ORDER BY expires_at DESC LIMIT 1",
       args: [badge, GRANT_VERIFICATION_VERSION]
@@ -85,32 +106,62 @@ export class StoreDb {
       challenge: String(row.challenge),
       createdAt: Number(row.created_at),
       expiresAt: Number(row.expires_at),
-      agentWallet: row.agent_wallet ? String(row.agent_wallet) : null
+      agentWallet: row.agent_wallet ? String(row.agent_wallet) : null,
+      ownerAccount: row.owner_account ? String(row.owner_account) : null,
+      policyDigest: row.policy_digest ? String(row.policy_digest) : null
     };
   }
 
   // --- orders -----------------------------------------------------------
-  async createOrder(o: { id: string; badge: string; productId: string; amount: string; asset: string; payer: string | null; nonce: string | null; fulfilmentCode: string }): Promise<void> {
-    await this.db.execute({
-      sql: "INSERT INTO orders (id, badge, product_id, amount, asset, status, payer, nonce, fulfilment_code, created_at) VALUES (?, ?, ?, ?, ?, 'awaiting_settlement', ?, ?, ?, ?)",
-      args: [o.id, o.badge, o.productId, o.amount, o.asset, o.payer, o.nonce, o.fulfilmentCode, Date.now()]
-    });
+  /**
+   * Reserves an order atomically: one INSERT ... SELECT that only inserts while reserved plus
+   * settled spend for the badge in the last 24 h, plus this amount, stays within `capAtomic`.
+   * Single statement, so concurrent orders cannot all pass the cap. A second order for the same
+   * (payer, nonce) hits the unique index and is reported as a duplicate.
+   */
+  async reserveOrder(
+    o: { id: string; badge: string; productId: string; amount: string; asset: string; payer: string | null; nonce: string | null; fulfilmentCode: string },
+    capAtomic: string
+  ): Promise<"reserved" | "cap_exceeded" | "duplicate"> {
+    const now = Date.now();
+    try {
+      const r = await this.db.execute({
+        sql: `INSERT INTO orders (id, badge, product_id, amount, asset, status, payer, nonce, fulfilment_code, created_at)
+              SELECT ?, ?, ?, ?, ?, 'awaiting_settlement', ?, ?, ?, ?
+              WHERE (${COMMITTED_SQL}) + CAST(? AS INTEGER) <= CAST(? AS INTEGER)`,
+        args: [o.id, o.badge, o.productId, o.amount, o.asset, o.payer, o.nonce, o.fulfilmentCode, now, o.badge, now - DAY_MS, now - RESERVATION_TTL_MS, o.amount, capAtomic]
+      });
+      return r.rowsAffected === 1 ? "reserved" : "cap_exceeded";
+    } catch (e) {
+      if (/UNIQUE constraint failed/i.test((e as Error).message)) return "duplicate";
+      throw e;
+    }
   }
 
-  /** Called after settlement: links the on-chain tx to the order. Returns the order id, if found. */
+  /** Called after settlement: links the on-chain tx to the one awaiting order for this payment, in one UPDATE. */
   async settleOrder(payer: string, nonce: string, txHash: string): Promise<{ id: string; badge: string; productId: string; amount: string; asset: string } | null> {
     const r = await this.db.execute({
-      sql: "SELECT * FROM orders WHERE payer = ? AND nonce = ? AND status = 'awaiting_settlement' ORDER BY created_at DESC LIMIT 1",
-      args: [payer, nonce]
+      sql: `UPDATE orders SET status = 'fulfilled', tx_hash = ?
+            WHERE id = (SELECT id FROM orders WHERE payer = ? AND nonce = ? AND status = 'awaiting_settlement' ORDER BY created_at DESC LIMIT 1)
+              AND status = 'awaiting_settlement'
+            RETURNING id, badge, product_id, amount, asset`,
+      args: [txHash, payer, nonce]
     });
     const row = r.rows[0];
     if (!row) return null;
-    await this.db.execute({ sql: "UPDATE orders SET status = 'fulfilled', tx_hash = ? WHERE id = ?", args: [txHash, row.id] });
     return { id: String(row.id), badge: String(row.badge), productId: String(row.product_id), amount: String(row.amount), asset: String(row.asset) };
   }
 
-  async failOrder(payer: string, nonce: string): Promise<void> {
-    await this.db.execute({ sql: "UPDATE orders SET status = 'payment_failed' WHERE payer = ? AND nonce = ? AND status = 'awaiting_settlement'", args: [payer, nonce] });
+  /** Marks the one awaiting order for this payment as failed. Returns its id, if any. */
+  async failOrder(payer: string, nonce: string): Promise<string | null> {
+    const r = await this.db.execute({
+      sql: `UPDATE orders SET status = 'payment_failed'
+            WHERE id = (SELECT id FROM orders WHERE payer = ? AND nonce = ? AND status = 'awaiting_settlement' ORDER BY created_at DESC LIMIT 1)
+              AND status = 'awaiting_settlement'
+            RETURNING id`,
+      args: [payer, nonce]
+    });
+    return r.rows[0] ? String(r.rows[0].id) : null;
   }
 
   async txHashUsed(txHash: string): Promise<boolean> {
@@ -143,13 +194,20 @@ export class StoreDb {
     }));
   }
 
-  /** Sum of settled spend in the last 24 h, in atomic units. */
+  /**
+   * Spend committed in the last 24 h, in atomic units: settled orders plus orders still awaiting
+   * settlement that were reserved in the last 15 minutes. Same sum as the reserveOrder cap check.
+   */
   async spentLast24h(badge: string): Promise<bigint> {
-    const r = await this.db.execute({
-      sql: "SELECT amount FROM spend_log WHERE badge = ? AND decision = 'allowed' AND tx_hash IS NOT NULL AND ts > ?",
-      args: [badge, Date.now() - 24 * 3600_000]
-    });
-    return r.rows.reduce((acc, row) => acc + BigInt(String(row.amount ?? "0")), 0n);
+    const now = Date.now();
+    const r = await this.db.execute({ sql: COMMITTED_SQL, args: [badge, now - DAY_MS, now - RESERVATION_TTL_MS] });
+    return BigInt(String(r.rows[0]?.[0] ?? 0));
+  }
+
+  /** Test helper: raw order rows. */
+  async ordersFor(payer: string, nonce: string): Promise<{ id: string; status: string; txHash: string | null }[]> {
+    const r = await this.db.execute({ sql: "SELECT id, status, tx_hash FROM orders WHERE payer = ? AND nonce = ?", args: [payer, nonce] });
+    return r.rows.map((row) => ({ id: String(row.id), status: String(row.status), txHash: row.tx_hash == null ? null : String(row.tx_hash) }));
   }
 
   /** Test helper: dump every stored value so tests can assert no identity attributes are present. */
