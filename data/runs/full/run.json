@@ -53,7 +53,7 @@
         "extensions": [
           {
             "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
-            "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+            "description": "Verified by Concordium badge \u2014 on-chain agent identity in a CIS-8004 registry",
             "required": false,
             "params": {
               "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9Twictrjsu9cE8DdaH",
@@ -99,7 +99,7 @@
     "method": "concordium-id-zk",
     "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
     "proofHash": null,
-    "mode": "SIMULATED"
+    "mode": "REAL"
   },
   "mandate": {
     "id": "mandate-demo-001",
@@ -888,7 +888,7 @@
       "quoteDriftEvents": 0,
       "deliveryFailures": 0,
       "paidVolume": 0,
-      "explanation": "1 blocked attempt (−5). Self-reported reviews are not accepted."
+      "explanation": "1 blocked attempt (\u22125). Self-reported reviews are not accepted."
     },
     {
       "sellerAgentId": "seller:driftmobile",
@@ -900,7 +900,7 @@
       "quoteDriftEvents": 1,
       "deliveryFailures": 0,
       "paidVolume": 0,
-      "explanation": "1 quote drift (−15). Self-reported reviews are not accepted."
+      "explanation": "1 quote drift (\u221215). Self-reported reviews are not accepted."
     }
   ],
   "integrations": [

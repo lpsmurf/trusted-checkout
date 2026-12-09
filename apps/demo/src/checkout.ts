@@ -216,7 +216,9 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
     scenario: i.scenario,
     narrative: ["Verified", "Blocked", "Rerouted", "Paid", "Proven"],
     buyer: { agentId: i.buyer.agentId, badge: i.buyer.badge, card: i.buyer.card, cardHash: hashCanonical(i.buyer.card), verification: buyerVerification },
-    principal: m.principalVerification,
+    // The mandate records how the principal was verified when it was issued; the run shows
+    // whether the store's live identity gate enforced it for this purchase (same as the integration pill).
+    principal: { ...m.principalVerification, mode: integrations.find((x) => x.name.startsWith("Principal"))?.mode ?? m.principalVerification.mode },
     mandate: m, mandateHash: mHash, spentBefore: i.spentBefore, remainingAfter: remainingBudget(m, i.spentBefore + spentNow),
     route: routeResult,
     purchase: { purchaseId: i.purchaseId, state: sm.state, approval: { required: approvalRequired, approvedBy } },
