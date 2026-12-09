@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusted-checkout/specs/002/accountability-passport.schema.json",
+  "title": "AccountabilityPassport v1",
+  "description": "Mirrors AccountabilityPassport in packages/shared/src/commerce.ts. Money in integer minor units. Contains no identity attributes.",
+  "type": "object",
+  "required": [
+    "passportVersion",
+    "purchaseId",
+    "buyerAgentId",
+    "sellerAgentId",
+    "principalVerification",
+    "mandateHash",
+    "policyVersion",
+    "providersConsidered",
+    "selectedProvider",
+    "originalQuote",
+    "finalQuote",
+    "payment",
+    "deliveryEvidenceHash",
+    "finalState",
+    "eventChainHead",
+    "eventCount",
+    "anchor",
+    "generatedAt"
+  ],
+  "properties": {
+    "passportVersion": {
+      "const": 1
+    },
+    "purchaseId": {
+      "type": "string"
+    },
+    "buyerAgentId": {
+      "type": "string"
+    },
+    "sellerAgentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "principalVerification": {
+      "$ref": "#/$defs/PrincipalVerification"
+    },
+    "mandateHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policyVersion": {
+      "type": "string"
+    },
+    "providersConsidered": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProviderSummary"
+      }
+    },
+    "selectedProvider": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "originalQuote": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/Quote"
+        }
+      ]
+    },
+    "finalQuote": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/Quote"
+        }
+      ]
+    },
+    "payment": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/SettlementResult"
+        }
+      ]
+    },
+    "deliveryEvidenceHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "finalState": {
+      "$ref": "#/$defs/PurchaseState"
+    },
+    "eventChainHead": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "eventCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/AnchorResult"
+        }
+      ]
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "IntegrationMode": {
+      "enum": [
+        "REAL",
+        "SIMULATED"
+      ]
+    },
+    "MerchantCategory": {
+      "enum": [
+        "esim",
+        "airtime",
+        "gift_card",
+        "paid_api"
+      ]
+    },
+    "PolicyCode": {
+      "enum": [
+        "ALLOWED",
+        "MANDATE_INVALID",
+        "MANDATE_EXPIRED",
+        "MANDATE_REVOKED",
+        "CATEGORY_NOT_ALLOWED",
+        "OVER_PER_PURCHASE_LIMIT",
+        "OVER_TOTAL_BUDGET",
+        "SELLER_NOT_VERIFIED",
+        "QUOTE_INCREASED",
+        "QUOTE_EXPIRED",
+        "ASSET_MISMATCH",
+        "HUMAN_APPROVAL_REQUIRED",
+        "DUPLICATE_REQUEST"
+      ]
+    },
+    "PurchaseState": {
+      "enum": [
+        "requested",
+        "approved",
+        "payment_pending",
+        "paid",
+        "delivered",
+        "completed",
+        "blocked",
+        "payment_failed",
+        "delivery_failed",
+        "refund_pending",
+        "refunded"
+      ]
+    },
+    "Money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "asset",
+        "decimals"
+      ],
+      "properties": {
+        "amount": {
+          "type": "integer"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Quote": {
+      "type": "object",
+      "required": [
+        "quoteId",
+        "sellerAgentId",
+        "productId",
+        "category",
+        "description",
+        "price",
+        "payTo",
+        "expiresAt"
+      ],
+      "properties": {
+        "quoteId": {
+          "type": "string"
+        },
+        "sellerAgentId": {
+          "type": "string"
+        },
+        "productId": {
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/MerchantCategory"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "$ref": "#/$defs/Money"
+        },
+        "payTo": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PrincipalVerification": {
+      "type": "object",
+      "required": [
+        "method",
+        "statement",
+        "proofHash",
+        "mode"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "concordium-id-zk",
+            "none"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        },
+        "proofHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "$ref": "#/$defs/IntegrationMode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SettlementResult": {
+      "type": "object",
+      "required": [
+        "ok",
+        "mode",
+        "purchaseId",
+        "amount",
+        "payTo",
+        "txHash",
+        "explorerUrl",
+        "verifiedOnChain"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "mode": {
+          "$ref": "#/$defs/IntegrationMode"
+        },
+        "purchaseId": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "payTo": {
+          "type": "string"
+        },
+        "txHash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "explorerUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verifiedOnChain": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "SIMULATED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "txHash": {
+                "const": null
+              },
+              "verifiedOnChain": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AnchorResult": {
+      "type": "object",
+      "required": [
+        "mode",
+        "chainHead",
+        "txHash",
+        "explorerUrl",
+        "verifiedOnChain",
+        "network"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/IntegrationMode"
+        },
+        "chainHead": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "txHash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "explorerUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verifiedOnChain": {
+          "type": "boolean"
+        },
+        "network": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "SIMULATED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "txHash": {
+                "const": null
+              },
+              "verifiedOnChain": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ProviderSummary": {
+      "type": "object",
+      "required": [
+        "sellerAgentId",
+        "sellerName",
+        "verified",
+        "verificationMode",
+        "rejected",
+        "code",
+        "reason"
+      ],
+      "properties": {
+        "sellerAgentId": {
+          "type": "string"
+        },
+        "sellerName": {
+          "type": "string"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "verificationMode": {
+          "$ref": "#/$defs/IntegrationMode"
+        },
+        "rejected": {
+          "type": "boolean"
+        },
+        "code": {
+          "$ref": "#/$defs/PolicyCode"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

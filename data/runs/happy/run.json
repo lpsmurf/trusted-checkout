@@ -1,0 +1,634 @@
+{
+  "runId": "pur-happy-20261209153258",
+  "generatedAt": "2026-12-09T15:32:58.937Z",
+  "scenario": "happy",
+  "narrative": [
+    "Verified",
+    "Blocked",
+    "Rerouted",
+    "Paid",
+    "Proven"
+  ],
+  "buyer": {
+    "agentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+    "badge": "JyP9Twictrjsu9cE8DdaH",
+    "card": {
+      "name": "HFSP Trusted Shopper",
+      "description": "Shopping agent that buys gift cards, mobile top-ups and eSIMs from the HFSP Labs store over x402 on Concordium. It only buys for an owner who proved, with a Concordium ID zero-knowledge proof, that they are 18+ and not a national of a sanctioned country. Every purchase is logged per agent.",
+      "url": "https://trusted-checkout-store.vercel.app/agent-card.json",
+      "version": "1.0.0",
+      "defaultInputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "authentication": {
+        "schemes": []
+      },
+      "skills": [
+        {
+          "id": "catalog-browse",
+          "name": "Browse catalogue",
+          "description": "List digital goods and prices",
+          "tags": [
+            "commerce"
+          ]
+        },
+        {
+          "id": "x402-purchase",
+          "name": "Buy with x402",
+          "description": "Pay with a fee-sponsored PLT transfer on Concordium",
+          "tags": [
+            "x402",
+            "payments"
+          ]
+        }
+      ],
+      "capabilities": {
+        "streaming": false,
+        "pushNotifications": false,
+        "extensions": [
+          {
+            "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+            "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+            "required": false,
+            "params": {
+              "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9Twictrjsu9cE8DdaH",
+              "owner": {
+                "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3psD65ouCpQPFATLbgCbuthkV1d1TKwKVqkkb85XpJeaF35A2s"
+              },
+              "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4cPVgsgrmT5YQsL24eRRCvHRVn1ZVy6kbXc3xG7nq9gQVSdnea",
+              "contracts": {
+                "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+                "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+              },
+              "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+              "verification": {
+                "service": "Concordium Agent Registry",
+                "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH",
+                "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+                "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+              }
+            }
+          }
+        ]
+      },
+      "registrations": [
+        {
+          "agentId": 2051,
+          "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+        }
+      ]
+    },
+    "cardHash": "40f509bef72e4e6e8118a22580c264e33d4ef988cdc3162fec710cadd16aed0c",
+    "verification": {
+      "sellerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+      "verified": true,
+      "mode": "SIMULATED",
+      "badge": "JyP9Twictrjsu9cE8DdaH",
+      "registry": "ccd:4221332d34e1694168c2a0c0b3fd0f27/12802.0",
+      "cardHash": "40f509bef72e4e6e8118a22580c264e33d4ef988cdc3162fec710cadd16aed0c",
+      "source": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…",
+      "issues": []
+    }
+  },
+  "principal": {
+    "method": "concordium-id-zk",
+    "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+    "proofHash": null,
+    "mode": "SIMULATED"
+  },
+  "mandate": {
+    "id": "mandate-demo-001",
+    "version": 1,
+    "principalRef": "ccd-account:4d7218sWLK55SJjoiZy9vzcsuM6bxwUi1tbkeZ2VJCAQviMHf6",
+    "principalVerification": {
+      "method": "concordium-id-zk",
+      "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+      "proofHash": null,
+      "mode": "SIMULATED"
+    },
+    "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+    "asset": "CCD",
+    "decimals": 6,
+    "maxPerPurchase": 20000000,
+    "totalBudget": 50000000,
+    "allowedCategories": [
+      "esim",
+      "airtime"
+    ],
+    "requireVerifiedSeller": true,
+    "allowQuoteIncrease": false,
+    "humanApprovalAbove": 15000000,
+    "issuedAt": "2026-12-09T15:31:58.922Z",
+    "expiresAt": "2026-12-10T15:32:58.922Z",
+    "revoked": false
+  },
+  "mandateHash": "309d74cfbf4b226d25f351e76e6fda94a2884f6d121a2cd95ef0bfdb9800ec84",
+  "spentBefore": 0,
+  "remainingAfter": 42000000,
+  "route": {
+    "considered": [
+      {
+        "sellerAgentId": "seller:atlas-esim",
+        "sellerName": "Atlas eSIM",
+        "verification": {
+          "sellerAgentId": "seller:atlas-esim",
+          "mode": "SIMULATED",
+          "source": "local registry fixture (SIMULATED)",
+          "cardHash": "8cc0de9738b913fa436fe5d21976cf2b830a29187ecbf5a50f665a2fe30b6e6d",
+          "verified": true,
+          "badge": null,
+          "registry": "local-fixture",
+          "issues": []
+        },
+        "originalQuote": {
+          "quoteId": "atlas-esim-q-1796830378928",
+          "sellerAgentId": "seller:atlas-esim",
+          "productId": "esim-eu-5gb",
+          "category": "esim",
+          "description": "Europe eSIM 5 GB / 30 days",
+          "price": {
+            "amount": 8000000,
+            "asset": "CCD",
+            "decimals": 6
+          },
+          "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+          "expiresAt": "2026-12-09T15:42:58.928Z"
+        },
+        "finalQuote": {
+          "quoteId": "atlas-esim-q-1796830378928",
+          "sellerAgentId": "seller:atlas-esim",
+          "productId": "esim-eu-5gb",
+          "category": "esim",
+          "description": "Europe eSIM 5 GB / 30 days",
+          "price": {
+            "amount": 8000000,
+            "asset": "CCD",
+            "decimals": 6
+          },
+          "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+          "expiresAt": "2026-12-09T15:42:58.928Z"
+        },
+        "decision": {
+          "allowed": true,
+          "escalate": false,
+          "code": "ALLOWED",
+          "reason": "Allowed: 8.00 CCD for esim from a verified seller, within the per-purchase limit of 20.00 CCD and remaining budget of 50.00 CCD.",
+          "policyVersion": "tc-policy/1.0.0"
+        },
+        "rejected": false,
+        "rejectionReason": null
+      }
+    ],
+    "selected": {
+      "sellerAgentId": "seller:atlas-esim",
+      "sellerName": "Atlas eSIM",
+      "verification": {
+        "sellerAgentId": "seller:atlas-esim",
+        "mode": "SIMULATED",
+        "source": "local registry fixture (SIMULATED)",
+        "cardHash": "8cc0de9738b913fa436fe5d21976cf2b830a29187ecbf5a50f665a2fe30b6e6d",
+        "verified": true,
+        "badge": null,
+        "registry": "local-fixture",
+        "issues": []
+      },
+      "originalQuote": {
+        "quoteId": "atlas-esim-q-1796830378928",
+        "sellerAgentId": "seller:atlas-esim",
+        "productId": "esim-eu-5gb",
+        "category": "esim",
+        "description": "Europe eSIM 5 GB / 30 days",
+        "price": {
+          "amount": 8000000,
+          "asset": "CCD",
+          "decimals": 6
+        },
+        "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+        "expiresAt": "2026-12-09T15:42:58.928Z"
+      },
+      "finalQuote": {
+        "quoteId": "atlas-esim-q-1796830378928",
+        "sellerAgentId": "seller:atlas-esim",
+        "productId": "esim-eu-5gb",
+        "category": "esim",
+        "description": "Europe eSIM 5 GB / 30 days",
+        "price": {
+          "amount": 8000000,
+          "asset": "CCD",
+          "decimals": 6
+        },
+        "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+        "expiresAt": "2026-12-09T15:42:58.928Z"
+      },
+      "decision": {
+        "allowed": true,
+        "escalate": false,
+        "code": "ALLOWED",
+        "reason": "Allowed: 8.00 CCD for esim from a verified seller, within the per-purchase limit of 20.00 CCD and remaining budget of 50.00 CCD.",
+        "policyVersion": "tc-policy/1.0.0"
+      },
+      "rejected": false,
+      "rejectionReason": null
+    },
+    "selectionReason": "Atlas eSIM selected: verified, 8.00 CCD within policy; cheapest of 1 eligible provider(s)."
+  },
+  "purchase": {
+    "purchaseId": "pur-happy-20261209153258",
+    "state": "completed",
+    "approval": {
+      "required": false,
+      "approvedBy": "policy"
+    }
+  },
+  "settlement": {
+    "ok": true,
+    "mode": "SIMULATED",
+    "purchaseId": "pur-happy-20261209153258",
+    "amount": {
+      "amount": 8000000,
+      "asset": "CCD",
+      "decimals": 6
+    },
+    "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+    "txHash": null,
+    "explorerUrl": null,
+    "verifiedOnChain": false,
+    "reference": "sim-pay-c9e3e815f63ac462"
+  },
+  "delivery": {
+    "ok": true,
+    "mode": "SIMULATED",
+    "evidenceHash": "647c3aad019f3baee1aed9ad10dc6c96edb3a3034740d91a007f01322aa2dfb8",
+    "reference": "sim-order-d76c5e09"
+  },
+  "passport": {
+    "passportVersion": 1,
+    "purchaseId": "pur-happy-20261209153258",
+    "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+    "sellerAgentId": "seller:atlas-esim",
+    "principalVerification": {
+      "method": "concordium-id-zk",
+      "statement": "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+      "proofHash": null,
+      "mode": "SIMULATED"
+    },
+    "mandateHash": "309d74cfbf4b226d25f351e76e6fda94a2884f6d121a2cd95ef0bfdb9800ec84",
+    "policyVersion": "tc-policy/1.0.0",
+    "providersConsidered": [
+      {
+        "sellerAgentId": "seller:atlas-esim",
+        "sellerName": "Atlas eSIM",
+        "verified": true,
+        "verificationMode": "SIMULATED",
+        "rejected": false,
+        "code": "ALLOWED",
+        "reason": null
+      }
+    ],
+    "selectedProvider": "seller:atlas-esim",
+    "originalQuote": {
+      "quoteId": "atlas-esim-q-1796830378928",
+      "sellerAgentId": "seller:atlas-esim",
+      "productId": "esim-eu-5gb",
+      "category": "esim",
+      "description": "Europe eSIM 5 GB / 30 days",
+      "price": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "decimals": 6
+      },
+      "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+      "expiresAt": "2026-12-09T15:42:58.928Z"
+    },
+    "finalQuote": {
+      "quoteId": "atlas-esim-q-1796830378928",
+      "sellerAgentId": "seller:atlas-esim",
+      "productId": "esim-eu-5gb",
+      "category": "esim",
+      "description": "Europe eSIM 5 GB / 30 days",
+      "price": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "decimals": 6
+      },
+      "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+      "expiresAt": "2026-12-09T15:42:58.928Z"
+    },
+    "payment": {
+      "ok": true,
+      "mode": "SIMULATED",
+      "purchaseId": "pur-happy-20261209153258",
+      "amount": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "decimals": 6
+      },
+      "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+      "txHash": null,
+      "explorerUrl": null,
+      "verifiedOnChain": false,
+      "reference": "sim-pay-c9e3e815f63ac462"
+    },
+    "deliveryEvidenceHash": "647c3aad019f3baee1aed9ad10dc6c96edb3a3034740d91a007f01322aa2dfb8",
+    "finalState": "completed",
+    "eventChainHead": "15a323822ff07f82ce0586607fb57399b4a273f6c301f0bbe26e66cb8c50af22",
+    "eventCount": 14,
+    "anchor": null,
+    "generatedAt": "2026-12-09T15:32:58.936Z"
+  },
+  "events": [
+    {
+      "eventId": "evt-000001",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "mandate.loaded",
+      "timestamp": "2026-12-09T15:32:58.928Z",
+      "payload": {
+        "allowQuoteIncrease": false,
+        "allowedCategories": [
+          "esim",
+          "airtime"
+        ],
+        "asset": "CCD",
+        "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+        "expiresAt": "2026-12-10T15:32:58.922Z",
+        "humanApprovalAbove": 15000000,
+        "mandateHash": "309d74cfbf4b226d25f351e76e6fda94a2884f6d121a2cd95ef0bfdb9800ec84",
+        "mandateId": "mandate-demo-001",
+        "maxPerPurchase": 20000000,
+        "requireVerifiedSeller": true,
+        "spentBefore": 0,
+        "totalBudget": 50000000
+      },
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "3f9419ba96ce7d41aced98f1da698c88753799adc1f2edc2621d9e0e9b3b8ed6"
+    },
+    {
+      "eventId": "evt-000002",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "buyer.verified",
+      "timestamp": "2026-12-09T15:32:58.929Z",
+      "payload": {
+        "badge": "JyP9Twictrjsu9cE8DdaH",
+        "buyerAgentId": "ccd:testnet:cis8004:12802.0:JyP9Twictrjsu9cE8DdaH",
+        "issues": [],
+        "mode": "SIMULATED",
+        "source": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…"
+      },
+      "prevHash": "3f9419ba96ce7d41aced98f1da698c88753799adc1f2edc2621d9e0e9b3b8ed6",
+      "hash": "02212e0cb26067de6171c512289c6738ee0de138bf7ea6d864b8cea12d9d5e39"
+    },
+    {
+      "eventId": "evt-000003",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "state.requested",
+      "timestamp": "2026-12-09T15:32:58.929Z",
+      "payload": {
+        "category": "esim",
+        "idempotencyKey": "pur-happy-20261209153258"
+      },
+      "prevHash": "02212e0cb26067de6171c512289c6738ee0de138bf7ea6d864b8cea12d9d5e39",
+      "hash": "8bb7dc775bcc57d2e26ab67d4b6c8cec230e8c802dff7c2170d886303bcb0015"
+    },
+    {
+      "eventId": "evt-000004",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "router.discovered",
+      "timestamp": "2026-12-09T15:32:58.929Z",
+      "payload": {
+        "category": "esim",
+        "sellerAgentId": "seller:atlas-esim",
+        "sellerName": "Atlas eSIM"
+      },
+      "prevHash": "8bb7dc775bcc57d2e26ab67d4b6c8cec230e8c802dff7c2170d886303bcb0015",
+      "hash": "3f7cd26a8111e2d584a61a0d5051f8033e0bd05dbf760541897b36971cf070d2"
+    },
+    {
+      "eventId": "evt-000005",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "seller.verified",
+      "timestamp": "2026-12-09T15:32:58.930Z",
+      "payload": {
+        "badge": null,
+        "cardHash": "8cc0de9738b913fa436fe5d21976cf2b830a29187ecbf5a50f665a2fe30b6e6d",
+        "issues": [],
+        "mode": "SIMULATED",
+        "registry": "local-fixture",
+        "sellerAgentId": "seller:atlas-esim",
+        "source": "local registry fixture (SIMULATED)"
+      },
+      "prevHash": "3f7cd26a8111e2d584a61a0d5051f8033e0bd05dbf760541897b36971cf070d2",
+      "hash": "7201967827e4f6834b3b5301e2a27b03c5fb899f7baf9af07848466fa7d77201"
+    },
+    {
+      "eventId": "evt-000006",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "policy.allowed",
+      "timestamp": "2026-12-09T15:32:58.931Z",
+      "payload": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "code": "ALLOWED",
+        "policyVersion": "tc-policy/1.0.0",
+        "quoteId": "atlas-esim-q-1796830378928",
+        "reason": "Allowed: 8.00 CCD for esim from a verified seller, within the per-purchase limit of 20.00 CCD and remaining budget of 50.00 CCD.",
+        "sellerAgentId": "seller:atlas-esim"
+      },
+      "prevHash": "7201967827e4f6834b3b5301e2a27b03c5fb899f7baf9af07848466fa7d77201",
+      "hash": "6a416c567267b080a7178a88b027f99c91df6e77158e8db97ba734a929ee8a40"
+    },
+    {
+      "eventId": "evt-000007",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "policy.allowed",
+      "timestamp": "2026-12-09T15:32:58.932Z",
+      "payload": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "code": "ALLOWED",
+        "policyVersion": "tc-policy/1.0.0",
+        "quoteId": "atlas-esim-q-1796830378928",
+        "reason": "Allowed: 8.00 CCD for esim from a verified seller, within the per-purchase limit of 20.00 CCD and remaining budget of 50.00 CCD.",
+        "sellerAgentId": "seller:atlas-esim"
+      },
+      "prevHash": "6a416c567267b080a7178a88b027f99c91df6e77158e8db97ba734a929ee8a40",
+      "hash": "7ea29327e670f497251513a57669785bd6827ac7dc65602c6523aa527c7fa711"
+    },
+    {
+      "eventId": "evt-000008",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "router.selected",
+      "timestamp": "2026-12-09T15:32:58.932Z",
+      "payload": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "code": "ALLOWED",
+        "considered": 1,
+        "eligible": 1,
+        "escalate": false,
+        "quoteId": "atlas-esim-q-1796830378928",
+        "sellerAgentId": "seller:atlas-esim"
+      },
+      "prevHash": "7ea29327e670f497251513a57669785bd6827ac7dc65602c6523aa527c7fa711",
+      "hash": "6155f200a6e4e1f9834624bf052755a0ba9305b1f361baa24cd791a261e581cf"
+    },
+    {
+      "eventId": "evt-000009",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "state.approved",
+      "timestamp": "2026-12-09T15:32:58.932Z",
+      "payload": {
+        "amount": 8000000,
+        "approvedBy": "policy",
+        "asset": "CCD",
+        "from": "requested",
+        "policyVersion": "tc-policy/1.0.0",
+        "quoteId": "atlas-esim-q-1796830378928",
+        "sellerAgentId": "seller:atlas-esim",
+        "to": "approved"
+      },
+      "prevHash": "6155f200a6e4e1f9834624bf052755a0ba9305b1f361baa24cd791a261e581cf",
+      "hash": "28931a878bcd79705a6fd1241bb2c4bac961547989bc02d522a8c45c3394d9b5"
+    },
+    {
+      "eventId": "evt-000010",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "settlement.challenge",
+      "timestamp": "2026-12-09T15:32:58.933Z",
+      "payload": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "challengeHash": "c9e3e815f63ac4624cd17e98c4b1752660cbca444600e37d0e00f4b3e4128404",
+        "mode": "SIMULATED",
+        "payTo": "4hs5rx4JjTRWuUwNGFTXTZcGKVrFtXKTjhAgNfkBy2ERkzBwVm",
+        "productId": "esim-eu-5gb",
+        "quoteExpiresAt": "2026-12-09T15:42:58.928Z"
+      },
+      "prevHash": "28931a878bcd79705a6fd1241bb2c4bac961547989bc02d522a8c45c3394d9b5",
+      "hash": "03a3041706d5ec7a733d25f2d9da4ce7beba29bd5a481fd91a59c318779f5fd1"
+    },
+    {
+      "eventId": "evt-000011",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "state.payment_pending",
+      "timestamp": "2026-12-09T15:32:58.933Z",
+      "payload": {
+        "challengeHash": "c9e3e815f63ac4624cd17e98c4b1752660cbca444600e37d0e00f4b3e4128404",
+        "from": "approved",
+        "mode": "SIMULATED",
+        "to": "payment_pending"
+      },
+      "prevHash": "03a3041706d5ec7a733d25f2d9da4ce7beba29bd5a481fd91a59c318779f5fd1",
+      "hash": "88fec778d583e5399bdc497fd8e766d07f948ed73bc0e868348bd97ae1728b90"
+    },
+    {
+      "eventId": "evt-000012",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "state.paid",
+      "timestamp": "2026-12-09T15:32:58.935Z",
+      "payload": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "explorerUrl": null,
+        "from": "payment_pending",
+        "mode": "SIMULATED",
+        "reference": "sim-pay-c9e3e815f63ac462",
+        "to": "paid",
+        "txHash": null,
+        "verifiedOnChain": false
+      },
+      "prevHash": "88fec778d583e5399bdc497fd8e766d07f948ed73bc0e868348bd97ae1728b90",
+      "hash": "d96092fdf2b61b85f1089273bb3e9ccfbe3d1bfe78d9404dcc5dfa393e94e573"
+    },
+    {
+      "eventId": "evt-000013",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "state.delivered",
+      "timestamp": "2026-12-09T15:32:58.935Z",
+      "payload": {
+        "evidenceHash": "647c3aad019f3baee1aed9ad10dc6c96edb3a3034740d91a007f01322aa2dfb8",
+        "from": "paid",
+        "mode": "SIMULATED",
+        "quoteId": "atlas-esim-q-1796830378928",
+        "reference": "sim-order-d76c5e09",
+        "sellerAgentId": "seller:atlas-esim",
+        "to": "delivered"
+      },
+      "prevHash": "d96092fdf2b61b85f1089273bb3e9ccfbe3d1bfe78d9404dcc5dfa393e94e573",
+      "hash": "ba9529601cb640c6832c1b5fbb1b3b74c8a03e9f68d68763edbf32f11c8bfd79"
+    },
+    {
+      "eventId": "evt-000014",
+      "purchaseId": "pur-happy-20261209153258",
+      "type": "state.completed",
+      "timestamp": "2026-12-09T15:32:58.935Z",
+      "payload": {
+        "amount": 8000000,
+        "asset": "CCD",
+        "evidenceHash": "647c3aad019f3baee1aed9ad10dc6c96edb3a3034740d91a007f01322aa2dfb8",
+        "from": "delivered",
+        "sellerAgentId": "seller:atlas-esim",
+        "to": "completed"
+      },
+      "prevHash": "ba9529601cb640c6832c1b5fbb1b3b74c8a03e9f68d68763edbf32f11c8bfd79",
+      "hash": "15a323822ff07f82ce0586607fb57399b4a273f6c301f0bbe26e66cb8c50af22"
+    }
+  ],
+  "chain": {
+    "ok": true,
+    "head": "15a323822ff07f82ce0586607fb57399b4a273f6c301f0bbe26e66cb8c50af22",
+    "count": 14
+  },
+  "anchor": null,
+  "reputation": [
+    {
+      "sellerAgentId": "seller:atlas-esim",
+      "score": 60,
+      "successfulDeliveries": 1,
+      "blockedAttempts": 0,
+      "refunds": 0,
+      "disputes": 0,
+      "quoteDriftEvents": 0,
+      "deliveryFailures": 0,
+      "paidVolume": 8000000,
+      "explanation": "1 successful delivery (+10). Self-reported reviews are not accepted."
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Agent Registry: buyer badge",
+      "mode": "SIMULATED",
+      "evidence": "offline run: live check skipped (set REGISTRY_MODE=real). Badge registered on testnet in tx 04076fc3a85b…"
+    },
+    {
+      "name": "Seller verification",
+      "mode": "SIMULATED",
+      "evidence": "local registry fixture (sellers other than Atlas are demo agents, not on the testnet registry yet)"
+    },
+    {
+      "name": "Principal: Concordium ID ZK proof",
+      "mode": "SIMULATED",
+      "evidence": "statement age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY"
+    },
+    {
+      "name": "x402 settlement",
+      "mode": "SIMULATED",
+      "evidence": "SIMULATED: SETTLEMENT_MODE is not 'real'"
+    },
+    {
+      "name": "Delivery",
+      "mode": "SIMULATED",
+      "evidence": "simulated eSIM code, hash only"
+    },
+    {
+      "name": "Audit anchor",
+      "mode": "SIMULATED",
+      "evidence": "not anchored in this run (npm run audit:anchor, ANCHOR_MODE=real)"
+    }
+  ],
+  "secretIssued": true
+}

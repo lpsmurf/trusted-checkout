@@ -9,7 +9,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@trusted-checkout/shared": "workspace:*"
+    "@trusted-checkout/shared": "workspace:*",
+    "@trusted-checkout/mandates": "workspace:*",
+    "@trusted-checkout/policy-engine": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^3.2.0"

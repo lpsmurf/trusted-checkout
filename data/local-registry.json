@@ -1,0 +1,21 @@
+{
+  "registry": "local-fixture",
+  "mode": "SIMULATED",
+  "note": "cardHash = sha256(canonicalJson(card)) of the matching entry in seller-agent-cards.json. CheapSIM is deliberately absent.",
+  "entries": [
+    {
+      "agentId": "seller:atlas-esim",
+      "cardHash": "8cc0de9738b913fa436fe5d21976cf2b830a29187ecbf5a50f665a2fe30b6e6d",
+      "status": "Active",
+      "badge": null,
+      "registry": "local-fixture"
+    },
+    {
+      "agentId": "seller:driftmobile",
+      "cardHash": "2c1d3cf7f5dfb4576085798302589bc9d759c927ebc2b9eb527517bd460638ac",
+      "status": "Active",
+      "badge": null,
+      "registry": "local-fixture"
+    }
+  ]
+}

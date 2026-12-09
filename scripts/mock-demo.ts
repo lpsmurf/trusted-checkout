@@ -10,6 +10,7 @@ process.env.MOCK_MODE = "1";
 process.env.DATABASE_URL ??= ":memory:";
 process.env.SPEND_CAP_DAILY ??= "20";
 
+const { formatMoney } = await import("@trusted-checkout/policy-engine");
 const { buildApp } = await import("../apps/store-api/src/build.js");
 const { mockPaymentHeader } = await import("../apps/store-api/src/mock.js");
 
@@ -68,7 +69,7 @@ await new Promise((r) => setTimeout(r, 100));
 step("7. The owner's spend log for this agent");
 const log = await fetch(`${base}/agents/${AGENT}/spend`).then((r) => r.json());
 for (const e of log as any[]) {
-  const amt = e.amount ? `${(Number(e.amount) / 1e6).toFixed(2)} ${e.asset}` : "";
+  const amt = e.amount ? formatMoney(Number(e.amount), 6, e.asset) : "";
   console.log(`  ${e.decision === "allowed" ? c.g : c.r}${e.decision.padEnd(8)}${c.x} ${(e.reason ?? "").padEnd(20)} ${(e.productId ?? "").padEnd(20)} ${amt.padEnd(12)} ${e.txHash ?? ""}`);
 }
 

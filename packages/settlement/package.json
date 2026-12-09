@@ -9,6 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@concordium/web-sdk": "^12.1.0",
+    "@trusted-checkout/agent": "workspace:*",
     "@trusted-checkout/shared": "workspace:*"
   },
   "devDependencies": {
