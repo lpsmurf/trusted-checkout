@@ -14,6 +14,7 @@
     "card:verify": "tsx scripts/card-verify.ts",
     "register:dry-run": "tsx scripts/register-dry-run.ts",
     "register-agent": "tsx scripts/register-agent.ts",
+    "register-seller": "tsx scripts/register-seller.ts",
     "demo": "tsx apps/demo/src/cli.ts --scenario=full",
     "demo:happy": "tsx apps/demo/src/cli.ts --scenario=happy",
     "demo:unverified": "tsx apps/demo/src/cli.ts --scenario=unverified",

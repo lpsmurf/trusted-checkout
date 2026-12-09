@@ -5,14 +5,14 @@
   "entries": [
     {
       "agentId": "seller:atlas-esim",
-      "cardHash": "af2ecb8b2017cfc022f6ad2e0b303a3cfa009f1db7ecfc7c35b58dd3b0753504",
+      "cardHash": "8b0a3444cdc246be6a009a0b3bbe50a6e69400d4ddeaa305abd2c7376d2e698e",
       "status": "Active",
       "badge": null,
       "registry": "local-fixture"
     },
     {
       "agentId": "seller:driftmobile",
-      "cardHash": "2c1d3cf7f5dfb4576085798302589bc9d759c927ebc2b9eb527517bd460638ac",
+      "cardHash": "8672312970ecdc8f5ca25b1346365db497d2d9c375165a559c34ed60c37943f8",
       "status": "Active",
       "badge": null,
       "registry": "local-fixture"

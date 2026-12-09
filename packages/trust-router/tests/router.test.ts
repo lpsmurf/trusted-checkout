@@ -229,6 +229,22 @@ describe("verifiers", () => {
     expect(fb.issues[0]).toContain("offline");
   });
 
+  it("CompositeVerifier with badgeless: primary sends badgeless sellers to the live check", async () => {
+    const [atlas] = demoSellerCards();
+    const local = new LocalRegistryVerifier(demoRegistryEntries());
+    const real: SellerVerifier = { mode: "REAL", async verify(x) { return { sellerAgentId: x.agentId, verified: false, mode: "REAL", source: "hosted", issues: ["no Verified by Concordium badge"] }; } };
+    const r = await new CompositeVerifier(real, local, { badgeless: "primary" }).verify({ agentId: "seller:cheapsim", card: atlas.card, badge: null });
+    expect(r).toMatchObject({ mode: "REAL", verified: false });
+  });
+
+  it("registered sellers present their testnet badge; CheapSIM has none", () => {
+    const byId = Object.fromEntries(demoSellerCards().map((c) => [c.agentId, c]));
+    expect(byId["seller:atlas-esim"].badge).toMatch(/^JyP9/);
+    expect(byId["seller:driftmobile"].badge).toMatch(/^JyP9/);
+    expect(byId["seller:cheapsim"].badge).toBeNull();
+    for (const id of ["seller:atlas-esim", "seller:driftmobile"]) expect(new URL(byId[id].card.url).origin).toBe("https://trusted-checkout-store.vercel.app");
+  });
+
   it("data/local-registry.json and data/seller-agent-cards.json match the runtime cards", () => {
     expect(loadLocalRegistry(dataPath("local-registry.json"))).toEqual(demoRegistryEntries());
     const cards = JSON.parse(readFileSync(dataPath("seller-agent-cards.json"), "utf8"));

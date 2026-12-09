@@ -199,7 +199,7 @@ export async function runCheckout(i: CheckoutInput): Promise<{ run: RunFile; sec
   const sellerMode: Integration["mode"] = checks.length > 0 && checks.every((m) => m === "REAL") ? "REAL" : "SIMULATED";
   const integrations: Integration[] = [
     { name: "Agent Registry: buyer badge", mode: buyerVerification.mode, evidence: buyerVerification.source, ...(buyerVerification.mode === "REAL" ? { verified: buyerVerification.verified === true } : {}) },
-    { name: "Seller verification", mode: sellerMode, evidence: sellerMode === "REAL" ? "hosted Agent Registry check-badge for every seller" : "local registry fixture (the demo sellers have no testnet badge yet)" },
+    { name: "Seller verification", mode: sellerMode, evidence: sellerMode === "REAL" ? "hosted Agent Registry check-badge for every seller (a seller without a badge is refused)" : "local registry fixture (offline run)" },
     principalIntegration(m, payment, i.principalCheck ?? null),
     {
       name: "x402 settlement", mode: i.settlement.mode,

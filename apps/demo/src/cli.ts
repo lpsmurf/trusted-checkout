@@ -66,7 +66,7 @@ const pick = {
   "over-budget": all
 }[scenario];
 const local = new LocalRegistryVerifier(demoRegistryEntries());
-const sellerVerifier = registryReal ? new CompositeVerifier(hosted, local) : local;
+const sellerVerifier = registryReal ? new CompositeVerifier(hosted, local, { badgeless: "primary" }) : local;
 
 const { anchor, why: anchorWhy } = makeAnchorFromEnv(env);
 const doAnchor = (env.ANCHOR_MODE ?? "").toLowerCase() === "real";
