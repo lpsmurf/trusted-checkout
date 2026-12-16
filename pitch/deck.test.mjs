@@ -193,17 +193,16 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.equal(timelineSteps, 4, 'Slide 7 must include a 4-step roadmap timeline');
   });
 
-  it('Slide 8 presents concise founder Web3 and AI experience with icons', () => {
+  it('Slide 8 presents concise relevant founder Web3 and AI experience with brand symbols', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s8 = slides[7];
     assert.match(s8.visibleText, /Luis Ploennig/);
     assert.match(s8.visibleText, /HFSP Labs/);
     assert.match(s8.visibleText, /Pyminers/);
     assert.match(s8.visibleText, /Indacoin/);
-    assert.match(s8.visibleText, /LATOKEN/);
     assert.match(s8.visibleText, /PDVSA Services/);
     assert.match(s8.visibleText, /Feather AI/);
-    assert.match(s8.visibleText, /OpenAI/);
+    assert.match(s8.visibleText, /OpenAI|ChatGPT/);
     assert.match(s8.visibleText, /Hermes/);
     assert.match(s8.visibleText, /Colosseum Frontier Ideathon/);
     assert.match(s8.body, /<svg\b/i);
