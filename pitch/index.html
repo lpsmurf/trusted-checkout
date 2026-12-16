@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trusted Checkout Hackathon Pitch</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="deck-app">
+      <div class="stage-shell" data-role="stage-shell">
+        <div class="deck-stage-frame" data-role="stage">
+
+          <!-- SLIDE 1: THE SCENARIO (Hook A) -->
+          <section class="slide is-current" data-slide="1" data-steps="3" data-timing="0:00 to 0:20">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Ten compliant orders. Zero budget left.</h1>
+                <p class="slide-subtitle">A single per-order rule lets an agent spend repeatedly until the account is empty.</p>
+              </div>
+              <span class="pill pill-sim">Illustrative scenario</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="scenario-layout">
+                <div class="quote-box">
+                  <p class="quote-text">"Buy it if it is under fifty euros."</p>
+                  <p class="quote-caption">Every individual order passes the rule. None of them checks the cumulative total.</p>
+
+                  <div class="orders-grid" aria-label="Ten illustrative purchases of 49 euros each">
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#01</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#02</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#03</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#04</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#05</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#06</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#07</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#08</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#09</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#10</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="scenario-summary">
+                  <div class="total-card">
+                    <span class="total-label">Cumulative spend</span>
+                    <div class="total-amount num" data-role="scenario-total">€0</div>
+                    <div class="total-meta">
+                      <span class="mono" data-role="scenario-count">0 of 10 orders</span>
+                      <span class="status-badge" data-role="scenario-status" data-tone="neutral">Waiting for mandate check</span>
+                    </div>
+                  </div>
+
+                  <div class="transition-banner" data-reveal-step="3">
+                    <p>Trusted Checkout checks the whole mandate before each payment.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Illustrative scenario showing an incomplete spending rule.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Illustrative scenario. You tell your agent to buy if it costs under fifty euros. It buys ten at forty-nine. Every purchase follows your instruction. Your budget is gone. Trusted Checkout checks the whole mandate before each payment.
+            </div>
+          </section>
+
+          <!-- SLIDE 2: THE PROBLEM (All 3 Hooks: A, C, L) -->
+          <section class="slide slide-alt" data-slide="2" data-timing="0:20 to 0:36">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">A funded wallet leaves three purchasing gaps.</h1>
+                <p class="slide-subtitle">Knowing who owns an agent leaves open what it may buy, who it may pay, and why it paid.</p>
+              </div>
+              <span class="pill pill-sim">Three illustrative gaps</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="hooks-grid">
+                <article class="hook-card">
+                  <span class="pill pill-refused">Permission gap</span>
+                  <h2>Repeated small buys</h2>
+                  <p>Ten orders at €49 satisfy a €50 per-item rule and still drain €490 from the account.</p>
+                  <div class="hook-proof">
+                    <div class="hook-proof-row">
+                      <span>Single-item rule</span>
+                      <span class="num">Under €50</span>
+                    </div>
+                    <div class="hook-proof-row">
+                      <span>Actual total</span>
+                      <span class="num" style="color: var(--refused); font-weight: 600;">€490</span>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="hook-card">
+                  <span class="pill pill-refused">Trust gap</span>
+                  <h2>The familiar supplier</h2>
+                  <p>Atlas Data has been paid twenty times. Today the same name and logo appear at a lower price with a new address.</p>
+                  <div class="hook-proof">
+                    <div class="hook-proof-row">
+                      <span>Display name</span>
+                      <span class="mono">Atlas Data</span>
+                    </div>
+                    <div class="hook-proof-row">
+                      <span>Payment address</span>
+                      <span class="mono" style="color: var(--refused);">Unverified</span>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="hook-card">
+                  <span class="pill pill-refused">Evidence gap</span>
+                  <h2>The receipt that explains nothing</h2>
+                  <p>Finance holds a transaction hash. Engineering holds a chat log. The owner remembers another approval.</p>
+                  <div class="hook-proof">
+                    <div class="hook-proof-row">
+                      <span>Finance / Engineering</span>
+                      <span>Disconnected logs</span>
+                    </div>
+                    <div class="hook-proof-row">
+                      <span>Purchase decision</span>
+                      <span style="color: var(--refused); font-weight: 600;">Missing</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              <div class="thesis-strip">
+                <strong>Identity proves who stands behind an agent. Mandates prove what it may buy.</strong>
+                <span>Permission, verified sellers, and evidence belong in one checkout flow.</span>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Illustrative examples of missing purchase controls.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Three gaps break agent spending. Repeated small buys drain a budget. A familiar supplier like Atlas Data can appear at a new address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
+            </div>
+          </section>
+
+          <!-- SLIDE 3: THE SOLUTION (SVG Architecture Flow) -->
+          <section class="slide" data-slide="3" data-timing="0:36 to 0:54">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">One authorization flow from mandate to proof.</h1>
+                <p class="slide-subtitle">Every purchase clears an owner-signed mandate, a live registry check, and policy enforcement before funds move.</p>
+              </div>
+              <span class="pill pill-accent">Built on Concordium</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="flow-svg-wrap">
+                <svg viewBox="0 0 1120 196" width="100%" height="196" role="img" aria-label="Flow from Owner mandate to Seller and policy checks to x402 payment to Accountability Passport">
+                  <defs>
+                    <marker id="tc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 1 1 L 9 5 L 1 9 z" fill="#2A5BF0" />
+                    </marker>
+                  </defs>
+
+                  <!-- Connectors -->
+                  <line x1="248" y1="98" x2="294" y2="98" stroke="#2A5BF0" stroke-width="2.2" marker-end="url(#tc-arrow)" />
+                  <line x1="538" y1="98" x2="584" y2="98" stroke="#2A5BF0" stroke-width="2.2" marker-end="url(#tc-arrow)" />
+                  <line x1="828" y1="98" x2="874" y2="98" stroke="#2A5BF0" stroke-width="2.2" marker-end="url(#tc-arrow)" />
+
+                  <!-- Step 1 -->
+                  <rect x="8" y="20" width="240" height="156" rx="14" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.5" />
+                  <rect x="24" y="36" width="84" height="24" rx="12" fill="#E8EFFF" stroke="#C9D8FF" stroke-width="1" />
+                  <text x="66" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1F47C7">Permission</text>
+                  <text x="24" y="88" font-family="Plus Jakarta Sans, sans-serif" font-size="19" font-weight="700" fill="#101828">Owner mandate</text>
+                  <text x="24" y="114" font-family="Inter, sans-serif" font-size="13" fill="#475467">Per-order and total caps</text>
+                  <text x="24" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Categories, expiry, revoke</text>
+                  <text x="24" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#475467">ID ZK gate before price</text>
+
+                  <!-- Step 2 -->
+                  <rect x="298" y="20" width="240" height="156" rx="14" fill="#E8EFFF" stroke="#2A5BF0" stroke-width="1.5" />
+                  <rect x="314" y="36" width="60" height="24" rx="12" fill="#FFFFFF" stroke="#C9D8FF" stroke-width="1" />
+                  <text x="344" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1F47C7">Trust</text>
+                  <text x="314" y="88" font-family="Plus Jakarta Sans, sans-serif" font-size="19" font-weight="700" fill="#101828">Seller &amp; policy</text>
+                  <text x="314" y="114" font-family="Inter, sans-serif" font-size="13" fill="#475467">Concordium Agent Registry</text>
+                  <text x="314" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Agent Card hash &amp; re-quote</text>
+                  <text x="314" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#1F47C7">tc-policy/1.0.0</text>
+
+                  <!-- Step 3 -->
+                  <rect x="588" y="20" width="240" height="156" rx="14" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.5" />
+                  <rect x="604" y="36" width="88" height="24" rx="12" fill="#E8EFFF" stroke="#C9D8FF" stroke-width="1" />
+                  <text x="648" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1F47C7">Settlement</text>
+                  <text x="604" y="88" font-family="Plus Jakarta Sans, sans-serif" font-size="19" font-weight="700" fill="#101828">x402 payment</text>
+                  <text x="604" y="114" font-family="Inter, sans-serif" font-size="13" fill="#475467">Challenge binds recipient</text>
+                  <text x="604" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Amount, asset, purchase ID</text>
+                  <text x="604" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#475467">Store-sponsored gas</text>
+
+                  <!-- Step 4 -->
+                  <rect x="878" y="20" width="234" height="156" rx="14" fill="#ECFDF3" stroke="#067647" stroke-width="1.5" />
+                  <rect x="894" y="36" width="76" height="24" rx="12" fill="#FFFFFF" stroke="#ABEFC6" stroke-width="1" />
+                  <text x="932" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#067647">Evidence</text>
+                  <text x="894" y="88" font-family="Plus Jakarta Sans, sans-serif" font-size="19" font-weight="700" fill="#101828">Passport</text>
+                  <text x="894" y="114" font-family="Inter, sans-serif" font-size="13" fill="#475467">Hash-chained audit log</text>
+                  <text x="894" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Accountability Passport</text>
+                  <text x="894" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#067647">RegisterData TC1:head</text>
+                </svg>
+              </div>
+
+              <div class="pillars-row">
+                <div class="pillar-item">
+                  <h2>Permission</h2>
+                  <p>Mandates enforce per-purchase caps, total budget, allowed categories, quote-drift limits, and human approval thresholds.</p>
+                </div>
+                <div class="pillar-item">
+                  <h2>Trust</h2>
+                  <p>Every seller is verified by badge and pinned Agent Card hash in CIS-8004. Display names are ignored.</p>
+                </div>
+                <div class="pillar-item">
+                  <h2>Evidence</h2>
+                  <p>Allow and refuse events hash-chain into one Accountability Passport, anchored on Concordium and read back.</p>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Authorization and trust layer for AI-agent commerce.</span>
+              <div class="footer-links">
+                <a href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">GitHub repo</a>
+                <a href="https://trusted-checkout.hfsp.cloud" target="_blank" rel="noreferrer">Site</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Trusted Checkout adds permission, trust, and evidence on Concordium. The owner signs a spending mandate. The router verifies each seller in the Concordium Agent Registry and enforces policy before payment. Every decision lands in an Accountability Passport.
+            </div>
+          </section>
+
+          <!-- SLIDE 4: WORKING TESTNET DEMO -->
+          <section class="slide slide-alt" data-slide="4" data-timing="0:54 to 1:22">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Verified. Blocked. Rerouted. Paid. Proven.</h1>
+                <p class="slide-subtitle">Live Concordium testnet run buying mock eSIM codes under a 20 CCD per-order and 50 CCD total mandate.</p>
+              </div>
+              <span class="pill pill-real">6 of 6 REAL on testnet</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="demo-grid">
+                <div class="seller-list">
+                  <div class="seller-row">
+                    <div>
+                      <div class="seller-name">CheapSIM</div>
+                      <div class="seller-sub">Unregistered seller</div>
+                    </div>
+                    <div class="seller-price num">5 CCD</div>
+                    <div class="seller-detail">No verified Concordium badge. Refused with <code class="mono">SELLER_NOT_VERIFIED</code>.</div>
+                    <span class="pill pill-refused">Blocked</span>
+                  </div>
+
+                  <div class="seller-row">
+                    <div>
+                      <div class="seller-name">DriftMobile</div>
+                      <div class="seller-sub">Registered token #2173</div>
+                    </div>
+                    <div class="seller-price num">7 CCD to 11 CCD</div>
+                    <div class="seller-detail">Raises quote at confirmation. Rejected with <code class="mono">QUOTE_INCREASED</code>.</div>
+                    <span class="pill pill-refused">Rerouted</span>
+                  </div>
+
+                  <div class="seller-row is-paid">
+                    <div>
+                      <div class="seller-name">Atlas eSIM</div>
+                      <div class="seller-sub">Registered token #2172</div>
+                    </div>
+                    <div class="seller-price num">8 CCD</div>
+                    <div class="seller-detail">Passes ID grant, registry badge, and mandate. Paid via sponsored x402 transfer.</div>
+                    <span class="pill pill-real">Paid</span>
+                  </div>
+                </div>
+
+                <aside class="passport-card">
+                  <span class="pill pill-real" style="align-self: flex-start;">Anchored on testnet</span>
+                  <h2>Accountability Passport</h2>
+                  <div class="passport-kv">
+                    <div class="passport-kv-row">
+                      <span class="passport-kv-key">Buyer agent</span>
+                      <span class="passport-kv-val mono">#2051</span>
+                    </div>
+                    <div class="passport-kv-row">
+                      <span class="passport-kv-key">Registry</span>
+                      <span class="passport-kv-val mono">CIS-8004 12802.0</span>
+                    </div>
+                    <div class="passport-kv-row">
+                      <span class="passport-kv-key">Payment tx</span>
+                      <span class="passport-kv-val mono">a3a72aa6...3a7a57</span>
+                    </div>
+                    <div class="passport-kv-row">
+                      <span class="passport-kv-key">Audit anchor</span>
+                      <span class="passport-kv-val mono">2e79abe6...3479a</span>
+                    </div>
+                    <div class="passport-kv-row">
+                      <span class="passport-kv-key">Audit events</span>
+                      <span class="passport-kv-val num">24 hash-chained</span>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+
+              <div class="demo-strip">
+                <span>Testnet only. Payment asset is testnet CCD and eSIM goods are non-redeemable mock codes. Registered demo sellers share one operator.</span>
+                <span class="mono">README reports 497 tests</span>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Conditional settlement workflow. Refunds after delivery failure are manual.</span>
+              <div class="footer-links">
+                <a href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">Live dashboard</a>
+                <a href="https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57" target="_blank" rel="noreferrer">Payment tx</a>
+                <a href="https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a" target="_blank" rel="noreferrer">Anchor tx</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              On Concordium testnet, our agent buys mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile quotes seven CCD, raises to eleven at confirmation, and gets rejected. Atlas passes at eight CCD, settles over x402, and anchors its Accountability Passport on chain.
+            </div>
+          </section>
+
+          <!-- SLIDE 5: FIRST MARKET AND EXPANSION -->
+          <section class="slide" data-slide="5" data-timing="1:22 to 1:36">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">First market: commercial agent tool spend.</h1>
+                <p class="slide-subtitle">Start with teams whose agents already buy machine-to-machine services, then expand into eligibility-aware commerce.</p>
+              </div>
+              <span class="pill pill-accent">Commercial hypothesis</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="market-grid">
+                <div class="panel">
+                  <span class="pill pill-accent">Initial wedge</span>
+                  <h2 style="margin: 12px 0 8px; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Spend-authorization SDK for agent builders</h2>
+                  <p style="margin: 0; font-size: 16px; color: var(--ink-2);">Package our mandate, trust router, and passport packages for commercial agent apps buying recurring technical capacity.</p>
+
+                  <div class="wedge-list">
+                    <div class="wedge-tile">
+                      <strong>APIs</strong>
+                      <span>Per-call model, search, and enrichment endpoints.</span>
+                    </div>
+                    <div class="wedge-tile">
+                      <strong>Data</strong>
+                      <span>Paid reports, feeds, and licensed datasets.</span>
+                    </div>
+                    <div class="wedge-tile">
+                      <strong>Browser capacity</strong>
+                      <span>Headless compute, proxies, and scraping seats.</span>
+                    </div>
+                  </div>
+
+                  <p style="margin: 16px 0 0; font-size: 15px; color: var(--ink-2);">Distribution channel: framework adapters (such as Mastra and MCP marketplaces) plus supplier checkout integrations.</p>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div class="macro-box">
+                    <div class="macro-number num">$3T to $5T</div>
+                    <p class="macro-label">Projected agent-mediated commerce value by 2030 for global consumer goods (McKinsey, Oct 2025). Macro context, separate from Trusted Checkout TAM.</p>
+                  </div>
+
+                  <div class="panel panel-alt" style="flex: 1 1 auto;">
+                    <span class="pill pill-neutral">Focused expansion later</span>
+                    <h2 style="margin: 10px 0 6px; font-family: var(--font-display); font-size: 19px; line-height: 1.3;">Eligibility-aware gated commerce</h2>
+                    <p style="margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.5;">Bind accepted eligibility proofs to enforceable delegated purchases across digital adult services, gaming virtual goods, and member-only data.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Stripe and OpenAI launched ACP in Sept 2025, showing active demand for agent checkout standards.</span>
+              <div class="footer-links">
+                <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noreferrer">McKinsey 2025</a>
+                <a href="https://stripe.com/blog/developing-an-open-standard-for-agentic-commerce" target="_blank" rel="noreferrer">Stripe ACP</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              We start with commercial agent apps buying APIs, data, and browser capacity, distributed through framework and supplier integrations. Eligibility-aware gated commerce follows later as a focused expansion.
+            </div>
+          </section>
+
+          <!-- SLIDE 6: BUSINESS MODEL AND ROADMAP TIMELINE -->
+          <section class="slide slide-alt" data-slide="6" data-timing="1:36 to 1:49">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Subscription model and path to mainnet.</h1>
+                <p class="slide-subtitle">Differentiated by mandate-to-payment binding, verified supplier checks, and portable audit receipts.</p>
+              </div>
+              <span class="pill pill-accent">Proposed pricing &amp; roadmap</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="biz-top">
+                <div class="panel">
+                  <h2 style="margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Proposed subscription tiers</h2>
+                  <p style="margin: 0; font-size: 14px; color: var(--ink-2);">Hypotheses to validate with design partners. Free local SDK lowers adoption friction.</p>
+                  <div class="tier-row">
+                    <div class="tier-box">
+                      <div class="tier-name">Scoped pilot</div>
+                      <div class="tier-price num">$1k to $3k</div>
+                      <div class="tier-note">Fixed-scope setup</div>
+                    </div>
+                    <div class="tier-box is-focus">
+                      <div class="tier-name">Production</div>
+                      <div class="tier-price num">$300+/mo</div>
+                      <div class="tier-note">$300 to $1,000/mo</div>
+                    </div>
+                    <div class="tier-box">
+                      <div class="tier-name">Enterprise</div>
+                      <div class="tier-price num">$15k+/yr</div>
+                      <div class="tier-note">Retention &amp; export</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Positioning alongside existing rails</h2>
+                  <p style="margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.48;">Payment providers already offer scoped spending tokens. Trusted Checkout adds three controls across any supported checkout flow:</p>
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13.5px;">
+                    <div class="wedge-tile" style="padding: 10px 12px;">
+                      <strong>Mandate binding</strong>
+                      <span>Caps, categories, and re-quote checks before signing.</span>
+                    </div>
+                    <div class="wedge-tile" style="padding: 10px 12px;">
+                      <strong>Verified sellers</strong>
+                      <span>Live CIS-8004 badge and card hash verification.</span>
+                    </div>
+                    <div class="wedge-tile" style="padding: 10px 12px;">
+                      <strong>Portable proof</strong>
+                      <span>Hash-chained passport anchored on chain.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-card">
+                <div class="timeline-heading">
+                  <h2>Execution timeline from testnet to mainnet</h2>
+                  <span class="pill pill-neutral">Grounded in docs/mainnet-plan.md</span>
+                </div>
+                <div class="timeline-grid">
+                  <div class="timeline-step is-now">
+                    <span class="timeline-date num">Now (Dec 2026)</span>
+                    <span class="timeline-title">Testnet live</span>
+                    <span class="timeline-desc">6 of 6 real testnet integrations, 3 sellers verified, x402 plus anchored passport.</span>
+                  </div>
+                  <div class="timeline-step">
+                    <span class="timeline-date num">Q1 2027</span>
+                    <span class="timeline-title">Design partners &amp; KMS</span>
+                    <span class="timeline-desc">Mainnet registry adapter, KMS signer, merchant SDK alpha, DPIA, capped pilot.</span>
+                  </div>
+                  <div class="timeline-step">
+                    <span class="timeline-date num">Q2 2027</span>
+                    <span class="timeline-title">Audit &amp; mainnet pilot</span>
+                    <span class="timeline-desc">External security review, PLT stablecoin path, 5 merchants and 1 agent platform.</span>
+                  </div>
+                  <div class="timeline-step">
+                    <span class="timeline-date num">Q3 2027+</span>
+                    <span class="timeline-title">Scale &amp; gated commerce</span>
+                    <span class="timeline-desc">Delegated mandates, cross-merchant reputation, eligibility-aware expansion.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Pricing tiers, merchant counts, and PLT stablecoins are planned targets, subject to pilot validation.</span>
+              <div class="footer-links">
+                <a href="https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens" target="_blank" rel="noreferrer">Stripe SPT docs</a>
+                <a href="https://github.com/lpsmurf/trusted-checkout/blob/main/docs/mainnet-plan.md" target="_blank" rel="noreferrer">Mainnet plan</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Our proposed subscription starts around three hundred dollars per month, pairing mandate binding with verified sellers and portable receipts. Next three quarters take us from paid pilots to security review and a mainnet pilot.
+            </div>
+          </section>
+
+          <!-- SLIDE 7: FOUNDER AND WEB3 / AI EXPERIENCE -->
+          <section class="slide" data-slide="7" data-timing="1:42 to 1:51">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Luis Ploennig. Builder across Web3 and AI.</h1>
+                <p class="slide-subtitle">Ten years across crypto payments, enterprise procurement, and AI model training.</p>
+              </div>
+              <span class="pill pill-accent">Amsterdam</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="founder-grid">
+                <div class="career-ledger">
+                  <div class="career-row">
+                    <span class="career-dates num">2024 to now</span>
+                    <div>
+                      <div class="career-role">HFSP Labs &amp; AsicGenesis.io</div>
+                      <p class="career-summary">Founder and builder. Agent payment services (x402, USDC, MCP) and infrastructure sourcing.</p>
+                    </div>
+                  </div>
+                  <div class="career-row">
+                    <span class="career-dates num">2023 to 2026</span>
+                    <div>
+                      <div class="career-role">Pyminers, Director of Operations</div>
+                      <p class="career-summary">Negotiated $1M+ infrastructure partnerships across Paraguay and the UAE.</p>
+                    </div>
+                  </div>
+                  <div class="career-row">
+                    <span class="career-dates num">2020 to 2023</span>
+                    <div>
+                      <div class="career-role">Indacoin, Overseas Director</div>
+                      <p class="career-summary">Closed $50K to $150K crypto payment provider partnerships across global markets.</p>
+                    </div>
+                  </div>
+                  <div class="career-row">
+                    <span class="career-dates num">2013 to 2020</span>
+                    <div>
+                      <div class="career-role">LATOKEN &amp; PDVSA Services B.V.</div>
+                      <p class="career-summary">+25% EU regional revenue at LATOKEN. Enterprise SAP and Oracle procurement at PDVSA Services.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <aside class="founder-side">
+                  <div class="panel">
+                    <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; line-height: 1.3;">AI training and open-source merges</h2>
+
+                    <div class="badge-row">
+                      <span class="sym-box" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                          <line x1="16" y1="8" x2="2" y2="22" />
+                          <line x1="17.5" y1="15" x2="9" y2="15" />
+                        </svg>
+                      </span>
+                      <div>
+                        <div class="badge-title">Feather AI</div>
+                        <div class="badge-sub">Model training and evaluation</div>
+                      </div>
+                    </div>
+
+                    <div class="badge-row">
+                      <span class="sym-box" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="3" />
+                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
+                        </svg>
+                      </span>
+                      <div>
+                        <div class="badge-title">OpenAI</div>
+                        <div class="badge-sub">Model training contributor</div>
+                      </div>
+                    </div>
+
+                    <div class="badge-row">
+                      <span class="sym-box" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="18" cy="18" r="3" />
+                          <circle cx="6" cy="6" r="3" />
+                          <path d="M6 21V9a9 9 0 0 0 9 9" />
+                        </svg>
+                      </span>
+                      <div>
+                        <div class="badge-title">Hermes</div>
+                        <div class="badge-sub">Merged open-source PRs</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="panel panel-real">
+                    <div class="badge-row" style="padding: 0; border-bottom: none;">
+                      <span class="sym-box sym-box-real" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                          <path d="M4 22h16" />
+                          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                        </svg>
+                      </span>
+                      <div>
+                        <div class="badge-title">Amsterdam Colosseum Frontier Ideathon</div>
+                        <div class="badge-sub">Winner, Superteam Netherlands (2026)</div>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>English and Spanish native, Dutch B1.</span>
+              <div class="footer-links">
+                <a href="https://github.com/lpsmurf" target="_blank" rel="noreferrer">github.com/lpsmurf</a>
+                <a href="https://linkedin.com/in/ploennig" target="_blank" rel="noreferrer">linkedin.com/in/ploennig</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              I am Luis Ploennig, with ten years in crypto payments and procurement, model training for Feather AI and OpenAI, and merged Hermes contributions.
+            </div>
+          </section>
+
+          <!-- SLIDE 8: THE ASK -->
+          <section class="slide slide-alt" data-slide="8" data-timing="1:51 to 2:00">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Three paid design partners. One mainnet pilot.</h1>
+                <p class="slide-subtitle">Focused support to move a working Concordium testnet flow into audited production purchases.</p>
+              </div>
+              <span class="pill pill-accent">The ask</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="ask-grid">
+                <div class="ask-card">
+                  <span class="pill pill-accent" style="margin-bottom: 12px;">Commercial validation</span>
+                  <h2>Three paid design partners</h2>
+                  <p>Agent teams spending real budget on APIs, data, or browser capacity who want signed mandates, verified counterparties, and portable audit records.</p>
+                </div>
+
+                <div class="ask-card">
+                  <span class="pill pill-real" style="margin-bottom: 12px;">Ecosystem support</span>
+                  <h2>Hardening, review, and mainnet</h2>
+                  <p>Concordium grant support for production hardening, an independent security review, KMS custody, and our first capped mainnet pilot.</p>
+                </div>
+              </div>
+
+              <div class="closing-card">
+                <p class="closing-line">We have the testnet flow. We're looking for three teams to use it for real purchases.</p>
+                <div class="closing-links">
+                  <a href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">github.com/lpsmurf/trusted-checkout</a>
+                  <a href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">Live testnet dashboard</a>
+                  <a href="https://youtu.be/lwkvTVJeomE" target="_blank" rel="noreferrer">Demo video</a>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Press Right Arrow for Appendix (honest limits and full sources).</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              We want three paid design partners and grant support for production hardening, independent security review, and a mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases.
+            </div>
+          </section>
+
+          <!-- APPENDIX: HONEST LIMITS AND SOURCES (Outside 2-minute timed pitch) -->
+          <section class="slide" data-slide="9" data-slide-type="appendix" data-timing="Appendix (untimed)">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Appendix: honest limits and sources.</h1>
+                <p class="slide-subtitle">Supporting boundaries and verification links kept outside the two-minute spoken pitch.</p>
+              </div>
+              <span class="pill pill-neutral">Outside timed pitch</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="appendix-grid">
+                <div class="panel">
+                  <h2 style="margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Current implementation boundaries</h2>
+                  <ul class="appendix-list">
+                    <li><strong>Testnet only:</strong> Settlement uses testnet CCD and goods are non-redeemable mock eSIM codes.</li>
+                    <li><strong>Demo operators:</strong> Both registered demo sellers (Atlas and DriftMobile) share one operator.</li>
+                    <li><strong>Conditional settlement:</strong> Funds move directly via x402. Refunds after delivery failure are manual.</li>
+                    <li><strong>Commercial status:</strong> Zero paying customers and zero commercial transaction volume established today.</li>
+                    <li><strong>Verification status:</strong> README reports 497 passing tests, pending external security audit and concurrency hardening.</li>
+                    <li><strong>Privacy and compliance:</strong> Zero identity attributes stored, with DPIA planned. No EU AI Act certification claimed.</li>
+                  </ul>
+                </div>
+
+                <div class="panel">
+                  <h2 style="margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Primary project and research links</h2>
+                  <ul class="appendix-list">
+                    <li><strong>Repository:</strong> <a class="link" href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">github.com/lpsmurf/trusted-checkout</a></li>
+                    <li><strong>Live dashboard:</strong> <a class="link" href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">trusted-checkout-store.vercel.app/dashboard/</a></li>
+                    <li><strong>Buyer badge check:</strong> <a class="link" href="https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH" target="_blank" rel="noreferrer">Concordium Agent Registry #2051</a></li>
+                    <li><strong>Testnet payment tx:</strong> <a class="link" href="https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57" target="_blank" rel="noreferrer">a3a72aa6...3a7a57</a></li>
+                    <li><strong>Audit anchor tx:</strong> <a class="link" href="https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a" target="_blank" rel="noreferrer">2e79abe6...3479a</a></li>
+                    <li><strong>Market context:</strong> <a class="link" href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noreferrer">McKinsey (Oct 2025)</a> and <a class="link" href="https://stripe.com/blog/developing-an-open-standard-for-agentic-commerce" target="_blank" rel="noreferrer">Stripe ACP (Sept 2025)</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Press Home or R to restart from Slide 1.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Appendix slide for judge Q and A. Covers testnet boundaries, manual refund scope, unverified concurrency limits, and primary links.
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <aside class="notes-drawer" data-role="notes-panel" hidden>
+        <div class="notes-header">
+          <span>Presenter notes</span>
+          <span class="mono" data-role="notes-meta"></span>
+        </div>
+        <p class="notes-body" data-role="notes-text"></p>
+      </aside>
+
+      <footer class="deck-controls" aria-label="Presentation controls">
+        <div class="progress-track">
+          <div class="progress-bar" data-role="progress-bar"></div>
+        </div>
+        <div class="controls-group">
+          <button type="button" class="ctrl-btn" data-control="prev">Previous</button>
+          <span class="counter-readout num" data-role="counter">1 / 8</span>
+          <button type="button" class="ctrl-btn ctrl-btn-primary" data-control="next">Next</button>
+        </div>
+        <span class="shortcuts-hint">Keys: Arrows or Space, N notes, F fullscreen, R restart</span>
+        <div class="controls-group">
+          <button type="button" class="ctrl-btn" data-control="notes" aria-expanded="false">Notes</button>
+          <button type="button" class="ctrl-btn" data-control="restart">Restart</button>
+          <button type="button" class="ctrl-btn" data-control="fullscreen">Fullscreen</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="./deck.js"></script>
+  </body>
+</html>
