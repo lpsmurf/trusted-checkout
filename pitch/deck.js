@@ -205,7 +205,25 @@ function mountBrowserDeck() {
       item.classList.toggle('is-visible', stepIndex >= needed);
     });
 
-    // Slide 1 running total readout
+    const exactPanels = slideEl.querySelectorAll('[data-story-scene]');
+    exactPanels.forEach((panel) => {
+      const steps = (panel.dataset.storyScene || '')
+        .split(',')
+        .map((s) => Number(s.trim()));
+      const active = steps.includes(stepIndex);
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+
+    const beatButtons = slideEl.querySelectorAll('[data-story-step]');
+    beatButtons.forEach((btn) => {
+      const target = Number(btn.dataset.storyStep || '0');
+      const isCurrent = target === stepIndex;
+      btn.classList.toggle('is-active', isCurrent);
+      btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+    });
+
+    // Hook 1 running total readout
     const totalEl = slideEl.querySelector('[data-role="scenario-total"]');
     const countEl = slideEl.querySelector('[data-role="scenario-count"]');
     const statusEl = slideEl.querySelector('[data-role="scenario-status"]');
@@ -230,6 +248,17 @@ function mountBrowserDeck() {
   }
 
   controller.subscribe(render);
+
+  // Interactive story-beat buttons inside slides
+  slides.forEach((slideEl, slideIdx) => {
+    const buttons = slideEl.querySelectorAll('[data-story-step]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetStep = Number(btn.dataset.storyStep || '0');
+        controller.goTo(slideIdx, targetStep);
+      });
+    });
+  });
 
   prevBtn?.addEventListener('click', () => controller.prev());
   nextBtn?.addEventListener('click', () => controller.next());

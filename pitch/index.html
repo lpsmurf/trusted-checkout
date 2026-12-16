@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trusted Checkout Hackathon Pitch</title>
+    <link rel="icon" type="image/svg+xml" href="./brand-mark.svg" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -11,8 +12,52 @@
       <div class="stage-shell" data-role="stage-shell">
         <div class="deck-stage-frame" data-role="stage">
 
-          <!-- SLIDE 1: THE SCENARIO (Hook A) -->
-          <section class="slide is-current" data-slide="1" data-steps="3" data-timing="0:00 to 0:20">
+          <!-- SLIDE 1: COVER SLIDE -->
+          <section class="slide cover-slide is-current" data-slide="1" data-timing="0:00 to 0:06">
+            <div class="cover-top">
+              <div class="brand-lockup">
+                <img src="./brand-mark.svg" alt="Trusted Checkout brand mark" width="44" height="44" />
+                <span class="brand-name">Trusted Checkout</span>
+              </div>
+              <span class="pill pill-accent">Built on Concordium</span>
+            </div>
+
+            <div class="cover-hero">
+              <div>
+                <h1 class="cover-title">A wallet is not permission.</h1>
+                <p class="cover-lead">Owner-signed spending mandates, verified sellers, and on-chain evidence for AI-agent payments.</p>
+              </div>
+              <div class="cover-symbol-panel">
+                <img src="./brand-mark.svg" alt="Trusted Checkout emblem" width="108" height="108" />
+                <div>
+                  <div class="brand-name" style="font-size: 20px;">Trusted Checkout</div>
+                  <div style="font-size: 14px; color: var(--ink-2); margin-top: 4px;">Concordium Trusted Agents Hackathon</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cover-pillars">
+              <div class="cover-pillar">
+                <strong>Permission</strong>
+                <span>Owner-signed caps, categories, expiry, and revocation.</span>
+              </div>
+              <div class="cover-pillar">
+                <strong>Trust</strong>
+                <span>Live Concordium Agent Registry and Agent Card hash checks.</span>
+              </div>
+              <div class="cover-pillar">
+                <strong>Evidence</strong>
+                <span>Hash-chained Accountability Passport anchored on chain.</span>
+              </div>
+            </div>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Trusted Checkout. Permission, verified sellers, and on-chain evidence for agent payments.
+            </div>
+          </section>
+
+          <!-- SLIDE 2: INTERACTIVE HOOK 1 (Repeated Buys) -->
+          <section class="slide slide-alt" data-slide="2" data-steps="3" data-timing="0:06 to 0:24">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Ten compliant orders. Zero budget left.</h1>
@@ -22,6 +67,13 @@
             </header>
 
             <div class="slide-body">
+              <div class="story-bar" aria-label="Story steps for Hook 1">
+                <button type="button" class="story-beat-btn is-active" data-story-step="0">1. Prompt</button>
+                <button type="button" class="story-beat-btn" data-story-step="1">2. Five buys (€245)</button>
+                <button type="button" class="story-beat-btn" data-story-step="2">3. Ten buys (€490)</button>
+                <button type="button" class="story-beat-btn" data-story-step="3">4. Mandate check</button>
+              </div>
+
               <div class="scenario-layout">
                 <div class="quote-box">
                   <p class="quote-text">"Buy it if it is under fifty euros."</p>
@@ -104,89 +156,131 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Illustrative scenario. You tell your agent to buy if it costs under fifty euros. It buys ten at forty-nine. Every purchase follows your instruction. Your budget is gone. Trusted Checkout checks the whole mandate before each payment.
+              Illustrative scenario. You tell your agent to buy under fifty euros. It buys ten at forty-nine. Every purchase follows your instruction. Your budget is gone. Trusted Checkout checks the whole mandate before each payment.
             </div>
           </section>
 
-          <!-- SLIDE 2: THE PROBLEM (All 3 Hooks: A, C, L) -->
-          <section class="slide slide-alt" data-slide="2" data-timing="0:20 to 0:36">
+          <!-- SLIDE 3: INTERACTIVE HOOKS 2 & 3 (Familiar Supplier + Broken Receipt) -->
+          <section class="slide" data-slide="3" data-steps="3" data-timing="0:24 to 0:40">
             <header class="slide-header">
               <div>
-                <h1 class="slide-title">A funded wallet leaves three purchasing gaps.</h1>
-                <p class="slide-subtitle">Knowing who owns an agent leaves open what it may buy, who it may pay, and why it paid.</p>
+                <h1 class="slide-title">Two more ways agent purchases break.</h1>
+                <p class="slide-subtitle">Step through the lookalike supplier trap and the disconnected receipt problem.</p>
               </div>
-              <span class="pill pill-sim">Three illustrative gaps</span>
+              <span class="pill pill-sim">Interactive story</span>
             </header>
 
             <div class="slide-body">
-              <div class="hooks-grid">
-                <article class="hook-card">
-                  <span class="pill pill-refused">Permission gap</span>
-                  <h2>Repeated small buys</h2>
-                  <p>Ten orders at €49 satisfy a €50 per-item rule and still drain €490 from the account.</p>
-                  <div class="hook-proof">
-                    <div class="hook-proof-row">
-                      <span>Single-item rule</span>
-                      <span class="num">Under €50</span>
-                    </div>
-                    <div class="hook-proof-row">
-                      <span>Actual total</span>
-                      <span class="num" style="color: var(--refused); font-weight: 600;">€490</span>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="hook-card">
-                  <span class="pill pill-refused">Trust gap</span>
-                  <h2>The familiar supplier</h2>
-                  <p>Atlas Data has been paid twenty times. Today the same name and logo appear at a lower price with a new address.</p>
-                  <div class="hook-proof">
-                    <div class="hook-proof-row">
-                      <span>Display name</span>
-                      <span class="mono">Atlas Data</span>
-                    </div>
-                    <div class="hook-proof-row">
-                      <span>Payment address</span>
-                      <span class="mono" style="color: var(--refused);">Unverified</span>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="hook-card">
-                  <span class="pill pill-refused">Evidence gap</span>
-                  <h2>The receipt that explains nothing</h2>
-                  <p>Finance holds a transaction hash. Engineering holds a chat log. The owner remembers another approval.</p>
-                  <div class="hook-proof">
-                    <div class="hook-proof-row">
-                      <span>Finance / Engineering</span>
-                      <span>Disconnected logs</span>
-                    </div>
-                    <div class="hook-proof-row">
-                      <span>Purchase decision</span>
-                      <span style="color: var(--refused); font-weight: 600;">Missing</span>
-                    </div>
-                  </div>
-                </article>
+              <div class="story-bar" aria-label="Story beats for Hooks 2 and 3">
+                <button type="button" class="story-beat-btn is-active" data-story-step="0">1. Familiar supplier</button>
+                <button type="button" class="story-beat-btn" data-story-step="1">2. Registry catch</button>
+                <button type="button" class="story-beat-btn" data-story-step="2">3. Broken receipt</button>
+                <button type="button" class="story-beat-btn" data-story-step="3">4. Unified passport</button>
               </div>
 
-              <div class="thesis-strip">
-                <strong>Identity proves who stands behind an agent. Mandates prove what it may buy.</strong>
-                <span>Permission, verified sellers, and evidence belong in one checkout flow.</span>
+              <!-- Scene A: Hook 2 (Steps 0 and 1) -->
+              <div class="story-scene is-active" data-story-scene="0,1">
+                <div class="supplier-compare">
+                  <article class="supplier-card is-verified">
+                    <span class="pill pill-real" style="align-self: flex-start;">Paid 20 times before</span>
+                    <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Atlas Data</h2>
+                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Verified CIS-8004 badge and pinned Agent Card hash on Concordium.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Quote</span>
+                        <span class="num">€12.00</span>
+                      </div>
+                      <div class="hook-proof-row">
+                        <span>Registry status</span>
+                        <span class="mono" style="color: var(--real); font-weight: 600;">VERIFIED</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="supplier-card is-danger">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Same name, new address</span>
+                    <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Atlas Data</h2>
+                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Same logo, cheaper price, different payout address. Is this the same business?</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Quote</span>
+                        <span class="num">€8.50</span>
+                      </div>
+                      <div class="hook-proof-row">
+                        <span>Registry status</span>
+                        <span class="mono" style="color: var(--refused); font-weight: 600;">SELLER_NOT_VERIFIED</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="transition-banner" data-reveal-step="1">
+                  <p>Display names can be copied. Trusted Checkout verifies the registered badge and pinned Agent Card hash before funds move.</p>
+                </div>
+              </div>
+
+              <!-- Scene B: Hook 3 (Steps 2 and 3) -->
+              <div class="story-scene" data-story-scene="2,3" hidden>
+                <div class="receipt-split">
+                  <article class="hook-card">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Finance</span>
+                    <h2>Transaction hash</h2>
+                    <p>Sees a settled payment on chain with zero context on what was authorized.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Record</span>
+                        <span class="mono">0xa3a7...3a7a57</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="hook-card">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Engineering</span>
+                    <h2>Chat transcript</h2>
+                    <p>Sees a long model prompt log with no binding proof of the final quote or payout.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Record</span>
+                        <span class="mono">agent-run.log</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="hook-card">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Owner</span>
+                    <h2>Memory of approval</h2>
+                    <p>Remembers approving a different amount and has no single purchase decision file.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Decision proof</span>
+                        <span style="color: var(--refused); font-weight: 600;">Missing</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="receipt-merge-banner" data-reveal-step="3">
+                  <div>
+                    <h2 style="margin: 0; font-family: var(--font-display); font-size: 21px; line-height: 1.3;">Merged into one Accountability Passport</h2>
+                    <p style="margin: 4px 0 0; font-size: 15px; color: var(--ink-2);">Owner mandate, seller verification, policy checks, and payment receipt hash-chain together and anchor on Concordium.</p>
+                  </div>
+                  <span class="pill pill-real">TC1:head anchored</span>
+                </div>
               </div>
             </div>
 
             <footer class="slide-footer">
               <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
-              <span>Illustrative examples of missing purchase controls.</span>
+              <span>Illustrative examples of missing seller trust and purchase evidence.</span>
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Three gaps break agent spending. Repeated small buys drain a budget. A familiar supplier like Atlas Data can appear at a new address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
+              Two more gaps break agent spending. A familiar supplier like Atlas Data can appear at a new payment address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
             </div>
           </section>
 
-          <!-- SLIDE 3: THE SOLUTION (SVG Architecture Flow) -->
-          <section class="slide" data-slide="3" data-timing="0:36 to 0:54">
+          <!-- SLIDE 4: THE SOLUTION (SVG Architecture Flow) -->
+          <section class="slide slide-alt" data-slide="4" data-timing="0:40 to 0:55">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">One authorization flow from mandate to proof.</h1>
@@ -204,12 +298,10 @@
                     </marker>
                   </defs>
 
-                  <!-- Connectors -->
                   <line x1="248" y1="98" x2="294" y2="98" stroke="#2A5BF0" stroke-width="2.2" marker-end="url(#tc-arrow)" />
                   <line x1="538" y1="98" x2="584" y2="98" stroke="#2A5BF0" stroke-width="2.2" marker-end="url(#tc-arrow)" />
                   <line x1="828" y1="98" x2="874" y2="98" stroke="#2A5BF0" stroke-width="2.2" marker-end="url(#tc-arrow)" />
 
-                  <!-- Step 1 -->
                   <rect x="8" y="20" width="240" height="156" rx="14" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.5" />
                   <rect x="24" y="36" width="84" height="24" rx="12" fill="#E8EFFF" stroke="#C9D8FF" stroke-width="1" />
                   <text x="66" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1F47C7">Permission</text>
@@ -218,7 +310,6 @@
                   <text x="24" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Categories, expiry, revoke</text>
                   <text x="24" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#475467">ID ZK gate before price</text>
 
-                  <!-- Step 2 -->
                   <rect x="298" y="20" width="240" height="156" rx="14" fill="#E8EFFF" stroke="#2A5BF0" stroke-width="1.5" />
                   <rect x="314" y="36" width="60" height="24" rx="12" fill="#FFFFFF" stroke="#C9D8FF" stroke-width="1" />
                   <text x="344" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1F47C7">Trust</text>
@@ -227,7 +318,6 @@
                   <text x="314" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Agent Card hash &amp; re-quote</text>
                   <text x="314" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#1F47C7">tc-policy/1.0.0</text>
 
-                  <!-- Step 3 -->
                   <rect x="588" y="20" width="240" height="156" rx="14" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.5" />
                   <rect x="604" y="36" width="88" height="24" rx="12" fill="#E8EFFF" stroke="#C9D8FF" stroke-width="1" />
                   <text x="648" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1F47C7">Settlement</text>
@@ -236,7 +326,6 @@
                   <text x="604" y="134" font-family="Inter, sans-serif" font-size="13" fill="#475467">Amount, asset, purchase ID</text>
                   <text x="604" y="156" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#475467">Store-sponsored gas</text>
 
-                  <!-- Step 4 -->
                   <rect x="878" y="20" width="234" height="156" rx="14" fill="#ECFDF3" stroke="#067647" stroke-width="1.5" />
                   <rect x="894" y="36" width="76" height="24" rx="12" fill="#FFFFFF" stroke="#ABEFC6" stroke-width="1" />
                   <text x="932" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#067647">Evidence</text>
@@ -272,12 +361,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Trusted Checkout adds permission, trust, and evidence on Concordium. The owner signs a spending mandate. The router verifies each seller in the Concordium Agent Registry and enforces policy before payment. Every decision lands in an Accountability Passport.
+              Trusted Checkout adds permission, trust, and evidence on Concordium. The owner signs a spending mandate. The router checks the Concordium Agent Registry before payment. Every decision lands in an Accountability Passport.
             </div>
           </section>
 
-          <!-- SLIDE 4: WORKING TESTNET DEMO -->
-          <section class="slide slide-alt" data-slide="4" data-timing="0:54 to 1:22">
+          <!-- SLIDE 5: WORKING TESTNET DEMO -->
+          <section class="slide" data-slide="5" data-timing="0:55 to 1:17">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Verified. Blocked. Rerouted. Paid. Proven.</h1>
@@ -364,12 +453,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              On Concordium testnet, our agent buys mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile quotes seven CCD, raises to eleven at confirmation, and gets rejected. Atlas passes at eight CCD, settles over x402, and anchors its Accountability Passport on chain.
+              On Concordium testnet, our agent buys mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile jumps from seven to eleven CCD and gets rejected. Atlas passes at eight CCD, settles over x402, and anchors its passport.
             </div>
           </section>
 
-          <!-- SLIDE 5: FIRST MARKET AND EXPANSION -->
-          <section class="slide" data-slide="5" data-timing="1:22 to 1:36">
+          <!-- SLIDE 6: FIRST MARKET AND EXPANSION -->
+          <section class="slide slide-alt" data-slide="6" data-timing="1:17 to 1:29">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">First market: commercial agent tool spend.</h1>
@@ -431,8 +520,8 @@
             </div>
           </section>
 
-          <!-- SLIDE 6: BUSINESS MODEL AND ROADMAP TIMELINE -->
-          <section class="slide slide-alt" data-slide="6" data-timing="1:36 to 1:49">
+          <!-- SLIDE 7: BUSINESS MODEL AND ROADMAP TIMELINE -->
+          <section class="slide" data-slide="7" data-timing="1:29 to 1:40">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Subscription model and path to mainnet.</h1>
@@ -524,12 +613,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Our proposed subscription starts around three hundred dollars per month, pairing mandate binding with verified sellers and portable receipts. Next three quarters take us from paid pilots to security review and a mainnet pilot.
+              Our proposed subscription starts around three hundred dollars per month, binding mandates to verified sellers and portable receipts. Next three quarters move from paid pilots to security review and mainnet.
             </div>
           </section>
 
-          <!-- SLIDE 7: FOUNDER AND WEB3 / AI EXPERIENCE -->
-          <section class="slide" data-slide="7" data-timing="1:42 to 1:51">
+          <!-- SLIDE 8: FOUNDER AND WEB3 / AI EXPERIENCE -->
+          <section class="slide slide-alt" data-slide="8" data-timing="1:40 to 1:49">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Luis Ploennig. Builder across Web3 and AI.</h1>
@@ -648,12 +737,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              I am Luis Ploennig, with ten years in crypto payments and procurement, model training for Feather AI and OpenAI, and merged Hermes contributions.
+              I am Luis Ploennig, with ten years in crypto payments and procurement, model training for Feather AI and OpenAI, and merged Hermes PRs.
             </div>
           </section>
 
-          <!-- SLIDE 8: THE ASK -->
-          <section class="slide slide-alt" data-slide="8" data-timing="1:51 to 2:00">
+          <!-- SLIDE 9: THE ASK -->
+          <section class="slide" data-slide="9" data-timing="1:49 to 2:00">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Three paid design partners. One mainnet pilot.</h1>
@@ -693,12 +782,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              We want three paid design partners and grant support for production hardening, independent security review, and a mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases.
+              We want three paid design partners and grant support for hardening, security review, and a mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases.
             </div>
           </section>
 
           <!-- APPENDIX: HONEST LIMITS AND SOURCES (Outside 2-minute timed pitch) -->
-          <section class="slide" data-slide="9" data-slide-type="appendix" data-timing="Appendix (untimed)">
+          <section class="slide slide-alt" data-slide="10" data-slide-type="appendix" data-timing="Appendix (untimed)">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Appendix: honest limits and sources.</h1>
@@ -762,7 +851,7 @@
         </div>
         <div class="controls-group">
           <button type="button" class="ctrl-btn" data-control="prev">Previous</button>
-          <span class="counter-readout num" data-role="counter">1 / 8</span>
+          <span class="counter-readout num" data-role="counter">1 / 9</span>
           <button type="button" class="ctrl-btn ctrl-btn-primary" data-control="next">Next</button>
         </div>
         <span class="shortcuts-hint">Keys: Arrows or Space, N notes, F fullscreen, R restart</span>
