@@ -52,12 +52,12 @@
             </div>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Trusted Checkout. Permission, verified sellers, and on-chain evidence for agent payments.
+              Trusted Checkout. Signed mandates, verified sellers, and on-chain proof for agent payments.
             </div>
           </section>
 
           <!-- SLIDE 2: INTERACTIVE HOOK 1 (Repeated Buys) -->
-          <section class="slide slide-alt" data-slide="2" data-steps="3" data-timing="0:06 to 0:24">
+          <section class="slide slide-alt" data-slide="2" data-steps="3" data-timing="0:05 to 0:18">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Ten compliant orders. Zero budget left.</h1>
@@ -156,12 +156,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Illustrative scenario. You tell your agent to buy under fifty euros. It buys ten at forty-nine. Every purchase follows your instruction. Your budget is gone. Trusted Checkout checks the whole mandate before each payment.
+              Illustrative scenario. You tell your agent to buy under fifty euros. It buys ten at forty-nine. Every order follows your rule. Your budget is gone. Trusted Checkout checks the whole mandate before each payment.
             </div>
           </section>
 
           <!-- SLIDE 3: INTERACTIVE HOOKS 2 & 3 (Familiar Supplier + Broken Receipt) -->
-          <section class="slide" data-slide="3" data-steps="3" data-timing="0:24 to 0:40">
+          <section class="slide" data-slide="3" data-steps="3" data-timing="0:18 to 0:32">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Two more ways agent purchases break.</h1>
@@ -275,16 +275,16 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Two more gaps break agent spending. A familiar supplier like Atlas Data can appear at a new payment address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
+              Two more gaps break agent spending. A lookalike supplier copies Atlas Data at a new payout address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
             </div>
           </section>
 
           <!-- SLIDE 4: THE SOLUTION (SVG Architecture Flow) -->
-          <section class="slide slide-alt" data-slide="4" data-timing="0:40 to 0:55">
+          <section class="slide slide-alt" data-slide="4" data-timing="0:32 to 0:44">
             <header class="slide-header">
               <div>
-                <h1 class="slide-title">One authorization flow from mandate to proof.</h1>
-                <p class="slide-subtitle">Every purchase clears an owner-signed mandate, a live registry check, and policy enforcement before funds move.</p>
+                <h1 class="slide-title">Concordium ID gate, mandate, and proof in one flow.</h1>
+                <p class="slide-subtitle">Zero-knowledge eligibility runs before any price appears, storing zero personal identity attributes.</p>
               </div>
               <span class="pill pill-accent">Built on Concordium</span>
             </header>
@@ -338,15 +338,15 @@
 
               <div class="pillars-row">
                 <div class="pillar-item">
-                  <h2>Permission</h2>
-                  <p>Mandates enforce per-purchase caps, total budget, allowed categories, quote-drift limits, and human approval thresholds.</p>
+                  <h2>Gate before price (ZK ID)</h2>
+                  <p>Owner proves 18+ and non-sanctioned eligibility via Concordium ID ZK proof, plus signed caps and revocation.</p>
                 </div>
                 <div class="pillar-item">
-                  <h2>Trust</h2>
-                  <p>Every seller is verified by badge and pinned Agent Card hash in CIS-8004. Display names are ignored.</p>
+                  <h2>Live seller trust</h2>
+                  <p>Every seller is verified by CIS-8004 badge and pinned Agent Card hash. Display names are ignored.</p>
                 </div>
                 <div class="pillar-item">
-                  <h2>Evidence</h2>
+                  <h2>Portable evidence</h2>
                   <p>Allow and refuse events hash-chain into one Accountability Passport, anchored on Concordium and read back.</p>
                 </div>
               </div>
@@ -361,12 +361,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Trusted Checkout adds permission, trust, and evidence on Concordium. The owner signs a spending mandate. The router checks the Concordium Agent Registry before payment. Every decision lands in an Accountability Passport.
+              On Concordium, the owner proves eligibility with a zero-knowledge ID proof before any price appears, storing zero personal data. Our router checks the signed mandate and Concordium Agent Registry, then writes an Accountability Passport.
             </div>
           </section>
 
           <!-- SLIDE 5: WORKING TESTNET DEMO -->
-          <section class="slide" data-slide="5" data-timing="0:55 to 1:17">
+          <section class="slide" data-slide="5" data-timing="0:44 to 1:06">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Verified. Blocked. Rerouted. Paid. Proven.</h1>
@@ -453,16 +453,16 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              On Concordium testnet, our agent buys mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile jumps from seven to eleven CCD and gets rejected. Atlas passes at eight CCD, settles over x402, and anchors its passport.
+              Here is our live testnet run buying mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile jumps from seven to eleven CCD and gets rejected. Atlas passes at eight CCD, pays via x402, and anchors on chain.
             </div>
           </section>
 
-          <!-- SLIDE 6: FIRST MARKET AND EXPANSION -->
-          <section class="slide slide-alt" data-slide="6" data-timing="1:17 to 1:29">
+          <!-- SLIDE 6: FIRST MARKET AND COMPETITIVE MOAT -->
+          <section class="slide slide-alt" data-slide="6" data-timing="1:06 to 1:24">
             <header class="slide-header">
               <div>
-                <h1 class="slide-title">First market: commercial agent tool spend.</h1>
-                <p class="slide-subtitle">Start with machine-to-machine agent spend.</p>
+                <h1 class="slide-title">First market and moat against card rails.</h1>
+                <p class="slide-subtitle">Start with agent tool spend. Expand into lawful 18+ gated commerce that Stripe restricts.</p>
               </div>
               <span class="pill pill-accent">Commercial hypothesis</span>
             </header>
@@ -471,9 +471,9 @@
               <div class="market-grid">
                 <div class="panel">
                   <span class="pill pill-accent">Initial wedge</span>
-                  <h2 style="margin: 12px 0 4px; font-family: var(--font-display); font-size: 26px; line-height: 1.3;">Spend-authorization SDK</h2>
+                  <h2 style="margin: 12px 0 4px; font-family: var(--font-display); font-size: 25px; line-height: 1.3;">Spend-authorization SDK</h2>
 
-                  <div class="wedge-list" style="margin-top: 20px;">
+                  <div class="wedge-list" style="margin-top: 18px;">
                     <div class="wedge-tile">
                       <strong>APIs</strong>
                       <span>Per-call endpoints</span>
@@ -488,82 +488,83 @@
                     </div>
                   </div>
 
-                  <p style="margin: 22px 0 0; font-size: 15px; color: var(--ink-2);">Distribution: framework adapters and supplier checkouts.</p>
+                  <p style="margin: 20px 0 0; font-size: 14.5px; color: var(--ink-2);">Distribution: framework adapters and supplier checkouts.</p>
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 16px;">
-                  <div class="macro-box">
-                    <div class="macro-number num">$3T to $5T</div>
-                    <p class="macro-label">Projected agent-mediated commerce by 2030 (McKinsey, Oct 2025). Macro context, separate from Trusted Checkout TAM.</p>
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                  <div class="panel panel-real">
+                    <span class="pill pill-real">Competitive moat</span>
+                    <h2 style="margin: 10px 0 6px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Lawful 18+ gated commerce Stripe restricts</h2>
+                    <p style="margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.45;">Concordium ID ZK adulthood proofs bind directly to delegated spend for compliant 18+ digital services that card rails block.</p>
                   </div>
 
-                  <div class="panel panel-alt" style="flex: 1 1 auto;">
-                    <span class="pill pill-neutral">Later expansion</span>
-                    <h2 style="margin: 10px 0 6px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Gated commerce</h2>
-                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Eligibility proofs bound to delegated spend.</p>
+                  <div class="macro-box" style="padding: 16px 20px;">
+                    <div class="macro-number num" style="font-size: 30px;">$3T to $5T</div>
+                    <p class="macro-label" style="margin-top: 4px;">Projected agent-mediated commerce by 2030 (McKinsey, Oct 2025). Macro context, separate from Trusted Checkout TAM.</p>
                   </div>
                 </div>
               </div>
             </div>
 
             <footer class="slide-footer">
-              <span>Stripe and OpenAI ACP (Sept 2025) signals demand.</span>
+              <span>Age proof supports gating, subject to each operator's local compliance obligations.</span>
               <div class="footer-links">
+                <a href="https://stripe.com/legal/restricted-businesses" target="_blank" rel="noreferrer">Stripe restricted list</a>
                 <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noreferrer">McKinsey 2025</a>
                 <a href="https://stripe.com/blog/developing-an-open-standard-for-agentic-commerce" target="_blank" rel="noreferrer">Stripe ACP</a>
               </div>
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              We start with commercial agent apps buying APIs, data, and browser capacity, distributed through framework and supplier integrations. Eligibility-aware gated commerce follows later as a focused expansion.
+              We tested on eSIMs. First commercial buyers are agent apps paying for APIs, data, and browser capacity. Because Concordium ID proves adulthood without storing personal data, we can also serve lawful eighteen-plus gated commerce that Stripe restricts.
             </div>
           </section>
 
           <!-- SLIDE 7: BUSINESS MODEL AND ROADMAP TIMELINE -->
-          <section class="slide" data-slide="7" data-timing="1:29 to 1:40">
+          <section class="slide" data-slide="7" data-timing="1:24 to 1:38">
             <header class="slide-header">
               <div>
-                <h1 class="slide-title">Subscription model and path to mainnet.</h1>
-                <p class="slide-subtitle">Differentiated by mandate-to-payment binding, verified supplier checks, and portable audit receipts.</p>
+                <h1 class="slide-title">Simple subscription and mainnet roadmap.</h1>
+                <p class="slide-subtitle">Free local SDK for builders, proposed ~$300/month production tier, and a three-quarter path to mainnet.</p>
               </div>
-              <span class="pill pill-accent">Proposed pricing &amp; roadmap</span>
+              <span class="pill pill-accent">Proposed model &amp; timeline</span>
             </header>
 
             <div class="slide-body">
               <div class="biz-top">
                 <div class="panel">
-                  <h2 style="margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Proposed subscription tiers</h2>
-                  <p style="margin: 0; font-size: 14px; color: var(--ink-2);">Hypotheses to validate with design partners. Free local SDK lowers adoption friction.</p>
+                  <h2 style="margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Proposed revenue model</h2>
+                  <p style="margin: 0; font-size: 14px; color: var(--ink-2);">Hypotheses to validate with our first three paid design partners.</p>
                   <div class="tier-row">
                     <div class="tier-box">
-                      <div class="tier-name">Scoped pilot</div>
-                      <div class="tier-price num">$1k to $3k</div>
-                      <div class="tier-note">Fixed-scope setup</div>
+                      <div class="tier-name">Local SDK</div>
+                      <div class="tier-price num">Free</div>
+                      <div class="tier-note">Open-source sandbox</div>
                     </div>
                     <div class="tier-box is-focus">
                       <div class="tier-name">Production</div>
                       <div class="tier-price num">$300+/mo</div>
-                      <div class="tier-note">$300 to $1,000/mo</div>
+                      <div class="tier-note">Hosted policy &amp; proofs</div>
                     </div>
                     <div class="tier-box">
-                      <div class="tier-name">Enterprise</div>
-                      <div class="tier-price num">$15k+/yr</div>
-                      <div class="tier-note">Retention &amp; export</div>
+                      <div class="tier-name">Scoped pilot</div>
+                      <div class="tier-price num">$1k to $3k</div>
+                      <div class="tier-note">Custom onboarding</div>
                     </div>
                   </div>
                 </div>
 
                 <div class="panel">
-                  <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Positioning alongside existing rails</h2>
-                  <p style="margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.48;">Payment providers already offer scoped spending tokens. Trusted Checkout adds three controls across any supported checkout flow:</p>
+                  <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Why teams add Trusted Checkout</h2>
+                  <p style="margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.48;">Card rails offer scoped tokens on their own network. We add open-rail authorization across three controls:</p>
                   <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13.5px;">
                     <div class="wedge-tile" style="padding: 10px 12px;">
-                      <strong>Mandate binding</strong>
-                      <span>Caps, categories, and re-quote checks before signing.</span>
+                      <strong>ZK ID + mandate</strong>
+                      <span>Gate before price with caps and revocation.</span>
                     </div>
                     <div class="wedge-tile" style="padding: 10px 12px;">
                       <strong>Verified sellers</strong>
-                      <span>Live CIS-8004 badge and card hash verification.</span>
+                      <span>Live CIS-8004 badge and card hash checks.</span>
                     </div>
                     <div class="wedge-tile" style="padding: 10px 12px;">
                       <strong>Portable proof</strong>
@@ -596,8 +597,8 @@
                   </div>
                   <div class="timeline-step">
                     <span class="timeline-date num">Q3 2027+</span>
-                    <span class="timeline-title">Scale &amp; gated commerce</span>
-                    <span class="timeline-desc">Delegated mandates, cross-merchant reputation, eligibility-aware expansion.</span>
+                    <span class="timeline-title">Scale &amp; 18+ expansion</span>
+                    <span class="timeline-desc">Delegated mandates, cross-merchant reputation, lawful 18+ gated commerce.</span>
                   </div>
                 </div>
               </div>
@@ -612,12 +613,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Our proposed subscription starts around three hundred dollars per month, binding mandates to verified sellers and portable receipts. Next three quarters move from paid pilots to security review and mainnet.
+              Proposed pricing starts around three hundred dollars per month. Over the next three quarters, we move from paid design partners to independent security review and mainnet.
             </div>
           </section>
 
           <!-- SLIDE 8: FOUNDER AND RELEVANT WEB3 / AI EXPERIENCE -->
-          <section class="slide slide-alt" data-slide="8" data-timing="1:40 to 1:49">
+          <section class="slide slide-alt" data-slide="8" data-timing="1:38 to 1:48">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Luis Ploennig. Web3 payments and AI builder.</h1>
@@ -738,12 +739,12 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              I am Luis Ploennig, with ten years in crypto payments and procurement, model training for Feather AI and OpenAI, and merged Hermes PRs.
+              I am Luis Ploennig. Ten years in crypto payments and procurement, model training for OpenAI and Feather AI, and merged Hermes PRs.
             </div>
           </section>
 
           <!-- SLIDE 9: THE ASK -->
-          <section class="slide" data-slide="9" data-timing="1:49 to 2:00">
+          <section class="slide" data-slide="9" data-timing="1:48 to 2:00">
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Three paid design partners. One mainnet pilot.</h1>
@@ -819,7 +820,7 @@
                     <li><strong>Buyer badge check:</strong> <a class="link" href="https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH" target="_blank" rel="noreferrer">Concordium Agent Registry #2051</a></li>
                     <li><strong>Testnet payment tx:</strong> <a class="link" href="https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57" target="_blank" rel="noreferrer">a3a72aa6...3a7a57</a></li>
                     <li><strong>Audit anchor tx:</strong> <a class="link" href="https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a" target="_blank" rel="noreferrer">2e79abe6...3479a</a></li>
-                    <li><strong>Market context:</strong> <a class="link" href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noreferrer">McKinsey (Oct 2025)</a> and <a class="link" href="https://stripe.com/blog/developing-an-open-standard-for-agentic-commerce" target="_blank" rel="noreferrer">Stripe ACP (Sept 2025)</a></li>
+                    <li><strong>Market context:</strong> <a class="link" href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noreferrer">McKinsey (Oct 2025)</a>, <a class="link" href="https://stripe.com/blog/developing-an-open-standard-for-agentic-commerce" target="_blank" rel="noreferrer">Stripe ACP</a>, and <a class="link" href="https://stripe.com/legal/restricted-businesses" target="_blank" rel="noreferrer">Stripe Restricted Businesses</a></li>
                   </ul>
                 </div>
               </div>

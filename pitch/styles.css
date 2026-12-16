@@ -5,6 +5,7 @@
   font-display: swap;
   src: url("./fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
 }
+
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
@@ -12,6 +13,7 @@
   font-display: swap;
   src: url("./fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
 }
+
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -19,6 +21,7 @@
   font-display: swap;
   src: url("./fonts/inter-latin-400-normal.woff2") format("woff2");
 }
+
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -26,6 +29,7 @@
   font-display: swap;
   src: url("./fonts/inter-latin-500-normal.woff2") format("woff2");
 }
+
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -33,6 +37,7 @@
   font-display: swap;
   src: url("./fonts/inter-latin-600-normal.woff2") format("woff2");
 }
+
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
@@ -40,6 +45,7 @@
   font-display: swap;
   src: url("./fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
 }
+
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
@@ -139,6 +145,11 @@ kbd,
 p,
 li {
   text-wrap: pretty;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
 }
 
 .deck-stage-frame {
@@ -1352,6 +1363,7 @@ li {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -1366,10 +1378,12 @@ li {
     size: 13.333in 7.5in;
     margin: 0;
   }
+
   .deck-controls,
   .notes-drawer {
     display: none !important;
   }
+
   .deck-app,
   .stage-shell {
     height: auto;
@@ -1377,6 +1391,7 @@ li {
     padding: 0;
     background: #ffffff;
   }
+
   .deck-stage-frame {
     transform: none !important;
     width: auto;
@@ -1385,6 +1400,7 @@ li {
     border-radius: 0;
     overflow: visible;
   }
+
   .slide {
     position: static;
     display: flex !important;

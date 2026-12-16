@@ -151,13 +151,14 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s3.visibleText, /Accountability Passport/i);
   });
 
-  it('Slide 4 includes an inline SVG flow diagram from mandate to evidence', () => {
+  it('Slide 4 includes an inline SVG flow diagram with Concordium ID zero-knowledge gate before price', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s4 = slides[3];
     assert.match(s4.body, /<svg\b/i, 'Slide 4 must contain an inline SVG diagram');
     assert.match(s4.visibleText, /Owner mandate/i);
     assert.match(s4.visibleText, /Concordium Agent Registry/i);
     assert.match(s4.visibleText, /Accountability Passport/i);
+    assert.match(s4.notes, /zero-knowledge/i);
   });
 
   it('Slide 5 shows CheapSIM (5 CCD), DriftMobile (7 to 11 CCD), Atlas (8 CCD), Passport, and testnet notice', () => {
@@ -174,12 +175,14 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s5.visibleText, /testnet/i);
   });
 
-  it('Slide 6 covers first market (APIs, data, browser capacity), expansion note, and labeled McKinsey context', () => {
+  it('Slide 6 covers first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and labeled McKinsey context', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s6 = slides[5];
     assert.match(s6.visibleText, /APIs/i);
     assert.match(s6.visibleText, /browser capacity/i);
     assert.match(s6.visibleText, /gated commerce/i);
+    assert.match(s6.visibleText, /18\+/);
+    assert.match(s6.visibleText, /Stripe/i);
     assert.match(s6.visibleText, /\$3T to \$5T/i);
     assert.match(s6.visibleText, /projected agent-mediated commerce/i);
   });
