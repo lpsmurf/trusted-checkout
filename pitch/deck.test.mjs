@@ -211,6 +211,8 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s8.visibleText, /OpenAI|ChatGPT/);
     assert.match(s8.visibleText, /Hermes/);
     assert.match(s8.visibleText, /Colosseum Frontier Ideathon/);
+    assert.match(s8.body, /luis-profile\.jpg/);
+    assert.ok(fs.existsSync(path.join(__dirname, 'luis-profile.jpg')), 'pitch/luis-profile.jpg must exist');
     assert.match(s8.body, /<svg\b/i);
     assert.doesNotMatch(s8.visibleText, /PDVSA|procurement|Lanshire/i);
   });
