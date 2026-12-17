@@ -249,20 +249,72 @@ function mountBrowserDeck() {
 
   controller.subscribe(render);
 
-  // Interactive story-beat buttons inside slides
+  let autoplayTimer = null;
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+    document.querySelectorAll('[data-control="autoplay-slide"]').forEach((btn) => {
+      btn.textContent = 'Play sequence';
+    });
+  }
+
+  function startAutoplayForSlide(slideIdx, triggerBtn) {
+    stopAutoplay();
+    const maxStep = stepCounts[slideIdx] ?? 0;
+    if (maxStep <= 0) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      controller.goTo(slideIdx, maxStep);
+      return;
+    }
+    controller.goTo(slideIdx, 0);
+    if (triggerBtn) triggerBtn.textContent = 'Playing...';
+    let current = 0;
+    autoplayTimer = setInterval(() => {
+      current += 1;
+      controller.goTo(slideIdx, current);
+      if (current >= maxStep) {
+        stopAutoplay();
+      }
+    }, 1700);
+  }
+
+  // Interactive story-beat buttons and 1-click autoplay inside slides
   slides.forEach((slideEl, slideIdx) => {
     const buttons = slideEl.querySelectorAll('[data-story-step]');
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        stopAutoplay();
         const targetStep = Number(btn.dataset.storyStep || '0');
         controller.goTo(slideIdx, targetStep);
       });
     });
+
+    const playBtn = slideEl.querySelector('[data-control="autoplay-slide"]');
+    playBtn?.addEventListener('click', () => {
+      if (autoplayTimer) {
+        stopAutoplay();
+      } else {
+        startAutoplayForSlide(slideIdx, playBtn);
+      }
+    });
   });
 
-  prevBtn?.addEventListener('click', () => controller.prev());
-  nextBtn?.addEventListener('click', () => controller.next());
-  restartBtn?.addEventListener('click', () => controller.restart());
+  prevBtn?.addEventListener('click', () => {
+    stopAutoplay();
+    controller.prev();
+  });
+  nextBtn?.addEventListener('click', () => {
+    stopAutoplay();
+    controller.next();
+  });
+  restartBtn?.addEventListener('click', () => {
+    stopAutoplay();
+    controller.restart();
+  });
   notesBtn?.addEventListener('click', () => controller.toggleNotes());
 
   fullscreenBtn?.addEventListener('click', async () => {

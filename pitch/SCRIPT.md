@@ -1,7 +1,7 @@
 # Trusted Checkout: Two-Minute Hackathon Pitch Script & Higgsfield Storyboard
 
 - **Target audience:** Concordium Trusted Agents Hackathon judges (Encode Club)
-- **Total spoken length:** 273 words across 9 timed slides (~120 seconds at ~136 words per minute)
+- **Total spoken length:** 257 words across 9 timed slides (~114 seconds at ~135 words per minute, leaving a 6-second buffer before the 2:00 cutoff)
 - **Controls:** Press `Space` or `Right Arrow` to advance story beats and slides, `N` for live notes, `F` for fullscreen, `R` to restart.
 
 ---
@@ -9,25 +9,25 @@
 ## Slide 1: Cover — A wallet is not permission. (`0:00 to 0:05`, 11 words)
 > Trusted Checkout. Signed mandates, verified sellers, and on-chain proof for agent payments.
 
-## Slide 2: Interactive Hook 1 — Ten compliant orders. Zero budget left. (`0:05 to 0:18`, 35 words)
-*Interactive beats: Step 0 (prompt) -> Step 1 (5 orders, €245) -> Step 2 (10 orders, €490) -> Step 3 (mandate check banner).*
-> Illustrative scenario. You tell your agent to buy under fifty euros. It buys ten at forty-nine. Every order follows your rule. Your budget is gone. Trusted Checkout checks the whole mandate before each payment.
+## Slide 2: Interactive Hook 1 — Ten compliant orders. Zero budget left. (`0:05 to 0:18`, 34 words)
+*Click `Play sequence` once (auto-steps 0 -> 1 -> 2 -> 3) or press Space.*
+> Illustrative scenario. You tell your agent to buy under fifty euros. It buys ten at forty-nine. Every order follows your rule. Your budget is gone. Trusted Checkout checks the whole mandate before payment.
 
-## Slide 3: Interactive Hooks 2 & 3 — Familiar supplier & broken receipt (`0:18 to 0:32`, 34 words)
-*Interactive beats: Step 0 (Atlas Data lookalike) -> Step 1 (Registry catch) -> Step 2 (Finance/Engineering/Owner split) -> Step 3 (Merged Accountability Passport).*
-> Two more gaps break agent spending. A lookalike supplier copies Atlas Data at a new payout address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
+## Slide 3: Interactive Hooks 2 & 3 — Familiar supplier & broken receipt (`0:18 to 0:32`, 31 words)
+*Click `Play sequence` once or step manually through Atlas Data and Passport merge.*
+> Two more gaps break spending. A lookalike supplier copies Atlas Data at a new payout address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the decision.
 
-## Slide 4: Solution — Concordium ID gate, mandate, and proof (`0:32 to 0:44`, 35 words)
-> On Concordium, the owner proves eligibility with a zero-knowledge ID proof before any price appears, storing zero personal data. Our router checks the signed mandate and Concordium Agent Registry, then writes an Accountability Passport.
+## Slide 4: Solution — Concordium ID gate, mandate, and proof (`0:32 to 0:44`, 31 words)
+> On Concordium, the owner proves eligibility with a zero-knowledge ID proof before any price appears, storing zero personal data. Our router verifies the seller in CIS-8004 and writes an Accountability Passport.
 
-## Slide 5: Working Testnet Demo — Verified. Blocked. Rerouted. Paid. Proven. (`0:44 to 1:06`, 41 words)
-> Here is our live testnet run buying mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile jumps from seven to eleven CCD and gets rejected. Atlas passes at eight CCD, pays via x402, and anchors on chain.
+## Slide 5: Working Testnet Demo — Verified. Blocked. Rerouted. Paid. Proven. (`0:44 to 1:05`, 40 words)
+> Here is our live testnet run buying mock eSIM codes. CheapSIM asks five CCD with no badge and gets blocked. DriftMobile jumps from seven to eleven CCD and gets rejected. Atlas passes at eight CCD, pays via x402, and anchors.
 
-## Slide 6: First Market & Moat (`1:06 to 1:24`, 37 words)
-> We tested on eSIMs. First commercial buyers are agent apps paying for APIs, data, and browser capacity. Because Concordium ID proves adulthood without storing personal data, we can also serve lawful eighteen-plus gated commerce that Stripe restricts.
+## Slide 6: First Market & Moat (`1:05 to 1:22`, 32 words)
+> We tested on eSIMs. First commercial buyers are agent apps paying for APIs, data, and browser capacity. Because Concordium ID proves adulthood privately, we also serve lawful eighteen-plus gated commerce Stripe restricts.
 
-## Slide 7: Business Model & Mainnet Roadmap (`1:24 to 1:38`, 26 words)
-> Proposed pricing starts around three hundred dollars per month. Over the next three quarters, we move from paid design partners to independent security review and mainnet.
+## Slide 7: Business Model & Mainnet Roadmap (`1:22 to 1:35`, 22 words)
+> Proposed pricing starts around three hundred dollars per month. Next three quarters take us from paid design partners to security review and mainnet.
 
 ## Slide 8: Builder — Luis Ploennig (`1:38 to 1:48`, 21 words)
 > I am Luis Ploennig. Ten years in crypto payments and procurement, model training for OpenAI and Feather AI, and merged Hermes PRs.

@@ -128,7 +128,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(cover.body, /brand-mark/i);
   });
 
-  it('Slide 2 presents interactive Hook 1 (€490 repeated buys) with 10 orders and step controls', () => {
+  it('Slide 2 presents interactive Hook 1 (€490 repeated buys) with 10 orders, step controls, and autoplay', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s2 = slides[1];
     assert.match(s2.attrs, /data-steps="3"/);
@@ -136,6 +136,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s2.visibleText, /€49/);
     assert.match(s2.visibleText, /Trusted Checkout checks the whole mandate before each payment/i);
     assert.match(s2.body, /data-story-step=/);
+    assert.match(s2.body, /data-control="autoplay-slide"/);
     const orderChips = (s2.body.match(/class="order-chip"/g) || []).length;
     assert.equal(orderChips, 10, 'Slide 2 must render 10 purchase items');
   });
@@ -175,7 +176,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s5.visibleText, /testnet/i);
   });
 
-  it('Slide 6 covers first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and labeled McKinsey context', () => {
+  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity) and 18+ Stripe-restricted moat', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s6 = slides[5];
     assert.match(s6.visibleText, /APIs/i);
@@ -183,15 +184,17 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s6.visibleText, /gated commerce/i);
     assert.match(s6.visibleText, /18\+/);
     assert.match(s6.visibleText, /Stripe/i);
-    assert.match(s6.visibleText, /\$3T to \$5T/i);
-    assert.match(s6.visibleText, /projected agent-mediated commerce/i);
+    assert.doesNotMatch(s6.visibleText, /\$3T to \$5T/i, 'McKinsey macro stat belongs in Appendix, not Slide 6');
   });
 
-  it('Slide 7 covers proposed $300/month model and a multi-step roadmap timeline', () => {
+  it('Slide 7 covers proposed $300/month model, fast integration advantages, and a 4-step roadmap timeline', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s7 = slides[6];
     assert.match(s7.visibleText, /\$300/);
     assert.match(s7.visibleText, /Proposed/i);
+    assert.match(s7.visibleText, /TypeScript SDK/i);
+    assert.match(s7.visibleText, /Zero custom contracts/i);
+    assert.match(s7.visibleText, /Sponsored gas/i);
     const timelineSteps = (s7.body.match(/class="timeline-step/g) || []).length;
     assert.equal(timelineSteps, 4, 'Slide 7 must include a 4-step roadmap timeline');
   });
@@ -226,7 +229,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
 });
 
 describe('Seam 3: Presenter notes word count (240 to 280 words) and Higgsfield-ready script', () => {
-  it('keeps total timed presenter notes between 240 and 280 spoken words', () => {
+  it('keeps total timed presenter notes in the stage-safe 240 to 260 word range', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const timed = slides.filter((s) => !s.isAppendix);
     let totalWords = 0;
@@ -236,8 +239,8 @@ describe('Seam 3: Presenter notes word count (240 to 280 words) and Higgsfield-r
       totalWords += words.length;
     }
     assert.ok(
-      totalWords >= 240 && totalWords <= 280,
-      `Timed presenter notes must be 240 to 280 words, got ${totalWords}`
+      totalWords >= 240 && totalWords <= 260,
+      `Timed presenter notes must be 240 to 260 words for a safe 2-minute cutoff, got ${totalWords}`
     );
   });
 
