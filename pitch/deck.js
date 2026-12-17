@@ -140,6 +140,40 @@ function mountBrowserDeck() {
     stage.style.transform = `scale(${Math.max(0.2, scale)})`;
   }
 
+  let autoplayTimer = null;
+  let lastAutoplayedSlide = -1;
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+    document.querySelectorAll('[data-control="autoplay-slide"]').forEach((btn) => {
+      btn.textContent = 'Replay';
+    });
+  }
+
+  function startAutoplayForSlide(slideIdx, triggerBtn) {
+    stopAutoplay();
+    const maxStep = stepCounts[slideIdx] ?? 0;
+    if (maxStep <= 0) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      controller.goTo(slideIdx, maxStep);
+      return;
+    }
+    controller.goTo(slideIdx, 0);
+    if (triggerBtn) triggerBtn.textContent = 'Playing...';
+    let current = 0;
+    autoplayTimer = setInterval(() => {
+      current += 1;
+      controller.goTo(slideIdx, current);
+      if (current >= maxStep) {
+        stopAutoplay();
+      }
+    }, 1500);
+  }
+
   function render(state) {
     slides.forEach((slideEl, idx) => {
       const isCurrent = idx === state.slideIndex;
@@ -193,6 +227,24 @@ function mountBrowserDeck() {
     const hashTarget = state.isAppendix ? '#appendix' : `#${state.slideIndex + 1}`;
     if (window.location.hash !== hashTarget) {
       history.replaceState(null, '', hashTarget);
+    }
+
+    // Automatically play interactive sequence when arriving on a stepped slide
+    if (
+      state.slideIndex !== lastAutoplayedSlide &&
+      state.stepIndex === 0 &&
+      (stepCounts[state.slideIndex] ?? 0) > 0
+    ) {
+      lastAutoplayedSlide = state.slideIndex;
+      const playBtn = activeSlide?.querySelector('[data-control="autoplay-slide"]');
+      setTimeout(() => {
+        if (controller.getState().slideIndex === state.slideIndex && controller.getState().stepIndex === 0) {
+          startAutoplayForSlide(state.slideIndex, playBtn);
+        }
+      }, 450);
+    } else if (state.slideIndex !== lastAutoplayedSlide) {
+      stopAutoplay();
+      lastAutoplayedSlide = state.slideIndex;
     }
 
     requestAnimationFrame(updateStageScale);
@@ -249,40 +301,7 @@ function mountBrowserDeck() {
 
   controller.subscribe(render);
 
-  let autoplayTimer = null;
-
-  function stopAutoplay() {
-    if (autoplayTimer) {
-      clearInterval(autoplayTimer);
-      autoplayTimer = null;
-    }
-    document.querySelectorAll('[data-control="autoplay-slide"]').forEach((btn) => {
-      btn.textContent = 'Play sequence';
-    });
-  }
-
-  function startAutoplayForSlide(slideIdx, triggerBtn) {
-    stopAutoplay();
-    const maxStep = stepCounts[slideIdx] ?? 0;
-    if (maxStep <= 0) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      controller.goTo(slideIdx, maxStep);
-      return;
-    }
-    controller.goTo(slideIdx, 0);
-    if (triggerBtn) triggerBtn.textContent = 'Playing...';
-    let current = 0;
-    autoplayTimer = setInterval(() => {
-      current += 1;
-      controller.goTo(slideIdx, current);
-      if (current >= maxStep) {
-        stopAutoplay();
-      }
-    }, 1700);
-  }
-
-  // Interactive story-beat buttons and 1-click autoplay inside slides
+  // Interactive story-beat buttons and Replay button inside slides
   slides.forEach((slideEl, slideIdx) => {
     const buttons = slideEl.querySelectorAll('[data-story-step]');
     buttons.forEach((btn) => {
@@ -313,6 +332,7 @@ function mountBrowserDeck() {
   });
   restartBtn?.addEventListener('click', () => {
     stopAutoplay();
+    lastAutoplayedSlide = -1;
     controller.restart();
   });
   notesBtn?.addEventListener('click', () => controller.toggleNotes());
@@ -339,23 +359,30 @@ function mountBrowserDeck() {
       case 'PageDown':
       case 'Space':
         event.preventDefault();
+        stopAutoplay();
         controller.next();
         break;
       case 'ArrowLeft':
       case 'PageUp':
         event.preventDefault();
+        stopAutoplay();
         controller.prev();
         break;
       case 'Home':
         event.preventDefault();
+        stopAutoplay();
+        lastAutoplayedSlide = -1;
         controller.goStart();
         break;
       case 'End':
         event.preventDefault();
+        stopAutoplay();
         controller.goEnd();
         break;
       case 'KeyR':
         event.preventDefault();
+        stopAutoplay();
+        lastAutoplayedSlide = -1;
         controller.restart();
         break;
       case 'KeyN':
