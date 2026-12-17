@@ -18,7 +18,7 @@ You can also open `pitch/index.html` directly via a local server (`npx serve pit
 
 - `Right Arrow`, `Space`, or `PageDown`: Next reveal step or slide
 - `Left Arrow` or `PageUp`: Previous reveal step or slide
-- `N`: Toggle presenter notes drawer (252 spoken words across Slides 1 to 9)
+- `N`: Toggle presenter notes drawer (elaborate natural spoken script across Slides 1 to 9)
 - `F`: Toggle fullscreen
 - `R` or `Home`: Restart from Slide 1
 - `End`: Jump to Appendix (honest limits and sources)

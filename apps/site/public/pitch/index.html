@@ -52,7 +52,7 @@
             </div>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Hi everyone. I'm building Trusted Checkout, an authorization layer that controls what AI agents are allowed to buy before any payment moves.
+              Hi everyone. I'm Luis, and I'm building Trusted Checkout. Right now, AI agents are starting to get wallets so they can pay for things on their own. The problem is that giving an agent a funded wallet tells it how to pay, while leaving completely open what it is actually allowed to buy. Trusted Checkout is the authorization and evidence layer that sits right before payment.
             </div>
           </section>
 
@@ -156,7 +156,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Illustrative example. You tell your agent to buy under fifty euros. It buys ten at forty-nine. Every order follows your rule, and your budget is gone. Trusted Checkout checks the full mandate first.
+              To make this concrete, take a simple illustrative example. You tell your agent to buy something if it costs under fifty euros. So it goes out and buys ten items at forty-nine euros each. Every single order followed your instruction, and yet four hundred ninety euros are gone. That is why Trusted Checkout checks the entire signed mandate, including cumulative budget, before any payment moves.
             </div>
           </section>
 
@@ -275,7 +275,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Two more things break. A lookalike copies Atlas Data at a new payout address. After payment, finance holds a hash, engineering holds a chat log, and nobody holds the decision.
+              And two other things break just as easily. Suppose your agent has paid a supplier like Atlas Data twenty times, and today a lookalike shows up with the same name, the same logo, a cheaper price, and a different payout address. Then after the money leaves, finance has a transaction hash, engineering has a chat log, and nobody has a single record explaining why that purchase was approved.
             </div>
           </section>
 
@@ -360,7 +360,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              On Concordium, the owner proves eligibility with a zero-knowledge ID proof before any price appears, storing zero personal data. Our router checks CIS-8004 and writes an Accountability Passport.
+              So we built the full flow on Concordium. Before a store even shows a price, the owner proves eligibility with a Concordium ID zero-knowledge proof, storing zero personal data. Next, our trust router checks the owner's signed mandate and verifies every seller live against the Concordium Agent Registry by badge and pinned Agent Card hash. Every decision, allowed or blocked, gets hash-chained into an Accountability Passport anchored on chain.
             </div>
           </section>
 
@@ -451,7 +451,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Here it is live on testnet buying mock eSIMs. CheapSIM has no badge at five CCD and gets blocked. DriftMobile jumps from seven to eleven CCD and gets rerouted. Atlas passes at eight CCD, pays via x402, and anchors.
+              Here is that exact flow running live on Concordium testnet, buying mock eSIM codes under a fifty-CCD mandate. CheapSIM is the cheapest at five CCD, with no verified badge, so the router blocks it immediately. DriftMobile is registered and quotes seven CCD, then jumps to eleven at confirmation, so the policy engine rejects the price drift and reroutes. Atlas eSIM passes every check at eight CCD, settles through a store-sponsored x402 transfer, and anchors its Accountability Passport on chain.
             </div>
           </section>
 
@@ -508,7 +508,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Our first buyers are agent apps paying for APIs, data, and browser capacity. Because Concordium ID proves adulthood privately, we also serve lawful eighteen-plus commerce Stripe restricts.
+              We tested the flow on mock eSIMs, and our first commercial buyers are agent apps already paying for APIs, data feeds, and browser capacity. What gives us a real moat against card rails is Concordium ID. Because an owner can prove adulthood with zero personal data stored, we can expand into lawful eighteen-plus gated commerce categories that Stripe restricts.
             </div>
           </section>
 
@@ -605,7 +605,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Proposed pricing starts around three hundred dollars a month. Next three quarters take us from paid pilots to security review and mainnet.
+              Builders can start with our free local TypeScript SDK, and our proposed production subscription starts around three hundred dollars a month. Because v2 uses native Concordium primitives with zero custom smart contracts, teams can integrate in days. Over the next three quarters, we move from paid design partners to KMS custody, an independent security review, and a capped mainnet pilot.
             </div>
           </section>
 
@@ -729,7 +729,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              I'm Luis Ploennig. Ten years in crypto payments and infrastructure, model training for OpenAI and Feather AI, and merged Hermes PRs.
+              Quick word on who is building this. I'm Luis Ploennig. I bring ten years across crypto payments and infrastructure at HFSP Labs, Pyminers, and Indacoin, model training for OpenAI and Feather AI, merged PRs into Hermes, and a win at the Amsterdam Colosseum Frontier Ideathon with Solana Superteam Netherlands.
             </div>
           </section>
 
@@ -773,7 +773,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              We want three paid design partners and grant support for security review and mainnet. We have the testnet flow. We're looking for three teams to use it for real purchases.
+              Today we are looking for three paid design partners and Concordium grant support for production hardening, independent security review, and our mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases. Thank you.
             </div>
           </section>
 

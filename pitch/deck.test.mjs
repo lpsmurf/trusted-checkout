@@ -231,18 +231,18 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
 });
 
 describe('Seam 3: Presenter notes word count (240 to 280 words) and Higgsfield-ready script', () => {
-  it('keeps total timed presenter notes in the stage-safe 240 to 260 word range', () => {
+  it('keeps total timed presenter notes in the elaborate natural script range (320 to 600 words)', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const timed = slides.filter((s) => !s.isAppendix);
     let totalWords = 0;
     for (const slide of timed) {
       const words = slide.notes.split(/\s+/).filter(Boolean);
-      assert.ok(words.length >= 10, 'Each timed slide needs real presenter notes');
+      assert.ok(words.length >= 25, 'Each timed slide needs elaborate presenter notes');
       totalWords += words.length;
     }
     assert.ok(
-      totalWords >= 240 && totalWords <= 260,
-      `Timed presenter notes must be 240 to 260 words for a safe 2-minute cutoff, got ${totalWords}`
+      totalWords >= 320 && totalWords <= 600,
+      `Timed presenter notes must be 320 to 600 words, got ${totalWords}`
     );
   });
 
