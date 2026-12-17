@@ -120,10 +120,11 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.equal(appendix.length, 1, 'Must have 1 appendix slide');
   });
 
-  it('Slide 1 is the Cover slide with Trusted Checkout brand mark and Concordium positioning', () => {
+  it('Slide 1 is the Cover slide with Trusted Checkout brand mark, agentic payments, and Concordium positioning', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const cover = slides[0];
     assert.match(cover.visibleText, /Trusted Checkout/);
+    assert.match(cover.visibleText, /agentic payments/i);
     assert.match(cover.visibleText, /Built on Concordium/);
     assert.match(cover.body, /brand-mark/i);
   });
@@ -206,13 +207,12 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s8.visibleText, /HFSP Labs/);
     assert.match(s8.visibleText, /Pyminers/);
     assert.match(s8.visibleText, /Indacoin/);
-    assert.match(s8.visibleText, /PDVSA Services/);
     assert.match(s8.visibleText, /Feather AI/);
     assert.match(s8.visibleText, /OpenAI|ChatGPT/);
     assert.match(s8.visibleText, /Hermes/);
     assert.match(s8.visibleText, /Colosseum Frontier Ideathon/);
     assert.match(s8.body, /<svg\b/i);
-    assert.doesNotMatch(s8.visibleText, /Lanshire/i);
+    assert.doesNotMatch(s8.visibleText, /PDVSA|procurement|Lanshire/i);
   });
 
   it('Slide 9 states the ask for three paid design partners and the exact plain closing line', () => {

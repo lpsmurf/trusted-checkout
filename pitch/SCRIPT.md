@@ -6,8 +6,8 @@
 
 ---
 
-## Slide 1: Cover — A wallet is not permission. (`0:00 to 0:05`, 11 words)
-> Trusted Checkout. Signed mandates, verified sellers, and on-chain proof for agent payments.
+## Slide 1: Cover — A wallet is not permission. (`0:00 to 0:05`, 12 words)
+> Trusted Checkout. Signed mandates, verified sellers, and on-chain proof for agentic payments.
 
 ## Slide 2: Interactive Hook 1 — Ten compliant orders. Zero budget left. (`0:05 to 0:18`, 34 words)
 *Click `Play sequence` once (auto-steps 0 -> 1 -> 2 -> 3) or press Space.*
@@ -29,8 +29,8 @@
 ## Slide 7: Business Model & Mainnet Roadmap (`1:22 to 1:35`, 22 words)
 > Proposed pricing starts around three hundred dollars per month. Next three quarters take us from paid design partners to security review and mainnet.
 
-## Slide 8: Builder — Luis Ploennig (`1:38 to 1:48`, 21 words)
-> I am Luis Ploennig. Ten years in crypto payments and procurement, model training for OpenAI and Feather AI, and merged Hermes PRs.
+## Slide 8: Builder — Luis Ploennig (`1:38 to 1:48`, 22 words)
+> I am Luis Ploennig. Ten years in crypto payments and infrastructure, model training for OpenAI and Feather AI, and merged Hermes PRs.
 
 ## Slide 9: The Ask (`1:48 to 2:00`, 30 words)
 > We want three paid design partners and grant support for hardening, security review, and a mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases.
@@ -52,5 +52,5 @@ Ready for `higgsfield-video-explainer` (`duration: 2 minutes`, `12 × 10s blocks
 | 8 | 1:10-1:20 | Slide 6 (First Market + 18+ Moat) | Three-column SDK wedge (`APIs`, `Data`, `Browser capacity`) beside green moat card: `Lawful 18+ gated commerce Stripe restricts` powered by Concordium ID ZK proofs. |
 | 9 | 1:20-1:30 | Slide 7 (Pricing + Roadmap Start) | Free local SDK + `$300+/mo` proposed subscription highlights above `Now (Dec 2026)` and `Q1 2027` (`Design partners & KMS`). |
 | 10 | 1:30-1:40 | Slide 7 (Roadmap End) | Timeline sweeps cleanly through `Q2 2027` (`Audit & mainnet pilot`) to `Q3 2027+` (`Scale & 18+ expansion`). |
-| 11 | 1:40-1:50 | Slide 8 (Builder) | Luis Ploennig 3-row ledger (`HFSP Labs`, `Pyminers & Indacoin`, `PDVSA Services`) beside `ChatGPT/OpenAI`, `Feather AI`, `Hermes`, `Solana`, and `Superteam` emblems. |
+| 11 | 1:40-1:50 | Slide 8 (Builder) | Luis Ploennig 2-row ledger (`HFSP Labs`, `Pyminers & Indacoin`) beside `ChatGPT/OpenAI`, `Feather AI`, `Hermes`, `Solana`, and `Superteam` emblems. |
 | 12 | 1:50-2:00 | Slide 9 (Ask + Close) | Two crisp ask cards (`Three paid design partners`, `Hardening, review, and mainnet`) resolve into the Trusted Checkout brand mark and plain closing line. |
