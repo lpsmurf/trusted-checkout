@@ -23,7 +23,7 @@
 
 ## Slide 5: Working Testnet Demo — Verified. Blocked. Rerouted. Paid. Proven. (`1:10 to 1:36`)
 *Auto-stamps `BLOCKED`, `REROUTED`, `PAID` and prints the Accountability Passport from the dark slot.*
-> Here is our live testnet demo buying a mock eSIM. First, CheapSIM offers five CCD, but is unverified, so we block it. Next, DriftMobile is verified, but jumps from seven to eleven CCD at checkout, so we reroute. Atlas passes every check at eight CCD, pays, and prints its Accountability Passport.
+> Here is our live testnet demo buying a mock eSIM. CheapSIM is unverified at five CCD, so we block it. DriftMobile hikes its price from seven to eleven, so we reroute. Atlas passes at eight CCD, pays, and prints its Accountability Passport.
 
 ## Slide 6: First Market & Moat (`1:36 to 1:54`)
 *Dual solar systems complete 1 synchronized full orbit spin (12s) and stop together.*
