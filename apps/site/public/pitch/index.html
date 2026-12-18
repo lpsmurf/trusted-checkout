@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trusted Checkout Hackathon Pitch</title>
     <link rel="icon" type="image/svg+xml" href="./brand-mark.svg" />
-    <link rel="stylesheet" href="./styles.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
   </head>
   <body>
     <main class="deck-app">
@@ -71,7 +71,6 @@
                 <button type="button" class="story-beat-btn" data-story-step="1">2. Five buys (€245)</button>
                 <button type="button" class="story-beat-btn" data-story-step="2">3. Ten buys (€490)</button>
                 <button type="button" class="story-beat-btn" data-story-step="3">4. Mandate check</button>
-                <button type="button" class="story-beat-btn" data-control="autoplay-slide" style="margin-left: auto;">Play sequence</button>
               </div>
 
               <div class="scenario-layout">
@@ -164,58 +163,57 @@
           <section class="slide" data-slide="3" data-steps="3" data-timing="0:18 to 0:32">
             <header class="slide-header">
               <div>
-                <h1 class="slide-title">Two more ways agent purchases break.</h1>
-                <p class="slide-subtitle">Step through the lookalike supplier trap and the disconnected receipt problem.</p>
+                <h1 class="slide-title">Two more ways agent payments fail.</h1>
+                <p class="slide-subtitle">Even with a budget cap, an agent can still pay a fake seller or leave no proof of why it paid.</p>
               </div>
             </header>
 
             <div class="slide-body">
               <div class="story-bar" aria-label="Story beats for Hooks 2 and 3">
-                <button type="button" class="story-beat-btn is-active" data-story-step="0">1. Familiar supplier</button>
-                <button type="button" class="story-beat-btn" data-story-step="1">2. Registry catch</button>
-                <button type="button" class="story-beat-btn" data-story-step="2">3. Broken receipt</button>
-                <button type="button" class="story-beat-btn" data-story-step="3">4. Unified passport</button>
-                <button type="button" class="story-beat-btn" data-control="autoplay-slide" style="margin-left: auto;">Play sequence</button>
+                <button type="button" class="story-beat-btn is-active" data-story-step="0">1. Fake lookalike</button>
+                <button type="button" class="story-beat-btn" data-story-step="1">2. How we block it</button>
+                <button type="button" class="story-beat-btn" data-story-step="2">3. Missing proof</button>
+                <button type="button" class="story-beat-btn" data-story-step="3">4. One audit file</button>
               </div>
 
               <!-- Scene A: Hook 2 (Steps 0 and 1) -->
               <div class="story-scene is-active" data-story-scene="0,1">
                 <div class="supplier-compare">
                   <article class="supplier-card is-verified">
-                    <span class="pill pill-real" style="align-self: flex-start;">Paid 20 times before</span>
+                    <span class="pill pill-real" style="align-self: flex-start;">Real supplier (paid 20 times)</span>
                     <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Atlas Data</h2>
-                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Verified CIS-8004 badge and pinned Agent Card hash on Concordium.</p>
+                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Verified in the Concordium registry with a locked payout address.</p>
                     <div class="hook-proof">
                       <div class="hook-proof-row">
-                        <span>Quote</span>
+                        <span>Price</span>
                         <span class="num">€12.00</span>
                       </div>
                       <div class="hook-proof-row">
-                        <span>Registry status</span>
-                        <span class="mono" style="color: var(--real); font-weight: 600;">VERIFIED</span>
+                        <span>Identity check</span>
+                        <span class="mono" style="color: var(--real); font-weight: 600;">Verified seller</span>
                       </div>
                     </div>
                   </article>
 
                   <article class="supplier-card is-danger">
-                    <span class="pill pill-refused" style="align-self: flex-start;">Same name, new address</span>
+                    <span class="pill pill-refused" style="align-self: flex-start;">Fake copycat (new address)</span>
                     <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Atlas Data</h2>
-                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Same logo, cheaper price, different payout address. Is this the same business?</p>
+                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Copied the exact name and logo, lowered the price, and swapped the wallet address.</p>
                     <div class="hook-proof">
                       <div class="hook-proof-row">
-                        <span>Quote</span>
+                        <span>Price</span>
                         <span class="num">€8.50</span>
                       </div>
                       <div class="hook-proof-row">
-                        <span>Registry status</span>
-                        <span class="mono" style="color: var(--refused); font-weight: 600;">SELLER_NOT_VERIFIED</span>
+                        <span>Identity check</span>
+                        <span class="mono" style="color: var(--refused); font-weight: 600;">Blocked (not registered)</span>
                       </div>
                     </div>
                   </article>
                 </div>
 
                 <div class="transition-banner" data-reveal-step="1">
-                  <p>Display names can be copied. Trusted Checkout verifies the registered badge and pinned Agent Card hash before funds move.</p>
+                  <p>Names and logos are easy to copy. Trusted Checkout checks the seller's on-chain registry ID before money moves.</p>
                 </div>
               </div>
 
@@ -224,11 +222,11 @@
                 <div class="receipt-split">
                   <article class="hook-card">
                     <span class="pill pill-refused" style="align-self: flex-start;">Finance</span>
-                    <h2>Transaction hash</h2>
-                    <p>Sees a settled payment on chain with zero context on what was authorized.</p>
+                    <h2>Sees only a transfer</h2>
+                    <p>Knows money left the wallet, with zero context on what the owner approved.</p>
                     <div class="hook-proof">
                       <div class="hook-proof-row">
-                        <span>Record</span>
+                        <span>Has</span>
                         <span class="mono">0xa3a7...3a7a57</span>
                       </div>
                     </div>
@@ -236,11 +234,11 @@
 
                   <article class="hook-card">
                     <span class="pill pill-refused" style="align-self: flex-start;">Engineering</span>
-                    <h2>Chat transcript</h2>
-                    <p>Sees a long model prompt log with no binding proof of the final quote or payout.</p>
+                    <h2>Sees only a chat log</h2>
+                    <p>Has raw model prompts with no signed proof of the final quote or payout.</p>
                     <div class="hook-proof">
                       <div class="hook-proof-row">
-                        <span>Record</span>
+                        <span>Has</span>
                         <span class="mono">agent-run.log</span>
                       </div>
                     </div>
@@ -248,8 +246,8 @@
 
                   <article class="hook-card">
                     <span class="pill pill-refused" style="align-self: flex-start;">Owner</span>
-                    <h2>Memory of approval</h2>
-                    <p>Remembers approving a different amount and has no single purchase decision file.</p>
+                    <h2>Has no single receipt</h2>
+                    <p>Cannot prove whether the agent followed the spending rule or paid the right vendor.</p>
                     <div class="hook-proof">
                       <div class="hook-proof-row">
                         <span>Decision proof</span>
@@ -262,7 +260,7 @@
                 <div class="receipt-merge-banner" data-reveal-step="3">
                   <div>
                     <h2 style="margin: 0; font-family: var(--font-display); font-size: 21px; line-height: 1.3;">Merged into one Accountability Passport</h2>
-                    <p style="margin: 4px 0 0; font-size: 15px; color: var(--ink-2);">Owner mandate, seller verification, policy checks, and payment receipt hash-chain together and anchor on Concordium.</p>
+                    <p style="margin: 4px 0 0; font-size: 15px; color: var(--ink-2);">One tamper-evident file linking the owner rule, seller check, and payment, anchored on Concordium.</p>
                   </div>
                   <span class="pill pill-real">TC1:head anchored</span>
                 </div>
@@ -275,7 +273,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Two other things break easily. Your agent pays Atlas Data twenty times, then a lookalike shows up with the same name and a new payout address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
+              Two other things fail fast. First, a copycat copies a trusted seller like Atlas Data with a cheaper price and a different wallet. Second, after payment, finance has a hash, engineering has a chat log, and nobody has proof of what you approved.
             </div>
           </section>
 
@@ -428,7 +426,7 @@
             <header class="slide-header">
               <div>
                 <h1 class="slide-title">Verified. Blocked. Rerouted. Paid. Proven.</h1>
-                <p class="slide-subtitle">Live Concordium testnet run buying mock eSIM codes under a 20 CCD per-order and 50 CCD total mandate.</p>
+                <p class="slide-subtitle">Live Concordium testnet demo: an agent shops for a mock travel eSIM under a 20 CCD per-order and 50 CCD total cap.</p>
               </div>
             </header>
 
@@ -438,30 +436,30 @@
                   <div class="seller-row anim-stagger-1">
                     <div>
                       <div class="seller-name">CheapSIM</div>
-                      <div class="seller-sub">Unregistered seller</div>
+                      <div class="seller-sub">Attempt 1: unverified seller</div>
                     </div>
                     <div class="seller-price num">5 CCD</div>
-                    <div class="seller-detail">No verified Concordium badge. Refused with <code class="mono">SELLER_NOT_VERIFIED</code>.</div>
+                    <div class="seller-detail">Cheapest quote, but not in the Concordium registry. Blocked before payment.</div>
                     <span class="stamp anim-stamp-1">Blocked</span>
                   </div>
 
                   <div class="seller-row anim-stagger-2">
                     <div>
                       <div class="seller-name">DriftMobile</div>
-                      <div class="seller-sub">Registered token #2173</div>
+                      <div class="seller-sub">Attempt 2: registered #2173</div>
                     </div>
                     <div class="seller-price num">7 CCD to 11 CCD</div>
-                    <div class="seller-detail">Raises quote at confirmation. Rejected with <code class="mono">QUOTE_INCREASED</code>.</div>
+                    <div class="seller-detail">Verified seller, but raised its price from 7 to 11 CCD at checkout. Rejected and rerouted.</div>
                     <span class="stamp stamp-amber anim-stamp-2">Rerouted</span>
                   </div>
 
                   <div class="seller-row is-paid anim-stagger-3">
                     <div>
                       <div class="seller-name">Atlas eSIM</div>
-                      <div class="seller-sub">Registered token #2172</div>
+                      <div class="seller-sub">Attempt 3: registered #2172</div>
                     </div>
                     <div class="seller-price num">8 CCD</div>
-                    <div class="seller-detail">Passes ID grant, registry badge, and mandate. Paid via sponsored x402 transfer.</div>
+                    <div class="seller-detail">Verified seller, honest 8 CCD quote, within mandate. Paid automatically with gas sponsored.</div>
                     <span class="stamp stamp-real anim-stamp-3">Paid</span>
                   </div>
                 </div>
@@ -517,7 +515,7 @@
             </footer>
 
             <div class="slide-notes-source" data-role="slide-notes">
-              Here it is live on testnet buying mock eSIMs under a fifty-CCD mandate. CheapSIM asks five CCD with no badge, so we block it. DriftMobile quotes seven CCD then jumps to eleven, so we reroute. Atlas passes at eight CCD, pays via store-sponsored x402, and prints its anchored Accountability Passport.
+              Here is our live testnet demo buying a mock eSIM. First, CheapSIM offers five CCD, but is unverified, so we block it. Next, DriftMobile is verified, but jumps from seven to eleven CCD at checkout, so we reroute. Atlas passes every check at eight CCD, pays, and prints its Accountability Passport.
             </div>
           </section>
 

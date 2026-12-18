@@ -129,7 +129,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(cover.body, /brand-mark/i);
   });
 
-  it('Slide 2 presents interactive Hook 1 (€490 repeated buys) with 10 orders, step controls, and autoplay', () => {
+  it('Slide 2 presents interactive Hook 1 (€490 repeated buys) with 10 orders, play-once steps, and no replay button', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s2 = slides[1];
     assert.match(s2.attrs, /data-steps="3"/);
@@ -137,16 +137,17 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s2.visibleText, /€49/);
     assert.match(s2.visibleText, /Trusted Checkout checks the whole mandate before each payment/i);
     assert.match(s2.body, /data-story-step=/);
-    assert.match(s2.body, /data-control="autoplay-slide"/);
+    assert.doesNotMatch(s2.body, /data-control="autoplay-slide"/);
     const orderChips = (s2.body.match(/class="order-chip"/g) || []).length;
     assert.equal(orderChips, 10, 'Slide 2 must render 10 purchase items');
   });
 
-  it('Slide 3 presents interactive storytelling for Hook 2 (Atlas Data lookalike) and Hook 3 (receipt to passport)', () => {
+  it('Slide 3 presents clear Hook 2 (Atlas Data copycat) and Hook 3 (missing proof to passport) with no replay button', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s3 = slides[2];
     assert.match(s3.attrs, /data-steps="3"/);
     assert.match(s3.body, /data-story-step=/);
+    assert.doesNotMatch(s3.body, /data-control="autoplay-slide"/);
     assert.match(s3.visibleText, /Atlas Data/i);
     assert.match(s3.visibleText, /Finance/i);
     assert.match(s3.visibleText, /Engineering/i);
@@ -177,9 +178,10 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s5.visibleText, /testnet/i);
   });
 
-  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and Pause orbits control', () => {
+  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and 2-spin orbits', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s6 = slides[5];
+    const css = fs.readFileSync(cssPath, 'utf8');
     assert.match(s6.visibleText, /APIs/i);
     assert.match(s6.visibleText, /browser capacity/i);
     assert.match(s6.visibleText, /gated commerce/i);
@@ -187,6 +189,8 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s6.visibleText, /Stripe/i);
     assert.match(s6.visibleText, /prospective/i);
     assert.match(s6.body, /data-control="toggle-orbits"/);
+    assert.match(css, /tcOrbitCW\s+\d+s\s+linear\s+2\s+forwards/);
+    assert.match(css, /tcOrbitCCW\s+\d+s\s+linear\s+2\s+forwards/);
     assert.doesNotMatch(s6.visibleText, /\$3T to \$5T/i, 'McKinsey macro stat belongs in Appendix, not Slide 6');
   });
 

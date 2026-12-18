@@ -141,19 +141,16 @@ function mountBrowserDeck() {
   }
 
   let autoplayTimer = null;
-  let lastAutoplayedSlide = -1;
+  const playedSlides = new Set();
 
   function stopAutoplay() {
     if (autoplayTimer) {
       clearInterval(autoplayTimer);
       autoplayTimer = null;
     }
-    document.querySelectorAll('[data-control="autoplay-slide"]').forEach((btn) => {
-      btn.textContent = 'Replay';
-    });
   }
 
-  function startAutoplayForSlide(slideIdx, triggerBtn) {
+  function startAutoplayForSlide(slideIdx) {
     stopAutoplay();
     const maxStep = stepCounts[slideIdx] ?? 0;
     if (maxStep <= 0) return;
@@ -163,7 +160,6 @@ function mountBrowserDeck() {
       return;
     }
     controller.goTo(slideIdx, 0);
-    if (triggerBtn) triggerBtn.textContent = 'Playing...';
     let current = 0;
     autoplayTimer = setInterval(() => {
       current += 1;
@@ -229,22 +225,20 @@ function mountBrowserDeck() {
       history.replaceState(null, '', hashTarget);
     }
 
-    // Automatically play interactive sequence when arriving on a stepped slide
+    // Automatically play interactive sequence once on first visit to a stepped slide
     if (
-      state.slideIndex !== lastAutoplayedSlide &&
+      !playedSlides.has(state.slideIndex) &&
       state.stepIndex === 0 &&
       (stepCounts[state.slideIndex] ?? 0) > 0
     ) {
-      lastAutoplayedSlide = state.slideIndex;
-      const playBtn = activeSlide?.querySelector('[data-control="autoplay-slide"]');
+      playedSlides.add(state.slideIndex);
       setTimeout(() => {
         if (controller.getState().slideIndex === state.slideIndex && controller.getState().stepIndex === 0) {
-          startAutoplayForSlide(state.slideIndex, playBtn);
+          startAutoplayForSlide(state.slideIndex);
         }
       }, 450);
-    } else if (state.slideIndex !== lastAutoplayedSlide) {
+    } else if ((stepCounts[state.slideIndex] ?? 0) === 0) {
       stopAutoplay();
-      lastAutoplayedSlide = state.slideIndex;
     }
 
     requestAnimationFrame(updateStageScale);
@@ -301,24 +295,16 @@ function mountBrowserDeck() {
 
   controller.subscribe(render);
 
-  // Interactive story-beat buttons and Replay button inside slides
+  // Interactive story-beat buttons inside slides
   slides.forEach((slideEl, slideIdx) => {
     const buttons = slideEl.querySelectorAll('[data-story-step]');
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         stopAutoplay();
+        playedSlides.add(slideIdx);
         const targetStep = Number(btn.dataset.storyStep || '0');
         controller.goTo(slideIdx, targetStep);
       });
-    });
-
-    const playBtn = slideEl.querySelector('[data-control="autoplay-slide"]');
-    playBtn?.addEventListener('click', () => {
-      if (autoplayTimer) {
-        stopAutoplay();
-      } else {
-        startAutoplayForSlide(slideIdx, playBtn);
-      }
     });
   });
 
@@ -341,7 +327,7 @@ function mountBrowserDeck() {
   });
   restartBtn?.addEventListener('click', () => {
     stopAutoplay();
-    lastAutoplayedSlide = -1;
+    playedSlides.clear();
     controller.restart();
   });
   notesBtn?.addEventListener('click', () => controller.toggleNotes());
@@ -388,7 +374,7 @@ function mountBrowserDeck() {
       case 'Home':
         event.preventDefault();
         stopAutoplay();
-        lastAutoplayedSlide = -1;
+        playedSlides.clear();
         controller.goStart();
         break;
       case 'End':
@@ -399,7 +385,7 @@ function mountBrowserDeck() {
       case 'KeyR':
         event.preventDefault();
         stopAutoplay();
-        lastAutoplayedSlide = -1;
+        playedSlides.clear();
         controller.restart();
         break;
       case 'KeyN':

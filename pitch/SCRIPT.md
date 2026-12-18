@@ -10,12 +10,12 @@
 > Hi everyone. I'm Luis, building Trusted Checkout. AI agents are getting wallets to pay on their own, yet a funded wallet leaves open what an agent is allowed to buy. Trusted Checkout is the authorization layer before payment.
 
 ## Slide 2: Interactive Hook 1 — Ten compliant orders. Zero budget left. (`0:14 to 0:32`)
-*Auto-plays on slide entry (click `Replay` to re-run).*
+*Plays once automatically on first slide entry.*
 > Here is an illustrative example. You tell your agent to buy under fifty euros. It buys ten items at forty-nine euros each. Every order followed your rule, and four hundred ninety euros are gone. Trusted Checkout checks the full signed mandate before any payment moves.
 
-## Slide 3: Interactive Hooks 2 & 3 — Familiar supplier & broken receipt (`0:32 to 0:50`)
-*Auto-plays on slide entry (click `Replay` to re-run).*
-> Two other things break easily. Your agent pays Atlas Data twenty times, then a lookalike shows up with the same name and a new payout address. Afterward, finance holds a hash, engineering holds a chat log, and nobody holds the purchase decision.
+## Slide 3: Interactive Hooks 2 & 3 — Fake seller & missing proof (`0:32 to 0:50`)
+*Plays once automatically on first slide entry.*
+> Two other things fail fast. First, a copycat copies a trusted seller like Atlas Data with a cheaper price and a different wallet. Second, after payment, finance has a hash, engineering has a chat log, and nobody has proof of what you approved.
 
 ## Slide 4: Solution — From user passport to verified purchase (`0:50 to 1:10`)
 *Auto-redacts passport fields and draws workflow arrows on entry.*
@@ -23,10 +23,10 @@
 
 ## Slide 5: Working Testnet Demo — Verified. Blocked. Rerouted. Paid. Proven. (`1:10 to 1:36`)
 *Auto-stamps `BLOCKED`, `REROUTED`, `PAID` and prints the Accountability Passport from the dark slot.*
-> Here it is live on testnet buying mock eSIMs under a fifty-CCD mandate. CheapSIM asks five CCD with no badge, so we block it. DriftMobile quotes seven CCD then jumps to eleven, so we reroute. Atlas passes at eight CCD, pays via store-sponsored x402, and prints its anchored Accountability Passport.
+> Here is our live testnet demo buying a mock eSIM. First, CheapSIM offers five CCD, but is unverified, so we block it. Next, DriftMobile is verified, but jumps from seven to eleven CCD at checkout, so we reroute. Atlas passes every check at eight CCD, pays, and prints its Accountability Passport.
 
 ## Slide 6: First Market & Moat (`1:36 to 1:54`)
-*Live orbiting solar systems (click `Pause orbits` anytime).*
+*Dual solar systems complete 2 smooth orbit spins and stop (click `Pause orbits` anytime).*
 > We tested on mock eSIMs. Our first commercial wedge is agent apps buying APIs, data, and browser capacity. Because Concordium ID proves adulthood with zero personal data stored, we can also serve lawful eighteen-plus gated commerce that Stripe restricts.
 
 ## Slide 7: Business Model & Mainnet Roadmap (`1:54 to 2:10`)
