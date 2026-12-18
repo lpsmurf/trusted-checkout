@@ -178,7 +178,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s5.visibleText, /testnet/i);
   });
 
-  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and 3-spin orbits', () => {
+  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and 1-spin orbits', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s6 = slides[5];
     const css = fs.readFileSync(cssPath, 'utf8');
@@ -189,8 +189,8 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s6.visibleText, /Stripe/i);
     assert.match(s6.visibleText, /prospective/i);
     assert.doesNotMatch(s6.body, /data-control="toggle-orbits"/);
-    assert.match(css, /tcOrbitCW\s+\d+s\s+linear\s+3\s+forwards/);
-    assert.match(css, /tcOrbitCCW\s+\d+s\s+linear\s+3\s+forwards/);
+    assert.match(css, /tcOrbitCW\s+12s\s+linear\s+1\s+forwards/);
+    assert.match(css, /tcOrbitCCW\s+12s\s+linear\s+1\s+forwards/);
     assert.doesNotMatch(s6.visibleText, /\$3T to \$5T/i, 'McKinsey macro stat belongs in Appendix, not Slide 6');
   });
 

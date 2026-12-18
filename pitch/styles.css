@@ -1686,11 +1686,11 @@ h2 {
 }
 
 .slide.is-current .orbit-inner {
-  animation: tcOrbitCW 12s linear 3 forwards;
+  animation: tcOrbitCW 12s linear 1 forwards;
 }
 
 .slide.is-current .orbit-outer {
-  animation: tcOrbitCCW 18s linear 3 forwards;
+  animation: tcOrbitCCW 12s linear 1 forwards;
 }
 
 .orbit-arm {
@@ -1765,11 +1765,11 @@ h2 {
 }
 
 .slide.is-current .orbit-inner .planet-upright {
-  animation: tcCounterCW 12s linear 3 forwards;
+  animation: tcCounterCW 12s linear 1 forwards;
 }
 
 .slide.is-current .orbit-outer .planet-upright {
-  animation: tcCounterCCW 18s linear 3 forwards;
+  animation: tcCounterCCW 12s linear 1 forwards;
 }
 
 .planet-node img,
