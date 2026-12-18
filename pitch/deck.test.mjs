@@ -111,12 +111,12 @@ describe('Seam 1: Deck shell, brand mark, controls, navigation, and interactive 
 });
 
 describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, timeline, founder, ask, and appendix', () => {
-  it('contains 9 timed slides (Cover + 8) and 1 appendix slide', () => {
+  it('contains 10 timed slides (Cover + 8 + Thank You) and 1 appendix slide', () => {
     const html = fs.readFileSync(indexPath, 'utf8');
     const slides = extractSlides(html);
     const timed = slides.filter((s) => !s.isAppendix);
     const appendix = slides.filter((s) => s.isAppendix);
-    assert.equal(timed.length, 9, 'Must have 9 timed slides');
+    assert.equal(timed.length, 10, 'Must have 10 timed slides');
     assert.equal(appendix.length, 1, 'Must have 1 appendix slide');
   });
 
@@ -234,6 +234,15 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
       s9.visibleText,
       /We have the testnet flow\. We['’]re looking for three teams to use it for real purchases\./
     );
+  });
+
+  it('Slide 10 is a clean Thank You slide with the Trusted Checkout logo before the appendix', () => {
+    const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
+    const s10 = slides[9];
+    assert.equal(s10.isAppendix, false);
+    assert.match(s10.visibleText, /Thank you/i);
+    assert.match(s10.visibleText, /Built on Concordium/i);
+    assert.match(s10.body, /brand-mark\.svg/);
   });
 });
 

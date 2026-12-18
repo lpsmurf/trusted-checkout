@@ -38,6 +38,9 @@
 ## Slide 9: The Ask (`2:24 to 2:38`)
 > We are looking for three paid design partners and Concordium grant support for security review and our mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases.
 
+## Slide 10: Thank You (`2:38 to 2:45`)
+> Thank you for your time. I would love to answer any questions about our Concordium testnet flow, the Accountability Passport, or our mainnet pilot roadmap.
+
 ---
 
 ## Higgsfield / Motion Visual Storyboard (12 × 10-Second Blocks)
