@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trusted Checkout Hackathon Pitch</title>
+    <link rel="icon" type="image/svg+xml" href="./brand-mark.svg" />
+    <link rel="stylesheet" href="./styles.css?v=11" />
+  </head>
+  <body>
+    <main class="deck-app">
+      <div class="stage-shell" data-role="stage-shell">
+        <div class="deck-stage-frame" data-role="stage">
+
+          <!-- SLIDE 1: COVER SLIDE -->
+          <section class="slide cover-slide is-current" data-slide="1" data-timing="0:00 to 0:06">
+            <div class="cover-top">
+              <div class="brand-lockup">
+                <img src="./brand-mark.svg" alt="Trusted Checkout brand mark" width="44" height="44" />
+                <span class="brand-name">Trusted Checkout</span>
+              </div>
+              <span class="pill pill-accent">Built on Concordium</span>
+            </div>
+
+            <div class="cover-hero">
+              <div>
+                <h1 class="cover-title">A wallet is not permission.</h1>
+                <p class="cover-lead">Owner-signed spending mandates, verified sellers, and on-chain evidence for agentic payments.</p>
+              </div>
+              <div class="cover-symbol-panel">
+                <img src="./brand-mark.svg" alt="Trusted Checkout emblem" width="108" height="108" />
+                <div>
+                  <div class="brand-name" style="font-size: 20px;">Trusted Checkout</div>
+                  <div style="font-size: 14px; color: var(--ink-2); margin-top: 4px;">Concordium Trusted Agents Hackathon</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cover-pillars">
+              <div class="cover-pillar">
+                <strong>Permission</strong>
+                <span>Owner-signed caps, categories, expiry, and revocation.</span>
+              </div>
+              <div class="cover-pillar">
+                <strong>Trust</strong>
+                <span>Live Concordium Agent Registry and Agent Card hash checks.</span>
+              </div>
+              <div class="cover-pillar">
+                <strong>Evidence</strong>
+                <span>Hash-chained Accountability Passport anchored on chain.</span>
+              </div>
+            </div>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Hi everyone. I'm Luis, building Trusted Checkout. AI agents are getting wallets to pay on their own, yet a funded wallet leaves open what an agent is allowed to buy. Trusted Checkout is the authorization layer before payment.
+            </div>
+          </section>
+
+          <!-- SLIDE 2: INTERACTIVE HOOK 1 (Repeated Buys) -->
+          <section class="slide slide-alt" data-slide="2" data-steps="3" data-timing="0:05 to 0:18">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Ten compliant orders. Zero budget left.</h1>
+                <p class="slide-subtitle">A single per-order rule lets an agent spend repeatedly until the account is empty.</p>
+              </div>
+            </header>
+
+            <div class="slide-body">
+              <div class="story-bar" aria-label="Story steps for Hook 1">
+                <button type="button" class="story-beat-btn is-active" data-story-step="0">1. Prompt</button>
+                <button type="button" class="story-beat-btn" data-story-step="1">2. Five buys (€245)</button>
+                <button type="button" class="story-beat-btn" data-story-step="2">3. Ten buys (€490)</button>
+                <button type="button" class="story-beat-btn" data-story-step="3">4. Mandate check</button>
+              </div>
+
+              <div class="scenario-layout">
+                <div class="quote-box">
+                  <p class="quote-text">"Buy it if it is under fifty euros."</p>
+                  <p class="quote-caption">Every individual order passes the rule. None of them checks the cumulative total.</p>
+
+                  <div class="orders-grid" aria-label="Ten illustrative purchases of 49 euros each">
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#01</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#02</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#03</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#04</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="1">
+                      <span class="order-idx num">#05</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#06</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#07</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#08</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#09</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                    <div class="order-chip" data-reveal-step="2">
+                      <span class="order-idx num">#10</span>
+                      <span class="order-amt num">€49</span>
+                      <span class="order-ok">Allowed</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="scenario-summary">
+                  <div class="total-card">
+                    <span class="total-label">Cumulative spend</span>
+                    <div class="total-amount num" data-role="scenario-total">€0</div>
+                    <div class="total-meta">
+                      <span class="mono" data-role="scenario-count">0 of 10 orders</span>
+                      <span class="status-badge" data-role="scenario-status" data-tone="neutral">Waiting for mandate check</span>
+                    </div>
+                  </div>
+
+                  <div class="transition-banner" data-reveal-step="3">
+                    <p>Trusted Checkout checks the whole mandate before each payment.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Illustrative scenario showing an incomplete spending rule.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Picture this problem. You tell an agent to buy under fifty euros, and it buys ten items at forty-nine. Every order obeys your rule, yet four hundred ninety euros are gone. Wallets only check balance, so agents can drain your budget. Trusted Checkout enforces the full mandate first.
+            </div>
+          </section>
+
+          <!-- SLIDE 3: INTERACTIVE HOOKS 2 & 3 (Familiar Supplier + Broken Receipt) -->
+          <section class="slide" data-slide="3" data-steps="3" data-timing="0:18 to 0:32">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Two more ways agent payments fail.</h1>
+                <p class="slide-subtitle">Even with a budget cap, an agent can still pay a fake seller or leave no proof of why it paid.</p>
+              </div>
+            </header>
+
+            <div class="slide-body">
+              <div class="story-bar" aria-label="Story beats for Hooks 2 and 3">
+                <button type="button" class="story-beat-btn is-active" data-story-step="0">1. Fake lookalike</button>
+                <button type="button" class="story-beat-btn" data-story-step="1">2. How we block it</button>
+                <button type="button" class="story-beat-btn" data-story-step="2">3. Missing proof</button>
+                <button type="button" class="story-beat-btn" data-story-step="3">4. One audit file</button>
+              </div>
+
+              <!-- Scene A: Hook 2 (Steps 0 and 1) -->
+              <div class="story-scene is-active" data-story-scene="0,1">
+                <div class="supplier-compare">
+                  <article class="supplier-card is-verified">
+                    <span class="pill pill-real" style="align-self: flex-start;">Real supplier (paid 20 times)</span>
+                    <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Atlas Data</h2>
+                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Verified in the Concordium registry with a locked payout address.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Price</span>
+                        <span class="num">€12.00</span>
+                      </div>
+                      <div class="hook-proof-row">
+                        <span>Identity check</span>
+                        <span class="mono" style="color: var(--real); font-weight: 600;">Verified seller</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="supplier-card is-danger">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Fake copycat (new address)</span>
+                    <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.3;">Atlas Data</h2>
+                    <p style="margin: 0; font-size: 15px; color: var(--ink-2);">Copied the exact name and logo, lowered the price, and swapped the wallet address.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Price</span>
+                        <span class="num">€8.50</span>
+                      </div>
+                      <div class="hook-proof-row">
+                        <span>Identity check</span>
+                        <span class="mono" style="color: var(--refused); font-weight: 600;">Blocked (not registered)</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="transition-banner" data-reveal-step="1">
+                  <p>Names and logos are easy to copy. Trusted Checkout checks the seller's on-chain registry ID before money moves.</p>
+                </div>
+              </div>
+
+              <!-- Scene B: Hook 3 (Steps 2 and 3) -->
+              <div class="story-scene" data-story-scene="2,3" hidden>
+                <div class="receipt-split">
+                  <article class="hook-card">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Finance</span>
+                    <h2>Sees only a transfer</h2>
+                    <p>Knows money left the wallet, with zero context on what the owner approved.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Has</span>
+                        <span class="mono">0xa3a7...3a7a57</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="hook-card">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Engineering</span>
+                    <h2>Sees only a chat log</h2>
+                    <p>Has raw model prompts with no signed proof of the final quote or payout.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Has</span>
+                        <span class="mono">agent-run.log</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="hook-card">
+                    <span class="pill pill-refused" style="align-self: flex-start;">Owner</span>
+                    <h2>Has no single receipt</h2>
+                    <p>Cannot prove whether the agent followed the spending rule or paid the right vendor.</p>
+                    <div class="hook-proof">
+                      <div class="hook-proof-row">
+                        <span>Decision proof</span>
+                        <span style="color: var(--refused); font-weight: 600;">Missing</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="receipt-merge-banner" data-reveal-step="3">
+                  <div>
+                    <h2 style="margin: 0; font-family: var(--font-display); font-size: 21px; line-height: 1.3;">Merged into one Accountability Passport</h2>
+                    <p style="margin: 4px 0 0; font-size: 15px; color: var(--ink-2);">One tamper-evident file linking the owner rule, seller check, and payment, anchored on Concordium.</p>
+                  </div>
+                  <span class="pill pill-real">TC1:head anchored</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Illustrative examples of missing seller trust and purchase evidence.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Two more problems break agent payments. First, agents trust names, so a fake Atlas Data can steal funds with a cheaper quote. Second, after payment, nobody can prove why the agent paid or what you approved. Trusted Checkout verifies every seller on chain and creates one Accountability Passport.
+            </div>
+          </section>
+
+          <!-- SLIDE 4: END-TO-END WORKFLOW (User + Passport -> ZK Proof -> Mandate & Registry -> x402 Purchase -> On-Chain Anchor) -->
+          <section class="slide slide-alt" data-slide="4" data-timing="0:32 to 0:44">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">From user passport to verified purchase, with zero PII exposed.</h1>
+                <p class="slide-subtitle">Concordium ID turns a physical passport into a zero-knowledge proof before any price or payment moves.</p>
+              </div>
+            </header>
+
+            <div class="slide-body" style="gap: 18px;">
+              <div class="wf-stage">
+                <!-- Stage 1: User and Passport to Digital ZK Proof -->
+                <article class="wf-node anim-stagger-1">
+                  <div class="wf-step-num">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <circle cx="9" cy="10" r="2" />
+                      <path d="M6 16c.8-1.6 2-2.4 3-2.4s2.2.8 3 2.4" />
+                      <line x1="15" y1="9" x2="18" y2="9" />
+                      <line x1="15" y1="13" x2="18" y2="13" />
+                    </svg>
+                    <span>1. PASSPORT</span>
+                  </div>
+                  <h2>Private ZK ID</h2>
+                  <p>Passport verified once. Fields stay redacted.</p>
+                  <div class="wf-passport-mini">
+                    <div class="id-field">
+                      <span class="mono">NAME</span>
+                      <div class="redact-bar" style="--delay: 260ms;"></div>
+                    </div>
+                    <div class="id-field">
+                      <span class="mono">DOB</span>
+                      <div class="redact-bar" style="--delay: 420ms; width: 76%;"></div>
+                    </div>
+                    <div class="id-field">
+                      <span class="mono">COUNTRY</span>
+                      <div class="redact-bar" style="--delay: 580ms; width: 86%;"></div>
+                    </div>
+                  </div>
+                  <div class="wf-meta-list">
+                    <span class="mono" style="color: var(--real); font-weight: 600;">18+ &amp; non-sanctioned</span>
+                  </div>
+                </article>
+
+                <div class="wf-arrow" aria-hidden="true">
+                  <svg width="32" height="24" viewBox="0 0 32 24" fill="none">
+                    <path d="M 2 12 L 26 12 M 20 6 L 27 12 L 20 18" stroke="#2A5BF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="--delay: 640ms;" />
+                  </svg>
+                </div>
+
+                <!-- Stage 2: Owner Mandate & CIS-8004 Seller Check -->
+                <article class="wf-node is-accent anim-stagger-2">
+                  <div class="wf-step-num">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                    <span>2. MANDATE</span>
+                  </div>
+                  <h2>Owner mandate &amp; registry</h2>
+                  <p>Checks caps and live Concordium Agent Registry badge.</p>
+                  <div class="wf-meta-list">
+                    <span class="mono">CIS-8004 card hash</span>
+                    <span class="mono">Re-quote drift check</span>
+                  </div>
+                </article>
+
+                <div class="wf-arrow" aria-hidden="true">
+                  <svg width="32" height="24" viewBox="0 0 32 24" fill="none">
+                    <path d="M 2 12 L 26 12 M 20 6 L 27 12 L 20 18" stroke="#2A5BF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="--delay: 900ms;" />
+                  </svg>
+                </div>
+
+                <!-- Stage 3: x402 Purchase -->
+                <article class="wf-node anim-stagger-3">
+                  <div class="wf-step-num">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <line x1="2" y1="10" x2="22" y2="10" />
+                    </svg>
+                    <span>3. PURCHASE</span>
+                  </div>
+                  <h2>x402 settlement</h2>
+                  <p>HTTP 402 binds recipient, amount, and purchase ID.</p>
+                  <div class="wf-meta-list">
+                    <span class="mono">Grant-bound wallet</span>
+                    <span class="mono">Store-sponsored gas</span>
+                  </div>
+                </article>
+
+                <div class="wf-arrow" aria-hidden="true">
+                  <svg width="32" height="24" viewBox="0 0 32 24" fill="none">
+                    <path d="M 2 12 L 26 12 M 20 6 L 27 12 L 20 18" stroke="#067647" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="--delay: 1180ms;" />
+                  </svg>
+                </div>
+
+                <!-- Stage 4: Accountability Passport -->
+                <article class="wf-node is-real anim-stagger-4">
+                  <div class="wf-step-num">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <polyline points="9 15 11 17 15 13" />
+                    </svg>
+                    <span>4. PROOF</span>
+                  </div>
+                  <h2>Accountability Passport</h2>
+                  <p>Allow and refuse events anchor on Concordium.</p>
+                  <div class="wf-meta-list">
+                    <span class="mono" style="color: var(--real); font-weight: 600;">RegisterData TC1:head</span>
+                    <span class="mono">Zero PII on chain</span>
+                  </div>
+                </article>
+              </div>
+
+              <div class="privacy-bar">
+                <div class="privacy-col">
+                  <strong>User wallet &amp; issuer</strong>
+                  <span>Passport attributes stay private off-chain.</span>
+                </div>
+                <div class="privacy-col">
+                  <strong>Merchant store</strong>
+                  <span>Proof hash, statement (18+), and 24h expiry only.</span>
+                </div>
+                <div class="privacy-col">
+                  <strong>Concordium chain</strong>
+                  <span>Payment transfer and <code class="mono">TC1:head</code> hash only.</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Authorization and trust layer for AI-agent commerce.</span>
+              <div class="footer-links">
+                <a href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">GitHub repo</a>
+                <a href="https://trusted-checkout.hfsp.cloud" target="_blank" rel="noreferrer">Site</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              So we built the full flow on Concordium. Before a store shows a price, the owner proves eligibility with a Concordium ID zero-knowledge proof, storing zero personal data. Our router checks the mandate and verifies every seller live in CIS-8004, then anchors an Accountability Passport on chain.
+            </div>
+          </section>
+
+          <!-- SLIDE 5: WORKING TESTNET DEMO (Stamped Refusals + Thermal Receipt Printer) -->
+          <section class="slide" data-slide="5" data-timing="0:44 to 1:06">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Verified. Blocked. Rerouted. Paid. Proven.</h1>
+                <p class="slide-subtitle">Live Concordium testnet demo: an agent shops for a mock travel eSIM under a 20 CCD per-order and 50 CCD total cap.</p>
+              </div>
+            </header>
+
+            <div class="slide-body">
+              <div class="demo-grid">
+                <div class="seller-list">
+                  <div class="seller-row anim-stagger-1">
+                    <div>
+                      <div class="seller-name">CheapSIM</div>
+                      <div class="seller-sub">Attempt 1: unverified seller</div>
+                    </div>
+                    <div class="seller-price num">5 CCD</div>
+                    <div class="seller-detail">Cheapest quote, but not in the Concordium registry. Blocked before payment.</div>
+                    <span class="stamp anim-stamp-1">Blocked</span>
+                  </div>
+
+                  <div class="seller-row anim-stagger-2">
+                    <div>
+                      <div class="seller-name">DriftMobile</div>
+                      <div class="seller-sub">Attempt 2: registered #2173</div>
+                    </div>
+                    <div class="seller-price num">7 CCD to 11 CCD</div>
+                    <div class="seller-detail">Verified seller, but raised its price from 7 to 11 CCD at checkout. Rejected and rerouted.</div>
+                    <span class="stamp stamp-amber anim-stamp-2">Rerouted</span>
+                  </div>
+
+                  <div class="seller-row is-paid anim-stagger-3">
+                    <div>
+                      <div class="seller-name">Atlas eSIM</div>
+                      <div class="seller-sub">Attempt 3: registered #2172</div>
+                    </div>
+                    <div class="seller-price num">8 CCD</div>
+                    <div class="seller-detail">Verified seller, honest 8 CCD quote, within mandate. Paid automatically with gas sponsored.</div>
+                    <span class="stamp stamp-real anim-stamp-3">Paid</span>
+                  </div>
+                </div>
+
+                <aside class="printer-wrap">
+                  <div class="printer-slot">
+                    <span><span class="printer-dot"></span>Printing passport</span>
+                    <span>TC1:head</span>
+                  </div>
+                  <div class="printer-paper-clip">
+                    <div class="printer-paper">
+                      <h2 style="margin: 0; font-family: var(--font-display); font-size: 18px; line-height: 1.3;">Accountability Passport</h2>
+                      <div class="passport-kv">
+                        <div class="passport-kv-row">
+                          <span class="passport-kv-key">Buyer agent</span>
+                          <span class="passport-kv-val mono">#2051</span>
+                        </div>
+                        <div class="passport-kv-row">
+                          <span class="passport-kv-key">Registry</span>
+                          <span class="passport-kv-val mono">CIS-8004 12802.0</span>
+                        </div>
+                        <div class="passport-kv-row">
+                          <span class="passport-kv-key">Payment tx</span>
+                          <span class="passport-kv-val mono">a3a72aa6...3a7a57</span>
+                        </div>
+                        <div class="passport-kv-row">
+                          <span class="passport-kv-key">Audit anchor</span>
+                          <span class="passport-kv-val mono">2e79abe6...3479a</span>
+                        </div>
+                        <div class="passport-kv-row">
+                          <span class="passport-kv-key">Audit events</span>
+                          <span class="passport-kv-val num">24 hash-chained</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+
+              <div class="demo-strip">
+                <span>Testnet only. Payment asset is testnet CCD and eSIM goods are non-redeemable mock codes. Registered demo sellers share one operator.</span>
+                <span class="mono">README reports 497 tests</span>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Conditional settlement workflow. Refunds after delivery failure are manual.</span>
+              <div class="footer-links">
+                <a href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">Live dashboard</a>
+                <a href="https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57" target="_blank" rel="noreferrer">Payment tx</a>
+                <a href="https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a" target="_blank" rel="noreferrer">Anchor tx</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Here is our live testnet demo buying a mock eSIM. CheapSIM is unverified at five CCD, so we block it. DriftMobile hikes its price from seven to eleven, so we reroute. Atlas passes at eight CCD, pays, and prints its Accountability Passport.
+            </div>
+          </section>
+
+          <!-- SLIDE 6: FIRST MARKET, BENCHMARKS, AND SOLAR ECOSYSTEMS -->
+          <section class="slide slide-alt" data-slide="6" data-timing="1:05 to 1:22">
+            <header class="slide-header" style="margin-bottom: 14px;">
+              <div>
+                <h1 class="slide-title">First market and moat against card rails.</h1>
+                <p class="slide-subtitle">Start with agent tool spend. Expand into lawful 18+ gated commerce that Stripe restricts.</p>
+              </div>
+            </header>
+
+            <div class="slide-body" style="gap: 14px;">
+              <div class="bench-strip anim-stagger-1">
+                <div class="bench-item">
+                  <span class="bench-val num">$1.9T</span>
+                  <span class="bench-caption">Stripe 2025 payment volume (up from $1.4T in 2024)</span>
+                </div>
+                <div class="bench-item">
+                  <span class="bench-val bench-val-real num">$97.7B</span>
+                  <span class="bench-caption">Global online iGaming (Grand View Research, 2026 est.)</span>
+                </div>
+                <div class="bench-item">
+                  <span class="bench-val bench-val-real num">$310B</span>
+                  <span class="bench-caption">Global creator economy incl. 18+ platforms (2026 est.)</span>
+                </div>
+              </div>
+
+              <div class="solar-grid">
+                <!-- Left Solar System: SDK (6 iconic prospective logos) -->
+                <div class="solar-panel anim-stagger-2">
+                  <div class="solar-head">
+                    <h2>Agent tool spend (APIs, Data, Browser capacity)</h2>
+                    <span class="solar-sub">Prospective target ecosystem (not current customers)</span>
+                  </div>
+
+                  <div class="solar-stage" aria-label="Prospective SDK ecosystem orbiting solar diagram">
+                    <div class="solar-sun">
+                      <strong>SDK</strong>
+                      <span>Mandates</span>
+                    </div>
+
+                    <div class="orbit-ring orbit-inner">
+                      <div class="orbit-arm" style="--a: 0deg;">
+                        <div class="planet-node" title="Anthropic" aria-label="Anthropic"><span class="planet-upright"><img src="./logos/anthropic.svg" alt="Anthropic logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 120deg;">
+                        <div class="planet-node" title="Firecrawl" aria-label="Firecrawl"><span class="planet-upright"><img src="./logos/firecrawl.png" alt="Firecrawl logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 240deg;">
+                        <div class="planet-node" title="Browserbase" aria-label="Browserbase"><span class="planet-upright"><img src="./logos/browserbase.png" alt="Browserbase logo" /></span></div>
+                      </div>
+                    </div>
+
+                    <div class="orbit-ring orbit-ring-outer orbit-outer">
+                      <div class="orbit-arm" style="--a: 40deg;">
+                        <div class="planet-node" title="Perplexity" aria-label="Perplexity"><span class="planet-upright"><img src="./logos/perplexity.svg" alt="Perplexity logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 160deg;">
+                        <div class="planet-node" title="OpenRouter" aria-label="OpenRouter"><span class="planet-upright"><img src="./logos/openrouter.svg" alt="OpenRouter logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 280deg;">
+                        <div class="planet-node" title="Vercel" aria-label="Vercel"><span class="planet-upright"><img src="./logos/vercel.svg" alt="Vercel logo" /></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Solar System: Lawful 18+ (6 iconic prospective logos) -->
+                <div class="solar-panel solar-panel-real anim-stagger-3">
+                  <div class="solar-head">
+                    <h2>Lawful 18+ gated commerce Stripe restricts</h2>
+                    <span class="solar-sub">Prospective target ecosystem (not current customers)</span>
+                  </div>
+
+                  <div class="solar-stage" aria-label="Prospective 18+ gated commerce orbiting solar diagram">
+                    <div class="solar-sun solar-sun-real">
+                      <strong>18+</strong>
+                      <span>ZK Gated</span>
+                    </div>
+
+                    <div class="orbit-ring orbit-inner">
+                      <div class="orbit-arm" style="--a: 30deg;">
+                        <div class="planet-node" title="OnlyFans" aria-label="OnlyFans"><span class="planet-upright"><img src="./logos/onlyfans.svg" alt="OnlyFans logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 150deg;">
+                        <div class="planet-node" title="Steam" aria-label="Steam"><span class="planet-upright"><img src="./logos/steam.svg" alt="Steam logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 270deg;">
+                        <div class="planet-node" title="Patreon" aria-label="Patreon"><span class="planet-upright"><img src="./logos/patreon.svg" alt="Patreon logo" /></span></div>
+                      </div>
+                    </div>
+
+                    <div class="orbit-ring orbit-ring-outer orbit-outer">
+                      <div class="orbit-arm" style="--a: 0deg;">
+                        <div class="planet-node" title="Stake" aria-label="Stake"><span class="planet-upright"><img src="./logos/stake.png" alt="Stake logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 120deg;">
+                        <div class="planet-node" title="DraftKings" aria-label="DraftKings"><span class="planet-upright"><img src="./logos/draftkings.png" alt="DraftKings logo" /></span></div>
+                      </div>
+                      <div class="orbit-arm" style="--a: 240deg;">
+                        <div class="planet-node" title="Polymarket" aria-label="Polymarket"><span class="planet-upright"><img src="./logos/polymarket.png" alt="Polymarket logo" /></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Prospective target ecosystems only (not current customers or endorsements). Market figures are separate public benchmarks.</span>
+              <div class="footer-links">
+                <a href="https://stripe.com/annual-letter" target="_blank" rel="noreferrer">Stripe Letter</a>
+                <a href="https://stripe.com/legal/restricted-businesses" target="_blank" rel="noreferrer">Stripe restricted list</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              We tested on mock eSIMs. Our first commercial wedge is agent apps buying APIs, data, and browser capacity. Because Concordium ID proves adulthood with zero personal data stored, we can also serve lawful eighteen-plus gated commerce that Stripe restricts.
+            </div>
+          </section>
+
+          <!-- SLIDE 7: BUSINESS MODEL AND ROADMAP TIMELINE -->
+          <section class="slide" data-slide="7" data-timing="1:22 to 1:35">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Subscription and mainnet roadmap.</h1>
+                <p class="slide-subtitle">Free local SDK, proposed $300+/month production tier, and three quarters to mainnet.</p>
+              </div>
+              <span class="pill pill-accent">Proposed model</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="biz-top">
+                <div class="panel">
+                  <h2 style="margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 1.3;">Proposed revenue</h2>
+                  <div class="tier-row">
+                    <div class="tier-box">
+                      <div class="tier-name">Local SDK</div>
+                      <div class="tier-price num">Free</div>
+                      <div class="tier-note">Sandbox</div>
+                    </div>
+                    <div class="tier-box is-focus">
+                      <div class="tier-name">Production</div>
+                      <div class="tier-price num">$300+/mo</div>
+                      <div class="tier-note">Hosted policy</div>
+                    </div>
+                    <div class="tier-box">
+                      <div class="tier-name">Pilot</div>
+                      <div class="tier-price num">$1k to $3k</div>
+                      <div class="tier-note">Onboarding</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <h2 style="margin: 0 0 12px; font-family: var(--font-display); font-size: 19px; line-height: 1.3;">Built to ship in days</h2>
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13.5px;">
+                    <div class="wedge-tile" style="padding: 10px 10px 0 0;">
+                      <strong>TypeScript SDK</strong>
+                      <span>Modular ESM</span>
+                    </div>
+                    <div class="wedge-tile" style="padding: 10px 10px 0 0;">
+                      <strong>Zero custom contracts</strong>
+                      <span>Native Concordium v2</span>
+                    </div>
+                    <div class="wedge-tile" style="padding: 10px 10px 0 0;">
+                      <strong>Sponsored gas</strong>
+                      <span>Zero agent gas</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="timeline-card">
+                <div class="timeline-heading">
+                  <h2>Mainnet timeline</h2>
+                </div>
+                <div class="timeline-grid">
+                  <div class="timeline-step is-now">
+                    <span class="timeline-date num">Now (Dec 2026)</span>
+                    <span class="timeline-title">Testnet live</span>
+                    <span class="timeline-desc">6/6 real integrations, anchored passport.</span>
+                  </div>
+                  <div class="timeline-step">
+                    <span class="timeline-date num">Q1 2027</span>
+                    <span class="timeline-title">Design partners</span>
+                    <span class="timeline-desc">KMS signer, merchant SDK, DPIA.</span>
+                  </div>
+                  <div class="timeline-step">
+                    <span class="timeline-date num">Q2 2027</span>
+                    <span class="timeline-title">Audit &amp; mainnet</span>
+                    <span class="timeline-desc">Security review, PLT path, 5 merchants.</span>
+                  </div>
+                  <div class="timeline-step">
+                    <span class="timeline-date num">Q3 2027+</span>
+                    <span class="timeline-title">Scale &amp; 18+</span>
+                    <span class="timeline-desc">Delegated mandates, 18+ gated commerce.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Planned targets, subject to pilot validation.</span>
+              <div class="footer-links">
+                <a href="https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens" target="_blank" rel="noreferrer">Stripe SPT</a>
+                <a href="https://github.com/lpsmurf/trusted-checkout/blob/main/docs/mainnet-plan.md" target="_blank" rel="noreferrer">Mainnet plan</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Builders start with our free TypeScript SDK, and proposed production pricing starts around three hundred dollars a month. With zero custom contracts in v2, teams integrate in days as we move to security review and mainnet.
+            </div>
+          </section>
+
+          <!-- SLIDE 8: FOUNDER AND RELEVANT WEB3 / AI EXPERIENCE -->
+          <section class="slide slide-alt" data-slide="8" data-timing="1:38 to 1:48">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Luis Ploennig. Web3 payments and AI builder.</h1>
+                <p class="slide-subtitle" style="margin-top: 18px;">Ten years across crypto payments, infrastructure, and AI model training.</p>
+              </div>
+            </header>
+
+            <div class="slide-body">
+              <div class="founder-grid">
+                <div class="founder-photo-wrap">
+                  <img class="founder-photo" src="./luis-profile.jpg" alt="Luis Ploennig holding award at WAIB Summit" />
+                </div>
+
+                <div class="founder-mid">
+                  <div class="career-ledger">
+                    <div class="career-row">
+                      <span class="career-dates num">2024 to now</span>
+                      <div>
+                        <div class="career-role">HFSP Labs</div>
+                        <p class="career-summary">Founder and builder. Agent payment services (x402, USDC, MCP).</p>
+                      </div>
+                    </div>
+                    <div class="career-row">
+                      <span class="career-dates num">2020 to 2026</span>
+                      <div>
+                        <div class="career-role">Pyminers &amp; Indacoin</div>
+                        <p class="career-summary">Crypto payment partnerships and $1M+ infrastructure deals.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="panel panel-real">
+                    <div class="badge-row" style="padding: 0; border-bottom: none; justify-content: space-between;">
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="sym-box sym-box-dark">
+                          <img src="./logos/solana.svg" alt="Solana logo" />
+                        </span>
+                        <span class="sym-box sym-box-logo">
+                          <img src="./logos/superteam.png" alt="Superteam logo" />
+                        </span>
+                        <div>
+                          <div class="badge-title">Colosseum Frontier Ideathon</div>
+                          <div class="badge-sub">Winner, Solana Superteam Netherlands (2026)</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <aside class="founder-side">
+                  <div class="panel" style="height: 100%;">
+                    <h2 style="margin: 0 0 10px; font-family: var(--font-display); font-size: 18px; line-height: 1.3;">AI model training and merges</h2>
+
+                    <div class="badge-row">
+                      <span class="sym-box sym-box-logo">
+                        <img src="./logos/openai.png" alt="ChatGPT OpenAI logo" />
+                      </span>
+                      <div>
+                        <div class="badge-title">ChatGPT / OpenAI</div>
+                        <div class="badge-sub">Model training contributor</div>
+                      </div>
+                    </div>
+
+                    <div class="badge-row">
+                      <span class="sym-box sym-box-logo">
+                        <img src="./logos/feather.png" alt="Feather AI logo" />
+                      </span>
+                      <div>
+                        <div class="badge-title">Feather AI</div>
+                        <div class="badge-sub">Model training and evaluation</div>
+                      </div>
+                    </div>
+
+                    <div class="badge-row">
+                      <span class="sym-box sym-box-logo">
+                        <img src="./logos/hermes.png" alt="Hermes logo" />
+                      </span>
+                      <div>
+                        <div class="badge-title">Hermes</div>
+                        <div class="badge-sub">Merged open-source PRs</div>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs.</span>
+              <div class="footer-links">
+                <a href="https://github.com/lpsmurf" target="_blank" rel="noreferrer">github.com/lpsmurf</a>
+                <a href="https://linkedin.com/in/ploennig" target="_blank" rel="noreferrer">linkedin.com/in/ploennig</a>
+              </div>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              I'm Luis Ploennig. Ten years in crypto payments and infrastructure at HFSP Labs, Pyminers, and Indacoin, model training for OpenAI and Feather AI, merged Hermes PRs, and a 2026 Colosseum win.
+            </div>
+          </section>
+
+          <!-- SLIDE 9: THE ASK -->
+          <section class="slide" data-slide="9" data-timing="1:48 to 2:00">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Three paid design partners. One mainnet pilot.</h1>
+                <p class="slide-subtitle">Focused support to move a working Concordium testnet flow into audited production purchases.</p>
+              </div>
+            </header>
+
+            <div class="slide-body">
+              <div class="ask-grid">
+                <div class="ask-card">
+                  <span class="pill pill-accent" style="margin-bottom: 12px;">Commercial validation</span>
+                  <h2>Three paid design partners</h2>
+                  <p>Agent teams spending real budget on APIs, data, or browser capacity who want signed mandates, verified counterparties, and portable audit records.</p>
+                </div>
+
+                <div class="ask-card">
+                  <span class="pill pill-real" style="margin-bottom: 12px;">Ecosystem support</span>
+                  <h2>Hardening, review, and mainnet</h2>
+                  <p>Concordium grant support for production hardening, an independent security review, KMS custody, and our first capped mainnet pilot.</p>
+                </div>
+              </div>
+
+              <div class="closing-card">
+                <p class="closing-line">We have the testnet flow. We're looking for three teams to use it for real purchases.</p>
+                <div class="closing-links">
+                  <a href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">github.com/lpsmurf/trusted-checkout</a>
+                  <a href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">Live testnet dashboard</a>
+                  <a href="https://youtu.be/lwkvTVJeomE" target="_blank" rel="noreferrer">Demo video</a>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Press Right Arrow to continue.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              We are looking for three paid design partners and Concordium grant support for security review and our mainnet pilot. We have the testnet flow. We're looking for three teams to use it for real purchases.
+            </div>
+          </section>
+
+          <!-- SLIDE 10: THANK YOU -->
+          <section class="slide thankyou-slide" data-slide="10" data-timing="2:38 to 2:45">
+            <div class="thankyou-center">
+              <div class="thankyou-logo anim-stagger-1">
+                <img src="./brand-mark.svg" alt="Trusted Checkout logo" width="104" height="104" />
+              </div>
+              <h1 class="thankyou-title anim-stagger-2">Thank you.</h1>
+              <p class="thankyou-sub anim-stagger-2">Trusted Checkout by HFSP Labs. Built on Concordium.</p>
+              <div class="thankyou-links anim-stagger-3">
+                <a href="https://trusted-checkout.hfsp.cloud" target="_blank" rel="noreferrer">trusted-checkout.hfsp.cloud</a>
+                <a href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">github.com/lpsmurf/trusted-checkout</a>
+                <a href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">Live testnet dashboard</a>
+                <a href="https://linkedin.com/in/ploennig" target="_blank" rel="noreferrer">linkedin.com/in/ploennig</a>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Questions welcome.</span>
+              <span>Press Right Arrow for Appendix (honest limits and full sources).</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Thank you for your time. I would love to answer any questions about our Concordium testnet flow, the Accountability Passport, or our mainnet pilot roadmap.
+            </div>
+          </section>
+
+          <!-- APPENDIX: HONEST LIMITS AND SOURCES (Outside timed pitch) -->
+          <section class="slide slide-alt" data-slide="11" data-slide-type="appendix" data-timing="Appendix (untimed)">
+            <header class="slide-header">
+              <div>
+                <h1 class="slide-title">Appendix: honest limits and sources.</h1>
+                <p class="slide-subtitle">Supporting boundaries and verification links kept outside the two-minute spoken pitch.</p>
+              </div>
+              <span class="pill pill-neutral">Outside timed pitch</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="appendix-grid">
+                <div class="panel">
+                  <h2 style="margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Current implementation boundaries</h2>
+                  <ul class="appendix-list">
+                    <li><strong>Testnet only:</strong> Settlement uses testnet CCD and goods are non-redeemable mock eSIM codes.</li>
+                    <li><strong>Demo operators:</strong> Both registered demo sellers (Atlas and DriftMobile) share one operator.</li>
+                    <li><strong>Conditional settlement:</strong> Funds move directly via x402. Refunds after delivery failure are manual.</li>
+                    <li><strong>Commercial status:</strong> Zero paying customers and zero commercial transaction volume established today.</li>
+                    <li><strong>Verification status:</strong> README reports 497 passing tests, pending external security audit and concurrency hardening.</li>
+                    <li><strong>Privacy and compliance:</strong> Zero identity attributes stored, with DPIA planned. No EU AI Act certification claimed.</li>
+                  </ul>
+                </div>
+
+                <div class="panel">
+                  <h2 style="margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.3;">Primary project and research links</h2>
+                  <ul class="appendix-list">
+                    <li><strong>Repository:</strong> <a class="link" href="https://github.com/lpsmurf/trusted-checkout" target="_blank" rel="noreferrer">github.com/lpsmurf/trusted-checkout</a></li>
+                    <li><strong>Live dashboard:</strong> <a class="link" href="https://trusted-checkout-store.vercel.app/dashboard/" target="_blank" rel="noreferrer">trusted-checkout-store.vercel.app/dashboard/</a></li>
+                    <li><strong>Buyer badge check:</strong> <a class="link" href="https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9Twictrjsu9cE8DdaH" target="_blank" rel="noreferrer">Concordium Agent Registry #2051</a></li>
+                    <li><strong>Testnet payment tx:</strong> <a class="link" href="https://ccdexplorer.io/testnet/transaction/a3a72aa6dc06c751988af6bcaf74cce8b6361cd22eab31c7201fa90a733a7a57" target="_blank" rel="noreferrer">a3a72aa6...3a7a57</a></li>
+                    <li><strong>Audit anchor tx:</strong> <a class="link" href="https://ccdexplorer.io/testnet/transaction/2e79abe60571fd1c8884de0c93aef2320341156e02fe10d9c7327bd812f3479a" target="_blank" rel="noreferrer">2e79abe6...3479a</a></li>
+                    <li><strong>Market context:</strong> <a class="link" href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noreferrer">McKinsey (Oct 2025: $3T to $5T projected agent-mediated commerce by 2030, separate from Trusted Checkout TAM)</a>, <a class="link" href="https://stripe.com/blog/developing-an-open-standard-for-agentic-commerce" target="_blank" rel="noreferrer">Stripe ACP</a>, and <a class="link" href="https://stripe.com/legal/restricted-businesses" target="_blank" rel="noreferrer">Stripe Restricted Businesses</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <footer class="slide-footer">
+              <span>Trusted Checkout by HFSP Labs. Built on Concordium.</span>
+              <span>Press Home or R to restart from Slide 1.</span>
+            </footer>
+
+            <div class="slide-notes-source" data-role="slide-notes">
+              Appendix slide for judge Q and A. Covers testnet boundaries, manual refund scope, unverified concurrency limits, and primary links.
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <aside class="notes-drawer" data-role="notes-panel" hidden>
+        <div class="notes-header">
+          <span>Presenter notes</span>
+          <span class="mono" data-role="notes-meta"></span>
+        </div>
+        <p class="notes-body" data-role="notes-text"></p>
+      </aside>
+
+      <footer class="deck-controls" aria-label="Presentation controls">
+        <div class="progress-track">
+          <div class="progress-bar" data-role="progress-bar"></div>
+        </div>
+        <div class="controls-group">
+          <button type="button" class="ctrl-btn" data-control="prev">Previous</button>
+          <span class="counter-readout num" data-role="counter">1 / 9</span>
+          <button type="button" class="ctrl-btn ctrl-btn-primary" data-control="next">Next</button>
+        </div>
+        <span class="shortcuts-hint">Keys: Arrows or Space, N notes, F fullscreen, R restart</span>
+        <div class="controls-group">
+          <button type="button" class="ctrl-btn" data-control="notes" aria-expanded="false">Notes</button>
+          <button type="button" class="ctrl-btn" data-control="restart">Restart</button>
+          <button type="button" class="ctrl-btn" data-control="fullscreen">Fullscreen</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="./deck.js"></script>
+  </body>
+</html>
