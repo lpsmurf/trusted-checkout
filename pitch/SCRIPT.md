@@ -15,7 +15,7 @@
 
 ## Slide 3: Interactive Hooks 2 & 3 — Fake seller & missing proof (`0:32 to 0:50`)
 *Plays once automatically on first slide entry.*
-> Two other things fail fast. First, a copycat copies a trusted seller like Atlas Data with a cheaper price and a different wallet. Second, after payment, finance has a hash, engineering has a chat log, and nobody has proof of what you approved.
+> Two more problems break agent payments. First, agents trust names, so a fake Atlas Data can steal funds with a cheaper quote. Second, after payment, finance has a hash, engineering has a log, and nobody has approval proof. We verify sellers on chain and issue one Accountability Passport.
 
 ## Slide 4: Solution — From user passport to verified purchase (`0:50 to 1:10`)
 *Auto-redacts passport fields and draws workflow arrows on entry.*
