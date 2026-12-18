@@ -169,7 +169,10 @@ h2 {
   display: none;
   flex-direction: column;
   padding: 44px 56px 32px;
-  background: var(--bg);
+  background:
+    radial-gradient(62% 58% at 96% 4%, rgba(42, 91, 240, 0.085) 0%, rgba(42, 91, 240, 0) 68%),
+    radial-gradient(54% 50% at 4% 96%, rgba(6, 118, 71, 0.065) 0%, rgba(6, 118, 71, 0) 68%),
+    linear-gradient(155deg, #ffffff 0%, #f6f9fe 58%, #eef4fc 100%);
 }
 
 .slide.is-current {
@@ -177,7 +180,10 @@ h2 {
 }
 
 .slide-alt {
-  background: var(--bg-alt);
+  background:
+    radial-gradient(58% 54% at 6% 6%, rgba(42, 91, 240, 0.075) 0%, rgba(42, 91, 240, 0) 66%),
+    radial-gradient(56% 52% at 94% 94%, rgba(6, 118, 71, 0.075) 0%, rgba(6, 118, 71, 0) 68%),
+    linear-gradient(145deg, #f9fbff 0%, #f1f5fb 55%, #eaf1fa 100%);
 }
 
 .slide-header {
@@ -229,7 +235,7 @@ h2 {
 }
 
 .slide-footer a {
-  color: var(--accent);
+  color: var(--accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -495,6 +501,638 @@ h2 {
   grid-template-columns: 1fr auto;
   gap: 20px;
   align-items: center;
+}
+
+/* Kinetic auto-play animations (triggered automatically on .slide.is-current) */
+@keyframes tcFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tcStampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-5deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes tcRedactBar {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tcDrawPath {
+  from {
+    stroke-dashoffset: 320;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tcPrintReceipt {
+  0% {
+    opacity: 0;
+    transform: translateY(-92%);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tcPulseDot {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Stamp badge */
+.stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2px solid var(--refused);
+  border-radius: 6px;
+  color: var(--refused);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+
+.stamp-amber {
+  border-color: var(--sim);
+  color: var(--sim);
+}
+
+.stamp-real {
+  border-color: var(--real);
+  color: var(--real);
+  transform: rotate(-3deg);
+}
+
+.slide.is-current .anim-stagger-1 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 120ms both;
+}
+
+.slide.is-current .anim-stagger-2 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 380ms both;
+}
+
+.slide.is-current .anim-stagger-3 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 680ms both;
+}
+
+.slide.is-current .anim-stamp-1 {
+  animation: tcStampSlam 420ms var(--ease-out-expo) 480ms both;
+}
+
+.slide.is-current .anim-stamp-2 {
+  animation: tcStampSlam 420ms var(--ease-out-expo) 1100ms both;
+}
+
+.slide.is-current .anim-stamp-3 {
+  animation: tcStampSlam 420ms var(--ease-out-expo) 1700ms both;
+}
+
+/* Slide 4: End-to-end animated Passport -> ZK -> Mandate -> Purchase -> Anchor workflow */
+.wf-stage {
+  display: grid;
+  grid-template-columns: 1.08fr 32px 1fr 32px 0.94fr 32px 1fr;
+  align-items: stretch;
+  gap: 0;
+}
+
+.wf-node {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wf-node.is-accent {
+  background: var(--tint);
+  border-color: var(--tint-border);
+}
+
+.wf-node.is-real {
+  background: var(--real-bg);
+  border-color: var(--real-border);
+}
+
+.wf-step-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  letter-spacing: 0.04em;
+}
+
+.wf-node.is-real .wf-step-num {
+  color: var(--real);
+}
+
+.wf-node h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.wf-node p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+
+.wf-passport-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.wf-meta-list {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.wf-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wf-arrow path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+}
+
+.slide.is-current .wf-arrow path {
+  animation: tcDrawPath 520ms var(--ease-out-expo) var(--delay, 600ms) forwards;
+}
+
+.slide.is-current .anim-stagger-4 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 980ms both;
+}
+
+.privacy-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.privacy-col strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.privacy-col span {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.id-field {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.redact-bar {
+  height: 11px;
+  border-radius: 3px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.slide.is-current .redact-bar {
+  animation: tcRedactBar 520ms var(--ease-out-expo) var(--delay, 250ms) both;
+}
+
+/* Slide 5: Thermal receipt printer slot for Accountability Passport */
+.printer-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.printer-slot {
+  background: #101828;
+  color: #e4e7ec;
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  z-index: 2;
+}
+
+.printer-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #3ddc97;
+  margin-right: 8px;
+}
+
+.printer-paper-clip {
+  overflow: hidden;
+  padding: 0 8px 6px;
+  margin-top: -4px;
+}
+
+.printer-paper {
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slide.is-current .printer-paper {
+  animation: tcPrintReceipt 950ms var(--ease-out-expo) 1500ms both;
+}
+
+/* Kinetic auto-play animations (triggered automatically on .slide.is-current) */
+@keyframes tcFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tcStampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-5deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes tcRedactBar {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tcDrawPath {
+  from {
+    stroke-dashoffset: 320;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tcPrintReceipt {
+  0% {
+    opacity: 0;
+    transform: translateY(-92%);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tcPulseDot {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Stamp badge */
+.stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2px solid var(--refused);
+  border-radius: 6px;
+  color: var(--refused);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+
+.stamp-amber {
+  border-color: var(--sim);
+  color: var(--sim);
+}
+
+.stamp-real {
+  border-color: var(--real);
+  color: var(--real);
+  transform: rotate(-3deg);
+}
+
+.slide.is-current .anim-stagger-1 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 120ms both;
+}
+
+.slide.is-current .anim-stagger-2 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 380ms both;
+}
+
+.slide.is-current .anim-stagger-3 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 680ms both;
+}
+
+.slide.is-current .anim-stamp-1 {
+  animation: tcStampSlam 420ms var(--ease-out-expo) 480ms both;
+}
+
+.slide.is-current .anim-stamp-2 {
+  animation: tcStampSlam 420ms var(--ease-out-expo) 1100ms both;
+}
+
+.slide.is-current .anim-stamp-3 {
+  animation: tcStampSlam 420ms var(--ease-out-expo) 1700ms both;
+}
+
+/* Slide 4: End-to-end animated Passport -> ZK -> Mandate -> Purchase -> Anchor workflow */
+.wf-stage {
+  display: grid;
+  grid-template-columns: 1.08fr 32px 1fr 32px 0.94fr 32px 1fr;
+  align-items: stretch;
+  gap: 0;
+}
+
+.wf-node {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wf-node.is-accent {
+  background: var(--tint);
+  border-color: var(--tint-border);
+}
+
+.wf-node.is-real {
+  background: var(--real-bg);
+  border-color: var(--real-border);
+}
+
+.wf-step-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  letter-spacing: 0.04em;
+}
+
+.wf-node.is-real .wf-step-num {
+  color: var(--real);
+}
+
+.wf-node h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.wf-node p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+
+.wf-passport-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.wf-meta-list {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.wf-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wf-arrow path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+}
+
+.slide.is-current .wf-arrow path {
+  animation: tcDrawPath 520ms var(--ease-out-expo) var(--delay, 600ms) forwards;
+}
+
+.slide.is-current .anim-stagger-4 {
+  animation: tcFadeUp 460ms var(--ease-out-expo) 980ms both;
+}
+
+.privacy-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.privacy-col strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.privacy-col span {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.id-field {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.redact-bar {
+  height: 11px;
+  border-radius: 3px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.slide.is-current .redact-bar {
+  animation: tcRedactBar 520ms var(--ease-out-expo) var(--delay, 250ms) both;
+}
+
+/* Slide 5: Thermal receipt printer slot for Accountability Passport */
+.printer-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.printer-slot {
+  background: #101828;
+  color: #e4e7ec;
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  z-index: 2;
+}
+
+.printer-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #3ddc97;
+  margin-right: 8px;
+}
+
+.printer-paper-clip {
+  overflow: hidden;
+  padding: 0 8px 6px;
+  margin-top: -4px;
+}
+
+.printer-paper {
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slide.is-current .printer-paper {
+  animation: tcPrintReceipt 950ms var(--ease-out-expo) 1500ms both;
 }
 
 /* Slide 1: Scenario */
@@ -880,6 +1518,280 @@ h2 {
   color: var(--ink-2);
 }
 
+/* Slide 6: Big market benchmarks and dual solar-system ecosystems */
+.bench-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.bench-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bench-val {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+.bench-val-real {
+  color: var(--real);
+}
+
+.bench-caption {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+
+.solar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  flex: 1 1 auto;
+}
+
+.solar-panel {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.solar-panel-real {
+  background: var(--real-bg);
+  border-color: var(--real-border);
+}
+
+.solar-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.solar-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.solar-sub {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.solar-grid.is-paused .orbit-ring,
+.solar-grid.is-paused .planet-upright {
+  animation-play-state: paused !important;
+}
+
+.solar-stage {
+  position: relative;
+  width: 100%;
+  height: 312px;
+  margin: auto 0;
+  overflow: visible;
+}
+
+@keyframes tcOrbitCW {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes tcOrbitCCW {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes tcCounterCW {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes tcCounterCCW {
+  from {
+    transform: rotate(-360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  border: 1.4px dashed #c9d8ff;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-ring-outer {
+  border-style: solid;
+  border-color: #d0d5dd;
+}
+
+.solar-panel-real .orbit-ring {
+  border-color: #abefc6;
+}
+
+.solar-panel-real .orbit-ring-outer {
+  border-color: #a6f4c5;
+}
+
+.orbit-inner {
+  width: 150px;
+  height: 150px;
+  --r: 75px;
+}
+
+.orbit-outer {
+  width: 248px;
+  height: 248px;
+  --r: 124px;
+}
+
+.slide.is-current .orbit-inner {
+  animation: tcOrbitCW 20s linear infinite;
+}
+
+.slide.is-current .orbit-outer {
+  animation: tcOrbitCCW 32s linear infinite;
+}
+
+.orbit-arm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a));
+}
+
+.solar-sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 4;
+  border: 3px solid var(--tint);
+}
+
+.solar-sun-real {
+  background: var(--real);
+  border-color: #d1fadf;
+}
+
+.solar-sun strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.solar-sun span {
+  font-size: 11px;
+  opacity: 0.94;
+  margin-top: 1px;
+}
+
+.planet-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  transform: translateX(var(--r)) rotate(calc(-1 * var(--a)));
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.planet-upright {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide.is-current .orbit-inner .planet-upright {
+  animation: tcCounterCW 20s linear infinite;
+}
+
+.slide.is-current .orbit-outer .planet-upright {
+  animation: tcCounterCCW 32s linear infinite;
+}
+
+.planet-node img,
+.sym-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sym-box-logo {
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  padding: 8px;
+}
+
+.sym-box-dark {
+  background: #101828;
+  border: 1px solid #101828;
+  padding: 9px;
+}
+
 /* Slide 5: First market and expansion */
 .market-grid {
   display: grid;
@@ -1143,9 +2055,9 @@ h2 {
 }
 
 .sym-box {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   background: var(--tint);
   color: var(--accent-strong);
   display: inline-flex;

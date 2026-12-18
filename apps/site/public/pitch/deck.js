@@ -322,6 +322,15 @@ function mountBrowserDeck() {
     });
   });
 
+  const orbitToggleBtn = document.querySelector('[data-control="toggle-orbits"]');
+  const solarGridEl = document.querySelector('.solar-grid');
+  orbitToggleBtn?.addEventListener('click', () => {
+    if (!solarGridEl) return;
+    const paused = solarGridEl.classList.toggle('is-paused');
+    orbitToggleBtn.textContent = paused ? 'Resume orbits' : 'Pause orbits';
+    orbitToggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+  });
+
   prevBtn?.addEventListener('click', () => {
     stopAutoplay();
     controller.prev();
@@ -360,13 +369,21 @@ function mountBrowserDeck() {
       case 'Space':
         event.preventDefault();
         stopAutoplay();
-        controller.next();
+        if (event.shiftKey) {
+          controller.goTo(controller.getState().slideIndex + 1, 0);
+        } else {
+          controller.next();
+        }
         break;
       case 'ArrowLeft':
       case 'PageUp':
         event.preventDefault();
         stopAutoplay();
-        controller.prev();
+        if (event.shiftKey) {
+          controller.goTo(controller.getState().slideIndex - 1, 0);
+        } else {
+          controller.prev();
+        }
         break;
       case 'Home':
         event.preventDefault();

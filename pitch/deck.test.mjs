@@ -177,7 +177,7 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s5.visibleText, /testnet/i);
   });
 
-  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity) and 18+ Stripe-restricted moat', () => {
+  it('Slide 6 focuses cleanly on first market (APIs, data, browser capacity), 18+ Stripe-restricted moat, and Pause orbits control', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const s6 = slides[5];
     assert.match(s6.visibleText, /APIs/i);
@@ -185,6 +185,8 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s6.visibleText, /gated commerce/i);
     assert.match(s6.visibleText, /18\+/);
     assert.match(s6.visibleText, /Stripe/i);
+    assert.match(s6.visibleText, /prospective/i);
+    assert.match(s6.body, /data-control="toggle-orbits"/);
     assert.doesNotMatch(s6.visibleText, /\$3T to \$5T/i, 'McKinsey macro stat belongs in Appendix, not Slide 6');
   });
 
@@ -213,7 +215,8 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
     assert.match(s8.visibleText, /Colosseum Frontier Ideathon/);
     assert.match(s8.body, /luis-profile\.jpg/);
     assert.ok(fs.existsSync(path.join(__dirname, 'luis-profile.jpg')), 'pitch/luis-profile.jpg must exist');
-    assert.match(s8.body, /<svg\b/i);
+    assert.match(s8.body, /logos\/solana\.svg/);
+    assert.match(s8.body, /logos\/openai\.png/);
     assert.doesNotMatch(s8.visibleText, /PDVSA|procurement|Lanshire/i);
   });
 
@@ -231,18 +234,18 @@ describe('Seam 2: Cover slide, interactive 3 hooks, SVG flow, demo, market, time
 });
 
 describe('Seam 3: Presenter notes word count (240 to 280 words) and Higgsfield-ready script', () => {
-  it('keeps total timed presenter notes in the elaborate natural script range (320 to 600 words)', () => {
+  it('keeps total timed presenter notes in the under-3-minute natural script range (330 to 400 words)', () => {
     const slides = extractSlides(fs.readFileSync(indexPath, 'utf8'));
     const timed = slides.filter((s) => !s.isAppendix);
     let totalWords = 0;
     for (const slide of timed) {
       const words = slide.notes.split(/\s+/).filter(Boolean);
-      assert.ok(words.length >= 25, 'Each timed slide needs elaborate presenter notes');
+      assert.ok(words.length >= 25, 'Each timed slide needs natural presenter notes');
       totalWords += words.length;
     }
     assert.ok(
-      totalWords >= 320 && totalWords <= 600,
-      `Timed presenter notes must be 320 to 600 words, got ${totalWords}`
+      totalWords >= 330 && totalWords <= 400,
+      `Timed presenter notes must be 330 to 400 words (under 3 minutes), got ${totalWords}`
     );
   });
 
