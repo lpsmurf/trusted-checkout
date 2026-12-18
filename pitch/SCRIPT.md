@@ -11,7 +11,7 @@
 
 ## Slide 2: Interactive Hook 1 — Ten compliant orders. Zero budget left. (`0:14 to 0:32`)
 *Plays once automatically on first slide entry.*
-> Here is an illustrative example. You tell your agent to buy under fifty euros. It buys ten items at forty-nine euros each. Every order followed your rule, and four hundred ninety euros are gone. Trusted Checkout checks the full signed mandate before any payment moves.
+> Picture this problem. You tell an agent to buy under fifty euros, and it buys ten items at forty-nine. Every order obeys your rule, yet four hundred ninety euros are gone. Wallets only check balance, so agents can drain your budget. Trusted Checkout enforces the full mandate first.
 
 ## Slide 3: Interactive Hooks 2 & 3 — Fake seller & missing proof (`0:32 to 0:50`)
 *Plays once automatically on first slide entry.*
