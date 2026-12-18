@@ -26,7 +26,7 @@
 > Here is our live testnet demo buying a mock eSIM. First, CheapSIM offers five CCD, but is unverified, so we block it. Next, DriftMobile is verified, but jumps from seven to eleven CCD at checkout, so we reroute. Atlas passes every check at eight CCD, pays, and prints its Accountability Passport.
 
 ## Slide 6: First Market & Moat (`1:36 to 1:54`)
-*Dual solar systems complete 2 smooth orbit spins and stop (click `Pause orbits` anytime).*
+*Dual solar systems complete 3 full orbit spins and stop automatically.*
 > We tested on mock eSIMs. Our first commercial wedge is agent apps buying APIs, data, and browser capacity. Because Concordium ID proves adulthood with zero personal data stored, we can also serve lawful eighteen-plus gated commerce that Stripe restricts.
 
 ## Slide 7: Business Model & Mainnet Roadmap (`1:54 to 2:10`)
