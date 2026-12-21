@@ -39,7 +39,9 @@ export interface SettlementEvent {
 /** Pulls sender + nonce out of a Concordium exact-scheme payload so a settlement can be matched to its order. */
 export function payerAndNonce(payload: any): { payer: string; nonce: string } {
   const tx = payload?.payload?.signedTransaction ?? payload?.signedTransaction;
-  return { payer: String(tx?.header?.sender ?? payload?.payload?.sender ?? ""), nonce: String(tx?.header?.nonce ?? "") };
+  // Only the signed transaction header is authoritative. An outer payload.sender is attacker-controlled
+  // metadata and must never satisfy the store's payer binding when the signed header is absent.
+  return { payer: String(tx?.header?.sender ?? ""), nonce: String(tx?.header?.nonce ?? "") };
 }
 
 export function decodePaymentHeader(header: string | undefined): any | null {
@@ -84,7 +86,7 @@ export function createPaywall(
               const productId = decodeURIComponent(path.replace(/\/+$/, "").split("/").pop() ?? "");
               const amount = priceFor(productId);
               // Never fall back to a zero price: an unknown product must not be payable.
-              if (!amount || amount === "0") throw new Error(`no price for product ${JSON.stringify(productId)}`);
+              if (!/^[1-9]\d*$/.test(amount ?? "")) throw new Error(`no price for product ${JSON.stringify(productId)}`);
               return { amount, asset: cfg.asset };
             },
             maxTimeoutSeconds: 300

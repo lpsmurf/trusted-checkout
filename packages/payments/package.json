@@ -6,7 +6,7 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc -p .",
-    "test": "echo \"no tests yet\""
+    "test": "tsc -p tsconfig.test.json && vitest run"
   },
   "dependencies": {
     "@concordium/web-sdk": "^12.1.0",
@@ -17,6 +17,7 @@
     "express": "^5.1.0"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0"
+    "@types/express": "^5.0.0",
+    "vitest": "^3.2.0"
   }
 }

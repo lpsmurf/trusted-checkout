@@ -112,16 +112,20 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
   };
   const headers = { "x-agent-badge": o.badge, "content-type": "application/json" };
   const base = o.storeUrl.replace(/\/$/, "");
+  const readJson = async (url: string, label: string) => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${label} request failed with HTTP ${r.status}`);
+    try { return await r.json(); }
+    catch { throw new Error(`${label} returned invalid JSON`); }
+  };
 
   return {
     address,
     async catalog() {
-      const r = await fetch(`${base}/catalog`);
-      return r.json();
+      return readJson(`${base}/catalog`, "catalog");
     },
     async grantStatus() {
-      const r = await fetch(`${base}/grants/${encodeURIComponent(o.badge)}`);
-      return r.json();
+      return readJson(`${base}/grants/${encodeURIComponent(o.badge)}`, "grant status");
     },
     /** Buys one product. `pins` narrow what may be signed for this order (never loosen the client's). `signed` reports what was signed. */
     async buy(productId: string, pins: PaymentPins = {}) {
@@ -141,8 +145,7 @@ export function createCheckoutClient(o: CheckoutClientOptions) {
       };
     },
     async spendLog() {
-      const r = await fetch(`${base}/agents/${encodeURIComponent(o.badge)}/spend`);
-      return r.json();
+      return readJson(`${base}/agents/${encodeURIComponent(o.badge)}/spend`, "spend log");
     }
   };
 }

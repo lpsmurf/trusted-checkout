@@ -43,7 +43,7 @@ Built for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/p
 
 <div align="center">
 
-**6 of 6 integrations REAL in the latest run** · **497 tests passing** · **3 sellers checked live** · **24 audited events per purchase** · **0 identity attributes stored**
+**6 of 6 integrations REAL in the latest run** · **583 tests passing** · **3 sellers checked live** · **24 audited events per purchase** · **0 identity attributes stored**
 
 <sub>**TypeScript** ESM monorepo · pnpm · `@concordium/web-sdk` · x402 · Mastra · Concordium testnet · MIT</sub>
 
@@ -192,7 +192,7 @@ Node 22 and pnpm 9 (`corepack enable`). Every script also runs as `npm run <name
 pnpm install
 npm run build              # typecheck the whole workspace
 npm run lint               # tsc + guard against float money and key logging
-npm test                   # all packages (497 tests)
+npm test                   # all packages (583 tests)
 npm run demo               # full scenario: Verified. Blocked. Rerouted. Paid. Proven.
 npm run demo:happy         # Atlas only, paid
 npm run demo:unverified    # CheapSIM only, refused, nothing paid
@@ -204,6 +204,26 @@ npm run audit:tamper-test  # edit an old event in a copy: detected
 npm run dashboard          # http://localhost:4000 shows the latest run
 npm run submission:verify  # docs, runs, no secrets, explorer links (add -- --online to read txs back)
 ```
+
+### Scheduled testnet transaction bot
+
+The deterministic transaction bot rotates through eligible eSIM, top-up and gift-card products so
+scheduled runs exercise different transaction amounts without giving an LLM signing authority. It is
+Concordium-testnet-only, pins the configured store account and exact catalogue price before signing,
+checks the owner's eligibility grant, permits one purchase per run, and enforces a fail-closed rolling
+budget by reconciling private local attempt state with the store's authoritative spend log.
+
+```bash
+npm run bot:plan            # fetch catalogue and show the next transaction; never signs
+TX_BOT_ENABLED=yes npm run bot:run  # execute one testnet purchase
+```
+
+Required configuration: `STORE_URL`, `STORE_PAY_TO`, `AGENT_BADGE`, the agent wallet/key, and
+`X402_ASSET=CCD`. The bot rejects other assets or decimal settings. Limits default to
+`TX_BOT_MAX_PER_TX=25` and `TX_BOT_24H_BUDGET=50` CCD and may only be lowered.
+An invalid, mismatched, near-expiry, or expired eligibility grant signs nothing. Ambiguous network
+failures keep the attempt unresolved rather than risking a duplicate payment; state writes are fsynced
+and protected by an integrity marker so deletion or rollback fails closed.
 
 <details>
 <summary>More scripts</summary>

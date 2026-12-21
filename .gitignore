@@ -14,4 +14,7 @@ wallet.export
 # v2 local run artefacts that must never be shared
 data/runs/**/delivery-secret.local.txt
 data/settlement-ledger.json
+data/transaction-bot-state.local.json
+data/transaction-bot-state.local.json.lock
+data/transaction-bot-state.local.json.initialized
 data/events.jsonl

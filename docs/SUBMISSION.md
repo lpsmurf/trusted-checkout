@@ -42,7 +42,7 @@ Concordium positions itself as accountability infrastructure for the agent econo
 
 1. *Depth of integration:* identity (ZK proof gate bound to the badge owner), registry (registration, card hash pinning, badge checks over MCP and REST), payments (x402 with sponsored transactions), plus on-chain anchoring. Each is used in the main flow, not as a side demo.
 2. *Path to production:* below, with dated milestones, key custody, sponsorship abuse controls and fee economics measured on testnet in `docs/mainnet-plan.md`.
-3. *It works:* the live store, the real testnet transactions below, a dashboard of the real run, `npm run demo` end to end, and 493 passing tests. Every integration is labelled REAL or SIMULATED.
+3. *It works:* the live store, the real testnet transactions below, a dashboard of the real run, `npm run demo` end to end, and 583 passing tests. Every integration is labelled REAL or SIMULATED.
 4. *Usefulness:* merchants selling age-restricted or sanctions-sensitive digital goods (eSIMs, top-ups, gift cards) cannot serve agents today without knowing who is behind them; owners cannot hand agents money without limits; employers need auditable agent payouts.
 
 **What is real and what is simulated:** see the table in the README. With `REGISTRY_MODE=real` every seller is checked against the live testnet Agent Registry: Atlas eSIM and DriftMobile are registered (owned by the store account) and CheapSIM, unregistered on purpose, is refused live. The buyer registration, the store's identity gate, the x402 payment and the anchor are real on testnet too. Offline runs use a local registry fixture and say so (SIMULATED).
