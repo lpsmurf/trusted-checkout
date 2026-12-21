@@ -1,6 +1,7 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, it, expect } from "vitest";
 import type { AuditEvent, AuditSink, Quote, SellerVerification } from "@trusted-checkout/shared";
-import { demoMandate, revokeMandate } from "../../mandates/src/index.js";
+import { demoMandate, encodeBase58, revokeMandate, signMandateWithEd25519 } from "../../mandates/src/index.js";
 import { evaluate, formatMoney, humanApprovalRequired, PolicyFirewall, POLICY_VERSION, type PolicyInput } from "../src/index.js";
 
 const NOW = new Date("2026-12-09T12:00:00.000Z");
@@ -110,6 +111,23 @@ describe("evaluate", () => {
     expect(d).toMatchObject({ allowed: false, escalate: true, code: "HUMAN_APPROVAL_REQUIRED" });
     expect(evaluate(input({ quote: quote(15 * CCD) })).code).toBe("ALLOWED");
     expect(evaluate(input({ quote: quote(16 * CCD), humanApproved: true })).code).toBe("ALLOWED");
+  });
+
+  it("verifies Ed25519 signed mandates and rejects tampered ones", () => {
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    const pubDer = publicKey.export({ format: "der", type: "spki" });
+    const privDer = privateKey.export({ format: "der", type: "pkcs8" });
+    const publicKey32 = Uint8Array.from(pubDer.subarray(pubDer.length - 32));
+    const seed32 = Uint8Array.from(privDer.subarray(privDer.length - 32));
+    const signed = signMandateWithEd25519(
+      demoMandate(NOW, { chain: "solana", principalRef: `solana:${encodeBase58(publicKey32)}` }),
+      seed32,
+      publicKey32,
+      NOW
+    );
+    expect(evaluate(input({ mandate: signed })).code).toBe("ALLOWED");
+    expect(evaluate(input({ mandate: { ...signed, maxPerPurchase: 30 * CCD } })).code).toBe("MANDATE_INVALID");
+    expect(evaluate(input({ mandate: revokeMandate(signed) })).code).toBe("MANDATE_REVOKED");
   });
 });
 

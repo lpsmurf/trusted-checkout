@@ -4,4 +4,6 @@ export * from "./simulated.js";
 export * from "./chain.js";
 export * from "./x402-store.js";
 export * from "./anchor.js";
+export * from "./solana-anchor.js";
+export * from "./solana-x402.js";
 export * from "./env.js";

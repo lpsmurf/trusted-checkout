@@ -1,6 +1,6 @@
 import type { AuditSink, Mandate, PolicyCode, PolicyDecision, Quote, SellerVerification } from "@trusted-checkout/shared";
 // Cross-workspace relative import: policy-engine has no linked dependency on @trusted-checkout/mandates.
-import { validateMandate, mandateStatus } from "@trusted-checkout/mandates";
+import { validateMandate, mandateStatus, verifyMandateSignature } from "@trusted-checkout/mandates";
 
 export const POLICY_VERSION = "tc-policy/1.0.0";
 
@@ -57,6 +57,11 @@ export function evaluate(input: PolicyInput): PolicyDecision {
   if (status === "revoked") return decide("MANDATE_REVOKED", `Mandate ${m.id} has been revoked by the principal.`);
   if (status === "expired") return decide("MANDATE_EXPIRED", `Mandate ${m.id} expired at ${m.expiresAt}.`);
   if (status === "not_yet_valid") return decide("MANDATE_EXPIRED", `Mandate ${m.id} is not yet valid (valid from ${m.issuedAt}).`);
+
+  if (m.signature) {
+    const sigCheck = verifyMandateSignature(m);
+    if (!sigCheck.ok) return decide("MANDATE_INVALID", `Mandate signature is invalid: ${sigCheck.reason}.`);
+  }
 
   if (seenKeys.has(idempotencyKey))
     return decide("DUPLICATE_REQUEST", `Idempotency key ${idempotencyKey} was already used; refusing a replayed purchase.`);

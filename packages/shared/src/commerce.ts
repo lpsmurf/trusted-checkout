@@ -5,8 +5,22 @@
  * micro-units for 6-decimal PLTs). Never floats.
  */
 
-/** Whether an integration actually touched Concordium testnet or was simulated locally. */
+/** Whether an integration actually touched a chain testnet/devnet or was simulated locally. */
 export type IntegrationMode = "REAL" | "SIMULATED";
+
+export type ChainId = "concordium" | "solana";
+
+export type PrincipalVerificationMethod = "concordium-id-zk" | "solana-attestation" | "none";
+
+export interface MandateSignature {
+  algorithm: "ed25519";
+  /** hex (32-byte raw Ed25519 pubkey) or base58 Solana pubkey */
+  publicKey: string;
+  /** hex or base58 64-byte Ed25519 signature over the canonical mandate signing message */
+  signature: string;
+  /** ISO 8601 */
+  signedAt: string;
+}
 
 export type MerchantCategory = "esim" | "airtime" | "gift_card" | "paid_api";
 
@@ -39,10 +53,12 @@ export interface AgentCard {
 export interface Mandate {
   id: string;
   version: 1;
-  /** reference to the verified principal, never PII: e.g. "ccd-account:<addr>" or a proof hash */
+  /** target settlement chain; omitted defaults to "concordium" for v2 compatibility */
+  chain?: ChainId;
+  /** reference to the verified principal, never PII: e.g. "ccd-account:<addr>" or "solana:<pubkey>" */
   principalRef: string;
-  /** result of the principal's Concordium ID proof (no attributes) */
-  principalVerification: { method: "concordium-id-zk" | "none"; statement: string; proofHash: string | null; mode: IntegrationMode };
+  /** result of the principal's eligibility verification (no attributes) */
+  principalVerification: { method: PrincipalVerificationMethod; statement: string; proofHash: string | null; mode: IntegrationMode };
   buyerAgentId: string;
   asset: string;
   decimals: number;
@@ -55,6 +71,8 @@ export interface Mandate {
   issuedAt: string;           // ISO 8601
   expiresAt: string;          // ISO 8601
   revoked: boolean;
+  /** optional cryptographic signature by the principal wallet (e.g. Phantom/Solflare Ed25519 signMessage) */
+  signature?: MandateSignature;
 }
 
 export type PolicyCode =
@@ -160,6 +178,12 @@ export interface AnchorResult {
   network: string;
 }
 
+/** Chain-agnostic audit-chain anchor interface (Concordium RegisterData, Solana Memo, or Simulated). */
+export interface ChainAnchor {
+  readonly mode: IntegrationMode;
+  anchor(chainHead: string, purchaseId: string): Promise<AnchorResult>;
+}
+
 export interface AccountabilityPassport {
   passportVersion: 1;
   purchaseId: string;
@@ -206,6 +230,11 @@ export type Clock = () => Date;
 
 export const ccdExplorerTx = (hash: string, network: "testnet" | "mainnet" = "testnet") =>
   `https://ccdexplorer.io/${network}/transaction/${hash}`;
+
+export const solanaExplorerTx = (signature: string, cluster: "devnet" | "testnet" | "mainnet-beta" = "devnet") =>
+  cluster === "mainnet-beta"
+    ? `https://explorer.solana.com/tx/${signature}`
+    : `https://explorer.solana.com/tx/${signature}?cluster=${cluster}`;
 
 /** Where audit events go. Implemented by audit-passport's AuditChain. */
 export interface AuditSink {

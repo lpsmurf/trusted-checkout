@@ -114,3 +114,5 @@ export function statementsSatisfy(proven: any[], expected: any[]): boolean {
     return JSON.stringify(p) === JSON.stringify(e);
   });
 }
+
+export * from "./solana-attestation.js";

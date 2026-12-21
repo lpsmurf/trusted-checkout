@@ -1,5 +1,19 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, it, expect } from "vitest";
-import { validateMandate, mandateHash, mandateStatus, revokeMandate, demoMandate, remainingBudget } from "../src/index.js";
+import {
+  validateMandate,
+  mandateHash,
+  mandateStatus,
+  revokeMandate,
+  demoMandate,
+  remainingBudget,
+  encodeBase58,
+  decodeBase58,
+  signMandateWithEd25519,
+  verifyMandateSignature,
+  signMandateRevocation,
+  verifyMandateRevocation,
+} from "../src/index.js";
 
 const NOW = new Date("2026-12-09T12:00:00.000Z");
 const valid = () => demoMandate(NOW);
@@ -83,5 +97,89 @@ describe("mandateHash", () => {
     const m = valid();
     expect(mandateHash({ ...m, totalBudget: m.totalBudget + 1 })).not.toBe(mandateHash(m));
     expect(mandateHash(revokeMandate(m))).not.toBe(mandateHash(m));
+  });
+});
+
+function randomEd25519() {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const pubDer = publicKey.export({ format: "der", type: "spki" });
+  const privDer = privateKey.export({ format: "der", type: "pkcs8" });
+  return {
+    publicKey32: Uint8Array.from(pubDer.subarray(pubDer.length - 32)),
+    seed32: Uint8Array.from(privDer.subarray(privDer.length - 32)),
+  };
+}
+
+describe("Ed25519 signed mandates (Phantom/Solflare)", () => {
+  it("round-trips base58 keys and leading zeros", () => {
+    const bytes = Uint8Array.from([0, 0, 1, 2, 3, 255, 128, 42]);
+    const enc = encodeBase58(bytes);
+    expect(enc.startsWith("11")).toBe(true);
+    expect(decodeBase58(enc)).toEqual(bytes);
+    expect(decodeBase58("0OIl")).toBeNull();
+  });
+
+  it("validates, hashes identically before/after signing, and verifies Solana Ed25519 mandates", () => {
+    const { seed32, publicKey32 } = randomEd25519();
+    const pubBase58 = encodeBase58(publicKey32);
+    const unsigned = demoMandate(NOW, {
+      chain: "solana",
+      asset: "USDC",
+      decimals: 6,
+      principalRef: `solana:${pubBase58}`,
+      principalVerification: {
+        method: "solana-attestation",
+        statement: "age>=18;nationality-not-in:BY,CU,IR,KP,RU,SY",
+        proofHash: "a".repeat(64),
+        mode: "SIMULATED",
+      },
+    });
+    const signed = signMandateWithEd25519(unsigned, seed32, publicKey32, NOW, "base58");
+    expect(mandateHash(signed)).toBe(mandateHash(unsigned));
+    expect(validateMandate(signed).ok).toBe(true);
+    expect(verifyMandateSignature(signed)).toEqual({ ok: true });
+  });
+
+  it("rejects tampered signed mandates and mismatched solana principalRef", () => {
+    const { seed32, publicKey32 } = randomEd25519();
+    const other = randomEd25519();
+    const signed = signMandateWithEd25519(
+      demoMandate(NOW, { chain: "solana", principalRef: `solana:${encodeBase58(publicKey32)}` }),
+      seed32,
+      publicKey32,
+      NOW
+    );
+    expect(verifyMandateSignature({ ...signed, maxPerPurchase: signed.maxPerPurchase + 1 }).ok).toBe(false);
+    const wrongPrincipal = signMandateWithEd25519(
+      demoMandate(NOW, { chain: "solana", principalRef: `solana:${encodeBase58(other.publicKey32)}` }),
+      seed32,
+      publicKey32,
+      NOW
+    );
+    expect(verifyMandateSignature(wrongPrincipal)).toEqual({
+      ok: false,
+      reason: "signature publicKey does not match solana principalRef",
+    });
+  });
+
+  it("verifies signed revocations and rejects wrong signers", () => {
+    const { seed32, publicKey32 } = randomEd25519();
+    const attacker = randomEd25519();
+    const m = demoMandate(NOW, { chain: "solana", principalRef: `solana:${encodeBase58(publicKey32)}` });
+    const rev = signMandateRevocation(m, seed32, publicKey32, NOW);
+    expect(verifyMandateRevocation(m, rev)).toEqual({ ok: true });
+
+    const forged = signMandateRevocation(m, attacker.seed32, attacker.publicKey32, NOW);
+    expect(verifyMandateRevocation(m, forged).ok).toBe(false);
+  });
+
+  it("rejects invalid chain or signature shape in validateMandate", () => {
+    expect(validateMandate({ ...valid(), chain: "ethereum" }).ok).toBe(false);
+    expect(
+      validateMandate({
+        ...valid(),
+        signature: { algorithm: "ed25519", publicKey: "bad", signature: "bad", signedAt: NOW.toISOString() },
+      }).ok
+    ).toBe(false);
   });
 });

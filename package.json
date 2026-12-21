@@ -20,6 +20,7 @@
     "demo:unverified": "tsx apps/demo/src/cli.ts --scenario=unverified",
     "demo:quote-drift": "tsx apps/demo/src/cli.ts --scenario=quote-drift",
     "demo:over-budget": "tsx apps/demo/src/cli.ts --scenario=over-budget",
+    "demo:solana": "tsx scripts/demo-solana.ts",
     "demo:all": "npm run -s demo:happy && npm run -s demo:unverified && npm run -s demo:quote-drift && npm run -s demo:over-budget && npm run -s demo",
     "demo:v1-store": "tsx scripts/demo.ts",
     "mock-demo": "tsx scripts/mock-demo.ts",
@@ -33,6 +34,8 @@
     "dashboard:publish": "tsx scripts/publish-dashboard.ts",
     "demo:payroll": "tsx scripts/demo-payroll.ts",
     "set-agent-wallet": "tsx scripts/set-agent-wallet.ts",
+    "bot:plan": "node --env-file-if-exists=.env --import tsx apps/agent/src/transaction-bot-cli.ts",
+    "bot:run": "node --env-file-if-exists=.env --import tsx apps/agent/src/transaction-bot-cli.ts --execute",
     "site:dev": "pnpm --filter site dev",
     "site:build": "pnpm --filter site build"
   },

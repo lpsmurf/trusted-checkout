@@ -1,29 +1,22 @@
 <!--
 Sync Impact Report
-- Version: 1.0.0 -> 1.1.0 (MINOR: principles added, none removed or redefined)
-- Principles added:
-  VII. Authority Is a Mandate, Not an Identity
-  VIII. Honest Integrations (REAL vs SIMULATED)
-  IX. Tamper-Evident Accountability
-- Principles clarified (no change in meaning): I now points to VIII for v2 local seller fixtures.
-- Sections changed: Development Workflow (active feature 002, test command), Governance footer.
-- Templates: plan-template.md Constitution Check reads gates from this file (no edit needed);
-  specs/002-mandated-checkout/plan.md Constitution Check covers I-IX.
-- Runtime guidance: CLAUDE.md "Active feature" -> specs/002-mandated-checkout.
-- Deferred TODOs: none.
-Previous report (1.0.0): initial ratification, principles I-VI, sections Hackathon Constraints,
-Development Workflow, Governance.
+- Version: 1.1.0 -> 1.2.0 (MINOR: Principle I broadened to permit Solana devnet alongside Concordium testnet for multi-wallet support)
+- Principles updated:
+  I. Testnet / Devnet Only, Real Rails (added Solana devnet alongside Concordium testnet)
+- Principles unchanged: II-IX (Gate Before Price, No PII, Gasless, Authority Is a Mandate, Honest Integrations, Tamper-Evident Accountability).
+- Active feature: specs/003-wallet-guardrail (baseline: specs/001-trusted-checkout, specs/002-mandated-checkout).
 -->
 # Trusted Checkout Constitution
 
 ## Core Principles
 
-### I. Testnet Only, Real Rails
-All on-chain activity runs on Concordium **testnet**. No mocked chain calls in the demo path:
-agent registration, badge resolution and x402 settlement MUST hit testnet so every claim can be
-checked on CCDExplorer. Mocks are allowed only for the merchant catalogue and fulfilment codes.
-From v2, demo seller agents other than the live store may be local fixtures, provided they are
-labelled SIMULATED per Principle VIII.
+### I. Testnet / Devnet Only, Real Rails
+All on-chain activity runs on non-production networks (**Concordium testnet** or **Solana devnet**).
+No mocked chain calls in the real-mode demo path: agent registration, badge resolution, x402
+settlement, and audit anchoring MUST hit testnet/devnet so every claim can be checked on
+CCDExplorer or Solana Explorer (devnet). Mocks are allowed only for the merchant catalogue and
+fulfilment codes. From v2, demo seller agents other than the live store may be local fixtures,
+provided they are labelled SIMULATED per Principle VIII.
 
 ### II. No Personal Data at Rest
 The store MUST NOT store or log personal identity attributes (date of birth, nationality, name,
@@ -98,4 +91,4 @@ This constitution overrides other practices in the repo. Amendments require a no
 description and a version bump (MAJOR for removed/redefined principles, MINOR for additions,
 PATCH for wording). Runtime guidance for agents lives in `CLAUDE.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-09
+**Version**: 1.2.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-18
