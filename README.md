@@ -9,15 +9,17 @@
 <br/>
 
 [![CI](https://github.com/lpsmurf/trusted-checkout/actions/workflows/ci.yml/badge.svg)](https://github.com/lpsmurf/trusted-checkout/actions/workflows/ci.yml)
+![1st Place](https://img.shields.io/badge/Encode%20Hackathon-1st%20Place%20Winner-F59E0B)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Concordium](https://img.shields.io/badge/Concordium-testnet-2B59FF)
+![Solana](https://img.shields.io/badge/Solana-devnet%20%2B%20SAS-14F195)
 ![TypeScript](https://img.shields.io/badge/TypeScript-ESM-3178C6?logo=typescript&logoColor=white)
 ![x402](https://img.shields.io/badge/payments-x402-111111)
 ![No PII](https://img.shields.io/badge/identity%20attributes-never%20stored-3DDC97)
 
-**Trusted Checkout lets an AI agent spend money only inside a mandate its owner signed, only with sellers the Concordium Agent Registry verifies, and proves every purchase on chain.**
+**Trusted Checkout lets an AI agent spend money only inside a mandate its owner signed, only with verified sellers, and proves every purchase on chain.**
 
-Built for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026) ·
+**1st Place Winner** — [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon) (Encode Club, December 2026) · Expanding to **Solana** (Phantom, Solflare, SAS, Blinks & `@x402/svm`) ·
 [site](https://trusted-checkout.hfsp.cloud) · [live dashboard](https://trusted-checkout-store.vercel.app/dashboard/) ·
 [deck](https://trusted-checkout.hfsp.cloud/slides) · [3-minute tutorial](https://trusted-checkout.hfsp.cloud/tutorial) · [demo video](https://youtu.be/lwkvTVJeomE)
 
@@ -198,6 +200,7 @@ npm run demo:happy         # Atlas only, paid
 npm run demo:unverified    # CheapSIM only, refused, nothing paid
 npm run demo:quote-drift   # DriftMobile drifts 7 → 11, rerouted to Atlas
 npm run demo:over-budget   # budget used up, everything refused
+npm run demo:solana        # Solana rail: SAS attestation, Ed25519 mandate, Wallet Guardrail SDK, Blink approval, Memo anchor
 npm run demo:payroll       # mandated payouts: 2 paid, 4 blocked with reasons, Payout Passport
 npm run audit:verify       # verify data/runs/latest chain and passport
 npm run audit:tamper-test  # edit an old event in a copy: detected
@@ -279,12 +282,13 @@ logs. Details: [docs/eu-ai-act-article-12.md](docs/eu-ai-act-article-12.md).
 ## Built with Spec Kit
 
 One spec, branch and PR per feature, built with [GitHub Spec Kit](https://github.github.io/spec-kit/)
-under a written [constitution](.specify/memory/constitution.md) (v1.1.0, nine principles).
+under a written [constitution](.specify/memory/constitution.md) (v1.2.0, nine principles).
 
 | Spec | Feature |
 |---|---|
 | [001](specs/001-trusted-checkout) | v1 store: identity gate, x402 paywall with sponsored fees, Agent Registry registration |
 | [002](specs/002-mandated-checkout) | Mandated checkout: mandate, trust router, policy firewall, settlement workflow, audit chain, passport, anchor, reputation, payouts |
+| [003](specs/003-wallet-guardrail) | Multi-wallet guardrail & Solana rail: Ed25519 signed mandates, `@trusted-checkout/wallet-sdk`, Phantom/Solflare Wallet Standard + Blinks, Solana Attestation Service (SAS), `@x402/svm`, SPL Memo anchor |
 
 Later PRs added the security audit fixes, the agent-wallet binding, anchored refusal runs, live seller
 registration and verification, and the anchor retry.
@@ -294,15 +298,17 @@ registration and verification, and the anchor retry.
 TypeScript ESM monorepo (pnpm workspaces, vitest):
 
 ```
-packages/mandates        mandate schema, validation, hash, expiry, revocation
-packages/policy-engine   policy firewall: stable codes and reasons, audited decisions
+packages/mandates        mandate schema, validation, Ed25519 signing/revocation, hash, expiry
+packages/policy-engine   policy firewall: stable codes and reasons, signature & limit checks
 packages/trust-router    discovery, verification, quote drift, refuse/reroute, demo sellers
-packages/settlement      bound x402 challenge, idempotency, live-store adapter, RegisterData anchor
+packages/settlement      bound x402 challenge, idempotency, Concordium & Solana x402 adapters, RegisterData & SPL Memo anchors
 packages/fulfillment     purchase state machine, delivery adapters
 packages/audit-passport  hash-chained audit log, tamper detection, Accountability Passport
 packages/reputation      deterministic seller reputation from audited outcomes
 packages/registry        Agent Registry: badge check, seller verifier, Agent Cards, MCP client
-packages/identity        Concordium ID proof request and verification
+packages/identity        Concordium ID ZK verifier, Solana Attestation Service (SAS) verifier, cross-chain binding
+packages/wallet-sdk      browser/extension-safe Wallet Guardrail SDK (`evaluateAgentCheckout`, WebCrypto passport verifier)
+packages/wallet-solana   Phantom/Solflare Wallet Standard connector & Solana Actions / Blinks approval handler
 packages/payments        x402 Concordium paywall and sponsored facilitator
 packages/payroll         mandated payouts and the Payout Passport
 packages/spend-log       store database: challenges, grants, orders, spend log
@@ -312,7 +318,7 @@ apps/demo                checkout orchestrator and scenarios
 apps/dashboard           run dashboard (static page, recomputes the chain in the browser)
 apps/site                project site, tutorial, FAQ and slide deck
 data/                    mandate, Agent Cards, local registry fixture, demo runs
-specs/                   Spec Kit specs 001 and 002
+specs/                   Spec Kit specs 001, 002, and 003
 ```
 
 | Layer | Technology |

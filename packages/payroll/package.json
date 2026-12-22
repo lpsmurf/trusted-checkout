@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "@concordium/web-sdk": "^12.1.0",
-    "@trusted-checkout/shared": "workspace:*",
-    "@trusted-checkout/settlement": "workspace:*",
+    "@trusted-checkout/audit-passport": "workspace:*",
     "@trusted-checkout/policy-engine": "workspace:*",
-    "@trusted-checkout/audit-passport": "workspace:*"
+    "@trusted-checkout/settlement": "workspace:*",
+    "@trusted-checkout/shared": "workspace:*"
   },
   "devDependencies": {
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.12"
   }
 }

@@ -8,17 +8,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@trusted-checkout/shared": "workspace:*",
+    "@trusted-checkout/audit-passport": "workspace:*",
+    "@trusted-checkout/fulfillment": "workspace:*",
     "@trusted-checkout/mandates": "workspace:*",
     "@trusted-checkout/policy-engine": "workspace:*",
-    "@trusted-checkout/trust-router": "workspace:*",
-    "@trusted-checkout/settlement": "workspace:*",
-    "@trusted-checkout/fulfillment": "workspace:*",
-    "@trusted-checkout/audit-passport": "workspace:*",
+    "@trusted-checkout/registry": "workspace:*",
     "@trusted-checkout/reputation": "workspace:*",
-    "@trusted-checkout/registry": "workspace:*"
+    "@trusted-checkout/settlement": "workspace:*",
+    "@trusted-checkout/shared": "workspace:*",
+    "@trusted-checkout/trust-router": "workspace:*"
   },
   "devDependencies": {
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.12"
   }
 }
