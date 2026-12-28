@@ -23,6 +23,10 @@
 [site](https://trusted-checkout.hfsp.cloud) · [live dashboard](https://trusted-checkout-store.vercel.app/dashboard/) ·
 [deck](https://trusted-checkout.hfsp.cloud/slides) · [3-minute tutorial](https://trusted-checkout.hfsp.cloud/tutorial) · [demo video](https://youtu.be/lwkvTVJeomE)
 
+<br/>
+
+<img src="./assets/concordium-trusted-agents-hackathon-winner-certificate.png" alt="1st Place Winner Certificate — Concordium Trusted Agents Hackathon (Encode Club)" width="680" />
+
 </div>
 
 ---
