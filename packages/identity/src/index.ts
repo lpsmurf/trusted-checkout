@@ -116,3 +116,4 @@ export function statementsSatisfy(proven: any[], expected: any[]): boolean {
 }
 
 export * from "./solana-attestation.js";
+export * from "./eudi-wallet.js";

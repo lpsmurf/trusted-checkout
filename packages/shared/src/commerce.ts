@@ -10,7 +10,7 @@ export type IntegrationMode = "REAL" | "SIMULATED";
 
 export type ChainId = "concordium" | "solana";
 
-export type PrincipalVerificationMethod = "concordium-id-zk" | "solana-attestation" | "none";
+export type PrincipalVerificationMethod = "concordium-id-zk" | "solana-attestation" | "eudi-sd-jwt" | "none";
 
 export interface MandateSignature {
   algorithm: "ed25519";

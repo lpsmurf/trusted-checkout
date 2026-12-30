@@ -7,6 +7,7 @@ export const SUPPORTED_CHAINS: readonly ChainId[] = ["concordium", "solana"];
 export const PRINCIPAL_VERIFICATION_METHODS: readonly PrincipalVerificationMethod[] = [
   "concordium-id-zk",
   "solana-attestation",
+  "eudi-sd-jwt",
   "none",
 ];
 
@@ -112,7 +113,7 @@ export function validateMandate(input: unknown): MandateValidation {
   if (!isObj(pv)) errors.push("principalVerification must be an object");
   else {
     if (!PRINCIPAL_VERIFICATION_METHODS.includes(pv.method as PrincipalVerificationMethod))
-      errors.push("principalVerification.method must be 'concordium-id-zk', 'solana-attestation', or 'none'");
+      errors.push("principalVerification.method must be 'concordium-id-zk', 'solana-attestation', 'eudi-sd-jwt', or 'none'");
     if (typeof pv.statement !== "string") errors.push("principalVerification.statement must be a string");
     if (pv.proofHash !== null && !isNonEmptyString(pv.proofHash)) errors.push("principalVerification.proofHash must be a string or null");
     if (pv.mode !== "REAL" && pv.mode !== "SIMULATED") errors.push("principalVerification.mode must be 'REAL' or 'SIMULATED'");
