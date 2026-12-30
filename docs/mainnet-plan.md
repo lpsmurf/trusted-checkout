@@ -71,22 +71,21 @@ Concordium mainnet. Mainnet Agent Registry: CIS-8004 `<10082,0>`, CIS-8 `<10081,
 ## 8. Initial customers
 
 - **HFSP Labs store** (store.hfsp.cloud): eSIMs, top-ups, gift cards. First merchant; same team.
-- Similar digital-goods merchants: eSIM resellers, airtime aggregators, gift-card platforms, paid
-  API providers selling per-call access to agents.
-- Agent platforms that need spend controls for their users' agents (Mastra-based agents,
-  MCP-tool marketplaces), integrating the mandate + passport layer on the buyer side.
+- **Copernicus Beer Amsterdam** (copernicusbeer.xyz): First external EU 18+ pilot merchant (craft beer e-commerce requiring privacy-preserving age verification and EUR PLT checkout).
+- Similar digital-goods and age-gated merchants: eSIM resellers, airtime aggregators, gift-card platforms, EU 18+ retail, and paid API providers selling per-call access to agents.
+- Agent platforms that need spend controls for their users' agents (Mastra-based agents, MCP-tool marketplaces, Phantom/Solflare wallet ecosystems), integrating the mandate + passport layer on the buyer side.
 
 ## 9. Milestones
 
 | Date | Milestone |
 |---|---|
-| 2027-01-31 | Mainnet registry integration; HFSP store adapter replaces mock catalogue; KMS signer |
-| 2027-02-28 | Merchant SDK alpha; 2 external sellers onboarded on testnet; DPIA done |
-| 2027-03-31 (Q1 end) | Mainnet pilot with HFSP store, capped volume, sponsor caps live |
-| 2027-05-31 | Escrow + dispute contract spec and external audit started |
-| 2027-06-30 (Q2 end) | 5 merchants live on mainnet; one agent platform integrated; monitoring + status page |
-| 2027-08-31 | Audited escrow on mainnet for orders above a threshold |
-| 2027-09-30 (Q3 end) | Delegated mandates and cross-merchant reputation; 10+ merchants |
+| 2027-01-31 | Mainnet registry integration (CIS-8004 + CIS-8 + Domain Control); HFSP store adapter replaces mock catalogue; KMS signer |
+| 2027-02-28 | Merchant SDK alpha; regulated PLT x402 settlement with sponsor caps; external pilot integration (Copernicus Beer Amsterdam); DPIA done |
+| 2027-03-31 (Q1 end) | Mainnet pilot live with HFSP store + Copernicus Beer Amsterdam; 100+ verified mainnet PLT x402 orders |
+| 2027-05-31 | Protocol-Level Locks (PLL) conditional settlement; EU legal entity & EUDI Wallet Relying Party registration initiated |
+| 2027-06-30 (Q2 end) | 5 merchants live on mainnet; one agent platform integrated; OpenID4VP / SD-JWT VC EUDI Wallet verifier added to `packages/identity` |
+| 2027-09-30 (Q3 end) | Partner QTSP integration for eIDAS 2.0 QEAA Agent Mandates; delegated mandates & cross-merchant reputation; 10+ merchants |
+| 2027-12-31 (Q4 end) | Full eIDAS 2.0 private-sector EUDI Wallet readiness (aligned with Dec 2027 mandatory acceptance deadline) & EU AI Act Article 12 enterprise audit exports |
 
 ## 10. Business model
 
@@ -95,3 +94,12 @@ Concordium mainnet. Mainnet Agent Registry: CIS-8004 `<10082,0>`, CIS-8 `<10081,
   and Accountability Passports.
 - Enterprise: audit export and retention add-on (passport archive, regulator-ready reports).
 - Not a custodian and not a payment processor: funds move wallet to merchant over x402.
+
+## 11. European Digital Identity (eIDAS 2.0 / EUDI Wallet) Roadmap
+
+To evolve Trusted Checkout's zero-PII eligibility and mandate layer into an officially recognized European trust framework under **eIDAS 2.0 (Regulation (EU) 2024/1183)** without duplicating government PID issuance:
+
+1. **EU Entity & Official EUDI Relying Party Registration (Q2 2027):** Establish an EU operating entity (Netherlands) and register as an official eIDAS 2.0 Relying Party declaring strict data minimization (`age_over_18` / non-sanctioned checks only, preserving Constitution Principle II).
+2. **EUDI Wallet Interoperability (`OpenID4VP` + `SD-JWT VC` / `ISO 18013-5 mdoc`, Q2 2027):** Add EUDI Wallet presentation verification as a pluggable `PrincipalVerifier` in `packages/identity` alongside Concordium ID ZKPs and Solana Attestation Service (SAS), enabling European citizens to bind official government EUDI Wallets directly to AI agent spending mandates.
+3. **QTSP-Backed QEAA Agent Mandates (Q3–Q4 2027):** Partner with an accredited EU Qualified Trust Service Provider (QTSP) listed on the EU Trusted List (EUTL) to co-issue **AI Agent Spending Mandates** as **Qualified Electronic Attestations of Attributes (QEAAs)**—giving agent spending authority cross-border legal recognition across all 27 EU Member States ahead of the December 2027 private-sector acceptance deadline.
+4. **EU Digital Identity Sandboxes & Compliance:** Participate in European Digital Identity (EDI / EWC) pilot consortia and maintain continuous alignment with **GDPR** (formal DPIA, zero PII at rest) and **EU AI Act Article 12** tamper-evident logging.
